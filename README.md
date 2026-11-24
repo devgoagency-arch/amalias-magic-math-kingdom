@@ -9,11 +9,11 @@ Juego web educativo 100 % en inglés, sin anuncios, pensado para tablet con láp
    - La **voz en inglés** funcionará de inmediato con el motor nativo del navegador.
    - Toca el menú del navegador → **Agregar a la pantalla principal / Add to Home Screen** para que quede instalada como app a pantalla completa.
 
-## 2. Sincronización opcional con Supabase
-Si quieres revisar el avance de Amalia desde tu celular:
-1. Abre tu proyecto en **Supabase** → **SQL Editor** y ejecuta `supabase/schema.sql`.
-2. Copia tu `Project URL` y `anon public key` en `supabase-config.js` y haz push a GitHub (Vercel redespliega automáticamente).
-3. Abre la URL en tu celular y entra al botón **Parents** (PIN inicial: `1234`) para ver el avance sincronizado.
+## 2. Zona de padres
+Botón **Parents** → PIN: `2019`. El progreso se guarda localmente en el navegador de la tablet.
+
+### Supabase (no se usa)
+El juego funciona 100 % local en una sola tablet; la sincronización con Supabase está desactivada (`supabase-config.js` vacío y el script de supabase-js comentado en `index.html`). `supabase/schema.sql` queda solo como referencia por si algún día se quiere sincronizar entre dispositivos.
 
 ## 3. Despliegue actual
 - GitHub (privado): https://github.com/devgoagency-arch/amalias-magic-math-kingdom

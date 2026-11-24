@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Amalia Math" />
   <link rel="apple-touch-icon" href="./assets/unicorn-avatar.jpg" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Supabase sync disabled (single-tablet, local-only). To re-enable, uncomment and fill supabase-config.js:
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
   <script src="./supabase-config.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -174,6 +175,7 @@
       const AVATAR_IMG = "./assets/unicorn-avatar.jpg";
       const HERO_IMG = "./assets/kingdom-hero.jpg";
       const STORAGE_KEY = "amalia_magic_math_v1";
+      const PARENT_PIN = "2019";
 
       const WORLDS = [
         {
@@ -268,7 +270,7 @@
           lastPlayedDate: getTodayKey(),
           soundEnabled: true,
           autoReadAloud: true,
-          pin: "1234",
+          pin: PARENT_PIN,
           dailyLimitMinutes: 30,
           dailyUsage: {
             date: getTodayKey(),
@@ -309,6 +311,7 @@
             }
             merged.lastPlayedDate = today;
           }
+          merged.pin = PARENT_PIN; // always enforce current Parent PIN over older saved state
           return merged;
         } catch (e) {
           return createDefaultState();
@@ -1789,7 +1792,7 @@
             '<h2 class="font-display font-bold text-xl text-purple-950">Parent Zone Access</h2>' +
             '<button id="btn-close-modal" type="button" class="tap-btn w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">✕</button>' +
           '</div>' +
-          '<p class="text-sm text-purple-700 mb-3">Enter your 4-digit Parent PIN to see Amalia\'s progress and adjust the daily time limit. <span class="text-purple-500">(Default PIN: 1234)</span></p>' +
+          '<p class="text-sm text-purple-700 mb-3">Enter your 4-digit Parent PIN to see Amalia\'s progress and adjust the daily time limit.</p>' +
           '<input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter PIN" class="w-full text-center font-display text-2xl tracking-[0.5em] border-2 border-purple-200 rounded-2xl py-3 mb-3 focus:outline-none focus:border-fuchsia-500" />' +
           '<div id="pin-error" class="text-xs font-bold text-rose-600 mb-3 hidden">Incorrect PIN. Try again!</div>' +
           '<button id="btn-submit-pin" type="button" class="tap-btn w-full bg-purple-700 hover:bg-purple-800 text-white font-display font-bold py-3 rounded-2xl text-lg">Unlock Parent Zone</button>';
@@ -1797,7 +1800,7 @@
         document.getElementById("btn-close-modal").addEventListener("click", closeModal);
         const input = document.getElementById("pin-input");
         const submit = () => {
-          if (input.value.trim() === state.pin) {
+          if (input.value.trim() === PARENT_PIN) {
             playSound("correct");
             closeModal();
             stopPlayTimer();
