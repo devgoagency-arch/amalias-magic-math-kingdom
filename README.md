@@ -14,3 +14,7 @@ Si quieres revisar el avance de Amalia desde tu celular:
 1. Abre tu proyecto en **Supabase** → **SQL Editor** y ejecuta `supabase/schema.sql`.
 2. Copia tu `Project URL` y `anon public key` en `supabase-config.js` y haz push a GitHub (Vercel redespliega automáticamente).
 3. Abre la URL en tu celular y entra al botón **Parents** (PIN inicial: `1234`) para ver el avance sincronizado.
+
+## 3. Despliegue actual
+- GitHub (privado): https://github.com/devgoagency-arch/amalias-magic-math-kingdom
+- Vercel (producción): https://amalias-magic-math-kingdom.vercel.app — cada push a `main` redespliega.
