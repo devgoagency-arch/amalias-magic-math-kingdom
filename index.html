@@ -74,8 +74,8 @@
       animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .ten-rod {
-      width: 14px;
-      height: 54px;
+      width: 12px;
+      height: 38px;
       border-radius: 7px;
       background: linear-gradient(180deg, #a855f7 0%, #6366f1 100%);
       border: 1.5px solid #4c1d95;
@@ -83,8 +83,8 @@
       display: inline-block;
     }
     .one-gem {
-      width: 16px;
-      height: 16px;
+      width: 13px;
+      height: 13px;
       border-radius: 5px;
       background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
       border: 1.5px solid #9d174d;
@@ -143,6 +143,11 @@
         <!-- Sound Toggle -->
         <button id="btn-sound-toggle" type="button" aria-label="Toggle sound" class="tap-btn w-10 h-10 rounded-full bg-fuchsia-50 border border-fuchsia-200 flex items-center justify-center text-fuchsia-700 hover:bg-fuchsia-100">
           <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Fullscreen" class="tap-btn w-10 h-10 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700 hover:bg-indigo-100">
+          <i data-lucide="maximize-2" class="w-5 h-5"></i>
         </button>
 
         <!-- Parent Zone Button -->
@@ -664,9 +669,9 @@
         let gems = "";
         for (let i = 0; i < ones; i++) gems += '<span class="' + gemClass + '"></span>';
         return (
-          '<div class="flex flex-col items-center bg-white/80 rounded-2xl p-3 border border-purple-100 min-w-[110px]">' +
-            '<div class="text-xs font-bold uppercase tracking-wide text-purple-500 mb-1.5">' + num + ' (' + tens + ' tens, ' + ones + ' ones)</div>' +
-            '<div class="flex items-end gap-2 justify-center min-h-[58px]">' +
+          '<div class="flex flex-col items-center bg-white/80 rounded-2xl px-3 py-1.5 border border-purple-100 min-w-[110px]">' +
+            '<div class="text-xs font-bold uppercase tracking-wide text-purple-500 mb-1">' + num + ' (' + tens + ' tens, ' + ones + ' ones)</div>' +
+            '<div class="flex items-end gap-2 justify-center min-h-[42px]">' +
               (rods ? '<div class="flex gap-1 items-end">' + rods + '</div>' : '') +
               (gems ? '<div class="grid grid-cols-3 gap-1 content-end">' + gems + '</div>' : '') +
             '</div>' +
@@ -1266,7 +1271,7 @@
             cls = "bg-rose-50 border-rose-200 text-rose-400 line-through opacity-70";
           }
           choicesHtml +=
-            '<button type="button" data-choice="' + choice.replace(/"/g, "&quot;") + '" ' + (activeQuest.answeredCorrectly || isWrong ? 'disabled' : '') + ' class="choice-btn tap-btn min-h-[68px] rounded-2xl border-2 font-display font-bold text-2xl sm:text-3xl px-4 py-3 shadow-sm ' + cls + '">' +
+            '<button type="button" data-choice="' + choice.replace(/"/g, "&quot;") + '" ' + (activeQuest.answeredCorrectly || isWrong ? 'disabled' : '') + ' class="choice-btn tap-btn min-h-[50px] rounded-2xl border-2 font-display font-bold text-xl sm:text-2xl px-2 py-2 shadow-sm ' + cls + '">' +
               choice +
             '</button>';
         });
@@ -1327,15 +1332,15 @@
               '<h2 class="font-display font-bold text-2xl sm:text-3xl text-purple-950 leading-snug">' + q.prompt + '</h2>' +
             '</div>' +
 
-            '<div class="my-3">' + q.visualHtml + '</div>' +
+            '<div class="my-2">' + q.visualHtml + '</div>' +
+
+            '<!-- Answer Buttons (compact single row ABOVE the board so the palm never hits them while writing) -->' +
+            '<div class="grid grid-cols-4 gap-2 sm:gap-3 mt-2">' + choicesHtml + '</div>' +
+
+            feedbackHtml +
 
             '<!-- Stylus Magic Scratchpad Board -->' +
             (boardState.open ? renderMagicBoardHtml() : '') +
-
-            '<!-- Answer Buttons (Large Tablet Touch Targets) -->' +
-            '<div class="grid grid-cols-2 gap-3 sm:gap-4 mt-4">' + choicesHtml + '</div>' +
-
-            feedbackHtml +
           '</div>';
 
         document.getElementById("btn-quit-quest").addEventListener("click", () => {
@@ -1565,7 +1570,7 @@
                 '<button id="btn-board-clear" type="button" class="tap-btn text-xs font-bold px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">Clear</button>' +
               '</div>' +
             '</div>' +
-            '<canvas id="magic-board-canvas" class="w-full h-44 sm:h-52 rounded-xl border border-purple-200 bg-white ' + (boardState.showGrid ? 'board-grid' : '') + '"></canvas>' +
+            '<canvas id="magic-board-canvas" class="w-full h-72 sm:h-80 rounded-xl border border-purple-200 bg-white ' + (boardState.showGrid ? 'board-grid' : '') + '"></canvas>' +
           '</div>'
         );
       }
@@ -1573,7 +1578,8 @@
       function redrawBoardCanvas(canvas) {
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        const rect = canvas.getBoundingClientRect();
+        // Use layout size (ignores the pop-in scale animation) so the buffer always matches the CSS size
+        const rect = { width: canvas.clientWidth, height: canvas.clientHeight };
         if (!rect.width || !rect.height) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(rect.width * dpr);
@@ -1610,6 +1616,17 @@
         const canvas = document.getElementById("magic-board-canvas");
         if (!canvas) return;
         redrawBoardCanvas(canvas);
+        // Keep the drawing buffer in sync with the CSS size (layout shifts, rotation, fullscreen)
+        if (window.ResizeObserver) {
+          let lastW = 0, lastH = 0;
+          new ResizeObserver(() => {
+            const r = { width: canvas.clientWidth, height: canvas.clientHeight };
+            if (Math.round(r.width) !== lastW || Math.round(r.height) !== lastH) {
+              lastW = Math.round(r.width); lastH = Math.round(r.height);
+              redrawBoardCanvas(canvas);
+            }
+          }).observe(canvas);
+        }
 
         let drawing = false;
         let currentStroke = null;
@@ -1643,7 +1660,7 @@
           e.preventDefault();
           const pos = getRelPos(e);
           const ctx = canvas.getContext("2d");
-          const rect = canvas.getBoundingClientRect();
+          const rect = { width: canvas.clientWidth, height: canvas.clientHeight };
           const prev = currentStroke.points[currentStroke.points.length - 1];
           currentStroke.points.push({ x: pos.x, y: pos.y });
 
@@ -1660,7 +1677,7 @@
           }
           ctx.beginPath();
           ctx.moveTo(prev.x * rect.width, prev.y * rect.height);
-          ctx.lineTo(pos.px, pos.py);
+          ctx.lineTo(pos.x * rect.width, pos.y * rect.height);
           ctx.stroke();
           ctx.restore();
         });
@@ -2018,6 +2035,41 @@
           try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
         }
         updateHeaderUI();
+      });
+
+      // Fullscreen toggle (hides browser bars on the tablet)
+      function isFullscreenNow() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function updateFullscreenIcon() {
+        const btn = document.getElementById("btn-fullscreen");
+        if (!btn) return;
+        const fs = isFullscreenNow();
+        btn.innerHTML = '<i data-lucide="' + (fs ? 'minimize-2' : 'maximize-2') + '" class="w-5 h-5"></i>';
+        btn.setAttribute("aria-label", fs ? "Exit fullscreen" : "Enter fullscreen");
+        btn.title = fs ? "Exit fullscreen" : "Fullscreen";
+        if (window.lucide) window.lucide.createIcons();
+      }
+      document.getElementById("btn-fullscreen").addEventListener("click", async () => {
+        playSound("tap");
+        try {
+          if (isFullscreenNow()) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } else {
+            const el = document.documentElement;
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+        updateFullscreenIcon();
+      });
+      ["fullscreenchange", "webkitfullscreenchange"].forEach((evt) => {
+        document.addEventListener(evt, () => {
+          updateFullscreenIcon();
+          const canvas = document.getElementById("magic-board-canvas");
+          if (canvas) setTimeout(() => redrawBoardCanvas(canvas), 120);
+        });
       });
 
       document.getElementById("btn-parent-zone").addEventListener("click", () => {
