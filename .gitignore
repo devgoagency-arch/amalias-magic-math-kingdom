@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Env / secrets (never commit)
+.env
+.env.*
+*.pem
+# Vercel / Supabase local
+.vercel/
+supabase/.temp/
+supabase/.branches/
+node_modules/

@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Amalia's Magic Math Kingdom</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#7e22ce" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Amalia Math" />
+  <link rel="apple-touch-icon" href="./assets/unicorn-avatar.jpg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad-start: #fdf4ff;
+      --bg-grad-mid: #f5f3ff;
+      --bg-grad-end: #eef2ff;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 50%, var(--bg-grad-end) 100%);
+      color: #2e1065;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+    .magic-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(216, 180, 254, 0.6);
+      box-shadow: 0 10px 28px -8px rgba(109, 40, 217, 0.14);
+    }
+    .tap-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.36s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ten-rod {
+      width: 14px;
+      height: 54px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #a855f7 0%, #6366f1 100%);
+      border: 1.5px solid #4c1d95;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.45);
+      display: inline-block;
+    }
+    .one-gem {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      border: 1.5px solid #9d174d;
+      box-shadow: inset 0 2px 2px rgba(255,255,255,0.5);
+      display: inline-block;
+    }
+    .ten-rod-sub {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: #075985;
+    }
+    .one-gem-sub {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      border-color: #92400e;
+    }
+    #magic-board-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+    .board-grid {
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-200">
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-12">
+    <!-- Top Header Bar -->
+    <header class="magic-card rounded-2xl px-3 sm:px-5 py-2.5 mb-4 flex items-center justify-between gap-2 flex-wrap">
+      <button id="btn-home-logo" type="button" class="tap-btn flex items-center gap-2.5 text-left">
+        <div class="relative w-11 h-11 rounded-full overflow-hidden border-2 border-fuchsia-300 shadow-sm shrink-0 bg-purple-100">
+          <img id="header-avatar-img" src="./assets/unicorn-avatar.jpg" alt="Amalia's Unicorn" class="w-full h-full object-cover" />
+          <span id="header-accessory-badge" class="absolute -top-0.5 -right-0.5 text-sm leading-none"></span>
+        </div>
+        <div>
+          <div class="font-display font-bold text-base sm:text-lg text-purple-950 leading-tight">Amalia's Math Kingdom</div>
+          <div class="text-xs font-medium text-purple-600">2nd Grade Magic Quest</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Stars Pill -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-full font-display font-semibold text-sm sm:text-base">
+          <span>⭐</span>
+          <span id="header-stars">0</span>
+        </div>
+
+        <!-- Daily Time Left Pill -->
+        <div id="header-timer-pill" class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm" title="Daily magic time left">
+          <i data-lucide="hourglass" class="w-4 h-4 text-indigo-500"></i>
+          <span id="header-time-left">30m left</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" type="button" aria-label="Toggle sound" class="tap-btn w-10 h-10 rounded-full bg-fuchsia-50 border border-fuchsia-200 flex items-center justify-center text-fuchsia-700 hover:bg-fuchsia-100">
+          <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Parent Zone Button -->
+        <button id="btn-parent-zone" type="button" aria-label="Parent Zone" class="tap-btn h-10 px-3 rounded-full bg-purple-100 border border-purple-200 flex items-center gap-1.5 text-purple-800 font-semibold text-xs sm:text-sm hover:bg-purple-200">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Parents</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-view"></main>
+  </div>
+
+  <!-- In-Page Modal Container (for PIN, Wardrobe, Confirmations) -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-purple-950/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="modal-content" class="magic-card rounded-3xl max-w-md w-full p-5 sm:p-6 animate-pop relative max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-purple-900 text-white font-semibold text-sm px-5 py-2.5 rounded-full shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ASSETS & CONSTANTS
+      // =========================================================================
+      const AVATAR_IMG = "./assets/unicorn-avatar.jpg";
+      const HERO_IMG = "./assets/kingdom-hero.jpg";
+      const STORAGE_KEY = "amalia_magic_math_v1";
+
+      const WORLDS = [
+        {
+          id: "regrouping",
+          title: "Crystal Tower",
+          subtitle: "2-Digit Add & Subtract",
+          badge: "Place Value & Regrouping",
+          emoji: "🏰",
+          gradient: "from-fuchsia-500 to-purple-600",
+          softBg: "bg-fuchsia-50 border-fuchsia-200",
+          accentText: "text-fuchsia-700",
+          levels: [
+            { num: 1, name: "Sparkle Steps", desc: "2-digit add & subtract (no carrying)" },
+            { num: 2, name: "Crystal Carry", desc: "2-digit addition with carrying" },
+            { num: 3, name: "Castle Master", desc: "2-digit subtraction & mixed challenges" }
+          ]
+        },
+        {
+          id: "logic",
+          title: "Fairy Logic Grove",
+          subtitle: "Missing Numbers & Patterns",
+          badge: "Add & Subtract Logic",
+          emoji: "🧚‍♀️",
+          gradient: "from-violet-500 to-indigo-600",
+          softBg: "bg-violet-50 border-violet-200",
+          accentText: "text-violet-700",
+          levels: [
+            { num: 1, name: "Magic Scales", desc: "Find the missing number up to 20" },
+            { num: 2, name: "Fairy Paths", desc: "Number patterns & missing numbers to 40" },
+            { num: 3, name: "Balance Wizard", desc: "Equal equations & tricky logic puzzles" }
+          ]
+        },
+        {
+          id: "groups",
+          title: "Unicorn Meadow",
+          subtitle: "Skip-Counting & Equal Groups",
+          badge: "Addition Bridge",
+          emoji: "🦄",
+          gradient: "from-pink-500 to-rose-500",
+          softBg: "bg-pink-50 border-pink-200",
+          accentText: "text-pink-700",
+          levels: [
+            { num: 1, name: "Rainbow Hops", desc: "Skip-count by 2s, 5s, and 10s" },
+            { num: 2, name: "Star Baskets", desc: "Equal groups using repeated addition" },
+            { num: 3, name: "Meadow Champion", desc: "Backwards hops & big fairy groups" }
+          ]
+        },
+        {
+          id: "clock_stories",
+          title: "Starlight Clock & Stories",
+          subtitle: "Telling Time & Word Problems",
+          badge: "English + Math",
+          emoji: "⏰",
+          gradient: "from-amber-400 to-orange-500",
+          softBg: "bg-amber-50 border-amber-200",
+          accentText: "text-amber-700",
+          levels: [
+            { num: 1, name: "Sunny Hours", desc: "O'clock, :30 & short story problems" },
+            { num: 2, name: "Moonlight Quarters", desc: ":15, :45 & 2-digit story problems" },
+            { num: 3, name: "Starlight Teller", desc: "5-minute clocks & comparison stories" }
+          ]
+        }
+      ];
+
+      const ACCESSORIES = [
+        { id: "crown", name: "Star Crown", emoji: "👑", cost: 0 },
+        { id: "wand", name: "Crystal Wand", emoji: "🪄", cost: 6 },
+        { id: "wings", name: "Fairy Wings", emoji: "🦋", cost: 12 },
+        { id: "rainbow", name: "Rainbow Aura", emoji: "🌈", cost: 18 },
+        { id: "moon", name: "Moon Charm", emoji: "🌙", cost: 25 },
+        { id: "gem", name: "Royal Diamond", emoji: "💎", cost: 35 }
+      ];
+
+      const QUESTIONS_PER_QUEST = 6;
+
+      // =========================================================================
+      // 2. STATE & PERSISTENCE (SANDBOX-SAFE LOCALSTORAGE)
+      // =========================================================================
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + "-" + m + "-" + day;
+      }
+
+      function createDefaultState() {
+        return {
+          stars: 0,
+          totalStarsEarned: 0,
+          streakDays: 1,
+          lastPlayedDate: getTodayKey(),
+          soundEnabled: true,
+          autoReadAloud: true,
+          pin: "1234",
+          dailyLimitMinutes: 30,
+          dailyUsage: {
+            date: getTodayKey(),
+            seconds: 0,
+            bonusMinutes: 0,
+            questsToday: 0
+          },
+          unlockedAccessories: ["crown"],
+          equippedAccessory: "crown",
+          worlds: {
+            regrouping: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
+            logic: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
+            groups: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
+            clock_stories: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } }
+          },
+          recentMissions: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const merged = Object.assign({}, def, parsed);
+          merged.worlds = Object.assign({}, def.worlds, parsed.worlds || {});
+          for (const w of WORLDS) {
+            merged.worlds[w.id] = Object.assign({}, def.worlds[w.id], merged.worlds[w.id] || {});
+            merged.worlds[w.id].bestStars = Object.assign({ 1: 0, 2: 0, 3: 0 }, merged.worlds[w.id].bestStars || {});
+          }
+          // Roll over daily usage if new day
+          const today = getTodayKey();
+          if (!merged.dailyUsage || merged.dailyUsage.date !== today) {
+            merged.dailyUsage = { date: today, seconds: 0, bonusMinutes: 0, questsToday: 0 };
+            if (merged.lastPlayedDate && merged.lastPlayedDate !== today) {
+              merged.streakDays = (merged.streakDays || 0) + 1;
+            }
+            merged.lastPlayedDate = today;
+          }
+          return merged;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      let state = loadState();
+      let currentView = "home"; // "home" | "world" | "quest" | "summary" | "rest" | "parent"
+      let activeWorldId = null;
+      let activeQuest = null;
+      let timerInterval = null;
+      let boardState = {
+        open: true,
+        color: "#6d28d9",
+        eraser: false,
+        showGrid: true,
+        strokes: []
+      };
+
+      // =========================================================================
+      // 2B. OPTIONAL SUPABASE CLOUD SYNC & PWA SERVICE WORKER
+      // =========================================================================
+      let sbClient = null;
+      let syncStatusText = "Local only";
+
+      function initSupabase() {
+        try {
+          const url = window.SUPABASE_URL || "";
+          const key = window.SUPABASE_ANON_KEY || "";
+          if (url && key && window.supabase && window.supabase.createClient) {
+            sbClient = window.supabase.createClient(url, key);
+            syncStatusText = "Supabase connected";
+            pullFromSupabase();
+          }
+        } catch (e) {
+          sbClient = null;
+        }
+      }
+
+      async function pushToSupabase(lastMission) {
+        if (!sbClient) return;
+        try {
+          await sbClient.from("amalia_progress").upsert({
+            profile_id: "amalia",
+            state_json: state,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "profile_id" });
+          if (lastMission) {
+            await sbClient.from("amalia_mission_logs").insert({
+              profile_id: "amalia",
+              world_title: lastMission.worldTitle,
+              level: lastMission.level,
+              score: lastMission.score,
+              total: lastMission.total,
+              stars: lastMission.stars
+            });
+          }
+          syncStatusText = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          syncStatusText = "Offline (saved locally)";
+        }
+      }
+
+      async function pullFromSupabase() {
+        if (!sbClient) return;
+        try {
+          const { data, error } = await sbClient
+            .from("amalia_progress")
+            .select("state_json")
+            .eq("profile_id", "amalia")
+            .maybeSingle();
+          if (!error && data && data.state_json) {
+            const remote = data.state_json;
+            if ((remote.totalStarsEarned || 0) >= (state.totalStarsEarned || 0)) {
+              state = Object.assign(createDefaultState(), remote);
+              saveState();
+              render();
+            }
+          }
+          syncStatusText = "Synced with Supabase";
+        } catch (e) {
+          syncStatusText = "Offline (saved locally)";
+        }
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      // =========================================================================
+      // 3. SOUND ENGINE (WEB AUDIO API) & ENGLISH VOICE READ-ALOUD
+      // =========================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.14, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      function playSound(kind) {
+        if (!state.soundEnabled) return;
+        if (kind === "tap") {
+          playTone(520, 0.08, "triangle", 0.09, 0);
+        } else if (kind === "correct") {
+          playTone(523.25, 0.16, "triangle", 0.14, 0);
+          playTone(659.25, 0.16, "triangle", 0.14, 0.09);
+          playTone(783.99, 0.28, "sine", 0.16, 0.18);
+        } else if (kind === "retry") {
+          playTone(330, 0.14, "sine", 0.1, 0);
+          playTone(280, 0.18, "sine", 0.09, 0.11);
+        } else if (kind === "fanfare") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, idx) => playTone(n, 0.25, "triangle", 0.15, idx * 0.1));
+        }
+      }
+
+      let cachedVoices = [];
+      let voiceWarningShown = false;
+
+      function refreshVoices() {
+        try {
+          if ("speechSynthesis" in window && window.speechSynthesis.getVoices) {
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length) cachedVoices = v;
+          }
+        } catch (e) {}
+      }
+      refreshVoices();
+      try {
+        if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+      } catch (e) {}
+
+      function speakEnglish(text, userTriggered) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+            if (userTriggered) showToast("Voice is unavailable in this preview; it works in Chrome/Safari.");
+            return;
+          }
+          refreshVoices();
+          const clean = String(text).replace(/[✨🦄🧚‍♀️🏰⏰⭐👑🪄🦋🌈🌙💎]/g, "").trim();
+          if (!clean) return;
+
+          const synth = window.speechSynthesis;
+          const runSpeak = () => {
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = "en-US";
+            const voices = cachedVoices.length ? cachedVoices : (synth.getVoices ? synth.getVoices() : []);
+            const enVoice =
+              voices.find((v) => v.lang && v.lang.toLowerCase() === "en-us") ||
+              voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+              voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+            if (enVoice) utter.voice = enVoice;
+            utter.rate = 0.92;
+            utter.pitch = 1.06;
+            utter.volume = 1.0;
+
+            let started = false;
+            utter.onstart = () => { started = true; };
+            utter.onerror = () => {
+              if (userTriggered && !voiceWarningShown) {
+                voiceWarningShown = true;
+                showToast("Voice is blocked in this preview — it will work when opened directly in the browser.");
+              }
+            };
+            if (synth.paused) synth.resume();
+            synth.speak(utter);
+
+            if (userTriggered) {
+              setTimeout(() => {
+                if (!started && !synth.speaking && !voiceWarningShown) {
+                  voiceWarningShown = true;
+                  showToast("Voice may be muted in this preview — works directly in Chrome/Safari or Vercel.");
+                }
+              }, 900);
+            }
+          };
+
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+            setTimeout(runSpeak, 60);
+          } else {
+            runSpeak();
+          }
+        } catch (e) {
+          if (userTriggered) showToast("Voice is unavailable in this preview.");
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+      }
+
+      // =========================================================================
+      // 4. DAILY TIME LIMIT ENGINE
+      // =========================================================================
+      function getRemainingSeconds() {
+        const today = getTodayKey();
+        if (state.dailyUsage.date !== today) {
+          state.dailyUsage = { date: today, seconds: 0, bonusMinutes: 0, questsToday: 0 };
+          saveState();
+        }
+        const totalAllowed = (state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0)) * 60;
+        return Math.max(0, totalAllowed - (state.dailyUsage.seconds || 0));
+      }
+
+      function isTimeUp() {
+        return getRemainingSeconds() <= 0;
+      }
+
+      function updateHeaderUI() {
+        document.getElementById("header-stars").textContent = String(state.stars);
+        const acc = ACCESSORIES.find((a) => a.id === state.equippedAccessory);
+        document.getElementById("header-accessory-badge").textContent = acc ? acc.emoji : "";
+
+        const remSec = getRemainingSeconds();
+        const remMin = Math.ceil(remSec / 60);
+        const pill = document.getElementById("header-timer-pill");
+        const label = document.getElementById("header-time-left");
+        if (remSec <= 0) {
+          label.textContent = "Time's up!";
+          pill.className = "flex items-center gap-1.5 bg-rose-50 border border-rose-300 text-rose-700 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
+        } else if (remMin <= 5) {
+          label.textContent = remMin + "m left";
+          pill.className = "flex items-center gap-1.5 bg-amber-50 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
+        } else {
+          label.textContent = remMin + "m left";
+          pill.className = "flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
+        }
+
+        const soundIcon = document.getElementById("icon-sound");
+        if (soundIcon) {
+          soundIcon.setAttribute("data-lucide", state.soundEnabled ? "volume-2" : "volume-x");
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+
+      function startPlayTimer() {
+        stopPlayTimer();
+        timerInterval = setInterval(() => {
+          if (currentView !== "quest") return;
+          state.dailyUsage.seconds += 1;
+          if (state.dailyUsage.seconds % 5 === 0) saveState();
+          updateHeaderUI();
+          if (isTimeUp()) {
+            stopPlayTimer();
+            saveState();
+            currentView = "rest";
+            render();
+          }
+        }, 1000);
+      }
+
+      function stopPlayTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      // =========================================================================
+      // 5. QUESTION GENERATORS (GRADE 2, ZERO MULTIPLICATION TABLES!)
+      // =========================================================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function makeChoices(correct, minVal, maxVal, step) {
+        const s = step || 1;
+        const set = new Set([correct]);
+        const offsets = shuffle([-10, -3, -2, -1, 1, 2, 3, 10, -5, 5]);
+        for (const off of offsets) {
+          if (set.size >= 4) break;
+          const cand = correct + off * s;
+          if (cand >= (minVal || 0) && cand <= (maxVal || 120) && cand !== correct) {
+            set.add(cand);
+          }
+        }
+        while (set.size < 4) {
+          const cand = randInt(Math.max(0, correct - 12), correct + 12);
+          if (cand !== correct) set.add(cand);
+        }
+        return shuffle(Array.from(set)).map(String);
+      }
+
+      function renderTensOnesVisual(num, isSecond) {
+        const tens = Math.floor(num / 10);
+        const ones = num % 10;
+        const rodClass = isSecond ? "ten-rod ten-rod-sub" : "ten-rod";
+        const gemClass = isSecond ? "one-gem one-gem-sub" : "one-gem";
+        let rods = "";
+        for (let i = 0; i < tens; i++) rods += '<span class="' + rodClass + '"></span>';
+        let gems = "";
+        for (let i = 0; i < ones; i++) gems += '<span class="' + gemClass + '"></span>';
+        return (
+          '<div class="flex flex-col items-center bg-white/80 rounded-2xl p-3 border border-purple-100 min-w-[110px]">' +
+            '<div class="text-xs font-bold uppercase tracking-wide text-purple-500 mb-1.5">' + num + ' (' + tens + ' tens, ' + ones + ' ones)</div>' +
+            '<div class="flex items-end gap-2 justify-center min-h-[58px]">' +
+              (rods ? '<div class="flex gap-1 items-end">' + rods + '</div>' : '') +
+              (gems ? '<div class="grid grid-cols-3 gap-1 content-end">' + gems + '</div>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // WORLD 1: CRYSTAL TOWER (2-Digit Add & Subtract with Regrouping)
+      function genRegroupingQuestion(level) {
+        let a, b, op, answer, hint, visualHtml;
+        if (level === 1) {
+          op = Math.random() < 0.55 ? "+" : "-";
+          if (op === "+") {
+            const aT = randInt(1, 5), aO = randInt(1, 5);
+            const bT = randInt(1, 3), bO = randInt(1, 9 - aO);
+            a = aT * 10 + aO;
+            b = bT * 10 + bO;
+            answer = a + b;
+            hint = "Add the ones (" + aO + " + " + bO + " = " + (aO + bO) + ") and then the tens (" + (aT * 10) + " + " + (bT * 10) + " = " + ((aT + bT) * 10) + ")!";
+          } else {
+            const aT = randInt(3, 7), aO = randInt(4, 9);
+            const bT = randInt(1, aT - 1), bO = randInt(1, aO - 1);
+            a = aT * 10 + aO;
+            b = bT * 10 + bO;
+            answer = a - b;
+            hint = "Subtract the ones (" + aO + " - " + bO + " = " + (aO - bO) + ") and then the tens (" + (aT * 10) + " - " + (bT * 10) + " = " + ((aT - bT) * 10) + ")!";
+          }
+        } else if (level === 2) {
+          // 2-digit addition WITH carrying
+          op = "+";
+          const aT = randInt(1, 5), aO = randInt(5, 9);
+          const bT = randInt(1, 3), bO = randInt(10 - aO, 9);
+          a = aT * 10 + aO;
+          b = bT * 10 + bO;
+          answer = a + b;
+          const onesSum = aO + bO;
+          hint = "Bundle 10 ones into a new ten! " + aO + " + " + bO + " = " + onesSum + " (that's 1 extra ten and " + (onesSum % 10) + " ones).";
+        } else {
+          // Level 3: Subtraction with borrowing & mixed carrying
+          op = Math.random() < 0.65 ? "-" : "+";
+          if (op === "-") {
+            const aT = randInt(3, 8), aO = randInt(1, 6);
+            const bT = randInt(1, aT - 2), bO = randInt(aO + 1, 9);
+            a = aT * 10 + aO;
+            b = bT * 10 + bO;
+            answer = a - b;
+            hint = "Trade 1 crystal ten for 10 ones! Now you have " + (aO + 10) + " ones minus " + bO + " ones = " + (aO + 10 - bO) + ".";
+          } else {
+            const aT = randInt(2, 6), aO = randInt(6, 9);
+            const bT = randInt(1, 3), bO = randInt(10 - aO, 9);
+            a = aT * 10 + aO;
+            b = bT * 10 + bO;
+            answer = a + b;
+            hint = "Add the ones first: " + aO + " + " + bO + " = " + (aO + bO) + ". Carry the extra 10 to the tens!";
+          }
+        }
+
+        visualHtml =
+          '<div class="flex flex-wrap items-center justify-center gap-3 my-2">' +
+            renderTensOnesVisual(a, false) +
+            '<div class="font-display text-4xl font-bold text-fuchsia-600 px-1">' + op + '</div>' +
+            renderTensOnesVisual(b, true) +
+          '</div>';
+
+        const promptText = a + " " + (op === "+" ? "plus" : "minus") + " " + b;
+        return {
+          prompt: a + " " + op + " " + b + " = ?",
+          spoken: promptText,
+          badge: op === "+" ? "Crystal Addition" : "Crystal Subtraction",
+          visualHtml: visualHtml,
+          choices: makeChoices(answer, 1, 110, 1),
+          answer: String(answer),
+          hint: hint
+        };
+      }
+
+      // WORLD 2: FAIRY LOGIC GROVE (Add & Subtract Logic, Scales, Sequences)
+      function genLogicQuestion(level) {
+        const typeRoll = Math.random();
+        if (typeRoll < 0.45) {
+          // Magic Balance Scale (missing addend/subtrahend)
+          if (level === 3 && Math.random() < 0.5) {
+            // Two-sided scale: a + b = ? + c
+            const a = randInt(6, 14);
+            const b = randInt(4, 10);
+            const sum = a + b;
+            const c = randInt(3, sum - 4);
+            const missing = sum - c;
+            const visualHtml =
+              '<div class="flex flex-col items-center my-2">' +
+                '<div class="flex items-center justify-center gap-3 sm:gap-5 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-3">' +
+                  '<div class="bg-white rounded-xl px-4 py-2 font-display text-2xl sm:text-3xl font-bold text-purple-900 shadow-sm">' + a + ' + ' + b + '</div>' +
+                  '<div class="font-display text-3xl font-bold text-violet-600">=</div>' +
+                  '<div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-xl px-4 py-2 font-display text-2xl sm:text-3xl font-bold text-amber-700">? + ' + c + '</div>' +
+                '</div>' +
+                '<div class="w-40 h-2 bg-violet-400 rounded-full mt-2"></div>' +
+                '<div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[18px] border-b-violet-500"></div>' +
+              '</div>';
+            return {
+              prompt: "Balance the fairy scale! What number replaces ?",
+              spoken: a + " plus " + b + " equals what plus " + c + "?",
+              badge: "Magic Balance Scale",
+              visualHtml: visualHtml,
+              choices: makeChoices(missing, 1, 40, 1),
+              answer: String(missing),
+              hint: "First find the left side: " + a + " + " + b + " = " + sum + ". Now ask: what + " + c + " makes " + sum + "?"
+            };
+          } else {
+            const isAdd = Math.random() < 0.55;
+            if (isAdd) {
+              const x = level === 1 ? randInt(3, 10) : randInt(6, 18);
+              const y = level === 1 ? randInt(3, 10) : randInt(5, 19);
+              const total = x + y;
+              const visualHtml =
+                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-3">' +
+                  '<div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-3xl font-bold text-amber-700">?</div>' +
+                  '<span class="font-display text-3xl font-bold text-purple-500">+</span>' +
+                  '<div class="w-16 h-16 rounded-2xl bg-white border-2 border-violet-200 flex items-center justify-center font-display text-3xl font-bold text-purple-900 shadow-sm">' + y + '</div>' +
+                  '<span class="font-display text-3xl font-bold text-purple-500">=</span>' +
+                  '<div class="w-16 h-16 rounded-2xl bg-violet-100 border-2 border-violet-300 flex items-center justify-center font-display text-3xl font-bold text-violet-900">' + total + '</div>' +
+                '</div>';
+              return {
+                prompt: "Find the secret fairy number!",
+                spoken: "What plus " + y + " equals " + total + "?",
+                badge: "Missing Number Logic",
+                visualHtml: visualHtml,
+                choices: makeChoices(x, 1, 45, 1),
+                answer: String(x),
+                hint: "Count up from " + y + " to " + total + " (or do " + total + " minus " + y + ")!"
+              };
+            } else {
+              const total = level === 1 ? randInt(11, 20) : randInt(20, 42);
+              const missing = level === 1 ? randInt(3, 9) : randInt(5, 16);
+              const left = total - missing;
+              const visualHtml =
+                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-3">' +
+                  '<div class="w-16 h-16 rounded-2xl bg-violet-100 border-2 border-violet-300 flex items-center justify-center font-display text-3xl font-bold text-violet-900">' + total + '</div>' +
+                  '<span class="font-display text-3xl font-bold text-purple-500">-</span>' +
+                  '<div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-3xl font-bold text-amber-700">?</div>' +
+                  '<span class="font-display text-3xl font-bold text-purple-500">=</span>' +
+                  '<div class="w-16 h-16 rounded-2xl bg-white border-2 border-violet-200 flex items-center justify-center font-display text-3xl font-bold text-purple-900 shadow-sm">' + left + '</div>' +
+                '</div>';
+              return {
+                prompt: "Find the missing subtraction number!",
+                spoken: total + " minus what equals " + left + "?",
+                badge: "Missing Number Logic",
+                visualHtml: visualHtml,
+                choices: makeChoices(missing, 1, 40, 1),
+                answer: String(missing),
+                hint: "Think: how many steps do we jump down from " + total + " to land on " + left + "?"
+              };
+            }
+          }
+        } else {
+          // Fairy Number Path / Sequence
+          const steps = level === 1 ? [2, 3, 5, 10] : (level === 2 ? [3, 4, 5, -2, -5] : [4, 6, 7, -3, -4, -10]);
+          const step = steps[randInt(0, steps.length - 1)];
+          const start = step > 0 ? randInt(2, 22) : randInt(28, 55);
+          const seq = [start, start + step, start + step * 2, start + step * 3];
+          const hiddenIdx = level === 1 ? 3 : randInt(2, 3);
+          const answer = seq[hiddenIdx];
+
+          let stones = '<div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap my-3">';
+          seq.forEach((n, idx) => {
+            if (idx === hiddenIdx) {
+              stones += '<div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-2xl font-bold text-amber-700 shadow-sm">?</div>';
+            } else {
+              stones += '<div class="w-16 h-16 rounded-full bg-white border-2 border-violet-300 flex items-center justify-center font-display text-2xl font-bold text-purple-900 shadow-sm">' + n + '</div>';
+            }
+            if (idx < seq.length - 1) {
+              stones += '<span class="text-violet-400 font-bold text-xl">→</span>';
+            }
+          });
+          stones += '</div>';
+
+          const ruleText = step > 0 ? "adding " + step : "subtracting " + Math.abs(step);
+          return {
+            prompt: "Follow the fairy stepping stones! What number goes in ?",
+            spoken: seq.map((n, idx) => (idx === hiddenIdx ? "blank" : String(n))).join(", ") + ". What is missing?",
+            badge: "Number Pattern",
+            visualHtml: stones,
+            choices: makeChoices(answer, 0, 90, 1),
+            answer: String(answer),
+            hint: "Look at how the stones change each hop: they are " + ruleText + " each time!"
+          };
+        }
+      }
+
+      // WORLD 3: UNICORN MEADOW (Skip-Counting & Equal Groups via Repeated Addition)
+      function genGroupsQuestion(level) {
+        const useGroups = level === 2 || (level === 3 && Math.random() < 0.55);
+        if (!useGroups) {
+          // Skip-counting stepping stones
+          const stepChoices = level === 1 ? [2, 5, 10] : [2, 5, 10, -2, -5, -10];
+          const step = stepChoices[randInt(0, stepChoices.length - 1)];
+          const multStart = step > 0 ? randInt(1, 5) : randInt(5, 9);
+          const absStep = Math.abs(step);
+          const start = multStart * absStep;
+          const seq = [start, start + step, start + step * 2, start + step * 3, start + step * 4];
+          const hiddenIdx = randInt(2, 4);
+          const answer = seq[hiddenIdx];
+
+          let html = '<div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap my-3">';
+          seq.forEach((n, idx) => {
+            html += idx === hiddenIdx
+              ? '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pink-100 border-2 border-dashed border-pink-500 flex items-center justify-center font-display text-2xl font-bold text-pink-700">?</div>'
+              : '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-pink-200 flex items-center justify-center font-display text-2xl font-bold text-purple-900 shadow-sm">' + n + '</div>';
+          });
+          html += '</div>';
+
+          const dir = step > 0 ? "forward by " + absStep + "s" : "backward by " + absStep + "s";
+          return {
+            prompt: "Help the unicorn hop " + dir + "!",
+            spoken: seq.map((n, idx) => (idx === hiddenIdx ? "blank" : String(n))).join(", ") + ". What is missing?",
+            badge: "Skip-Counting Hops",
+            visualHtml: html,
+            choices: makeChoices(answer, 0, 100, absStep === 10 ? 5 : 1),
+            answer: String(answer),
+            hint: "Count " + dir + " from " + seq[hiddenIdx - 1] + "!"
+          };
+        } else {
+          // Equal groups via Repeated Addition (NO multiplication sign!)
+          const icons = ["⭐", "🍓", "🌸", "🧁", "💎"];
+          const iconNames = ["stars", "berries", "flowers", "cupcakes", "gems"];
+          const pick = randInt(0, icons.length - 1);
+          const groups = level === 2 ? randInt(2, 4) : randInt(3, 5);
+          const perGroup = level === 2 ? randInt(2, 5) : randInt(3, 6);
+          const answer = groups * perGroup;
+          const addChain = Array(groups).fill(String(perGroup)).join(" + ");
+
+          let visual = '<div class="flex flex-wrap items-center justify-center gap-3 my-3">';
+          for (let g = 0; g < groups; g++) {
+            let items = "";
+            for (let k = 0; k < perGroup; k++) {
+              items += '<span class="text-2xl leading-none">' + icons[pick] + '</span>';
+            }
+            visual +=
+              '<div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 flex flex-col items-center min-w-[82px]">' +
+                '<div class="grid grid-cols-3 gap-1 justify-items-center mb-1">' + items + '</div>' +
+                '<span class="text-xs font-bold text-pink-700">' + perGroup + '</span>' +
+              '</div>';
+          }
+          visual += '</div>';
+          visual += '<div class="text-center font-display text-lg font-semibold text-purple-700 mt-1">' + addChain + ' = ?</div>';
+
+          return {
+            prompt: "There are " + groups + " magic baskets with " + perGroup + " " + iconNames[pick] + " in each. How many in all?",
+            spoken: groups + " groups of " + perGroup + ". " + addChain,
+            badge: "Equal Groups Addition",
+            visualHtml: visual,
+            choices: makeChoices(answer, 2, 40, 1),
+            answer: String(answer),
+            hint: "Add each basket one by one: " + addChain + "!"
+          };
+        }
+      }
+
+      // WORLD 4: STARLIGHT CLOCK & ENGLISH WORD STORIES
+      function renderClockSVG(hour, minute) {
+        const hourAngle = ((hour % 12) + minute / 60) * 30;
+        const minuteAngle = minute * 6;
+        let numbers = "";
+        for (let i = 1; i <= 12; i++) {
+          const rad = ((i * 30 - 90) * Math.PI) / 180;
+          const x = 100 + 72 * Math.cos(rad);
+          const y = 100 + 72 * Math.sin(rad);
+          numbers += '<text x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95" font-family="Fredoka, Inter, sans-serif">' + i + '</text>';
+        }
+        let ticks = "";
+        for (let t = 0; t < 60; t++) {
+          const rad = ((t * 6 - 90) * Math.PI) / 180;
+          const r1 = t % 5 === 0 ? 85 : 88;
+          const r2 = 92;
+          ticks += '<line x1="' + (100 + r1 * Math.cos(rad)).toFixed(1) + '" y1="' + (100 + r1 * Math.sin(rad)).toFixed(1) + '" x2="' + (100 + r2 * Math.cos(rad)).toFixed(1) + '" y2="' + (100 + r2 * Math.sin(rad)).toFixed(1) + '" stroke="' + (t % 5 === 0 ? "#a855f7" : "#ddd6fe") + '" stroke-width="' + (t % 5 === 0 ? "2.5" : "1.2") + '" />';
+        }
+        return (
+          '<div class="flex justify-center my-2">' +
+            '<svg viewBox="0 0 200 200" class="w-44 h-44 sm:w-48 sm:h-48 drop-shadow-md">' +
+              '<circle cx="100" cy="100" r="95" fill="#fffbeb" stroke="#f59e0b" stroke-width="5" />' +
+              '<circle cx="100" cy="100" r="90" fill="#ffffff" />' +
+              ticks +
+              numbers +
+              '<g transform="rotate(' + hourAngle.toFixed(1) + ' 100 100)">' +
+                '<line x1="100" y1="100" x2="100" y2="54" stroke="#ec4899" stroke-width="7" stroke-linecap="round" />' +
+              '</g>' +
+              '<g transform="rotate(' + minuteAngle.toFixed(1) + ' 100 100)">' +
+                '<line x1="100" y1="100" x2="100" y2="34" stroke="#6366f1" stroke-width="5" stroke-linecap="round" />' +
+              '</g>' +
+              '<circle cx="100" cy="100" r="7" fill="#4c1d95" />' +
+            '</svg>' +
+          '</div>'
+        );
+      }
+
+      function formatTime(h, m) {
+        return h + ":" + String(m).padStart(2, "0");
+      }
+
+      function genClockOrStoryQuestion(level) {
+        const isClock = Math.random() < 0.5;
+        if (isClock) {
+          const hour = randInt(1, 12);
+          const minutePool = level === 1 ? [0, 30] : (level === 2 ? [0, 15, 30, 45] : [5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+          const minute = minutePool[randInt(0, minutePool.length - 1)];
+          const answer = formatTime(hour, minute);
+
+          const set = new Set([answer]);
+          while (set.size < 4) {
+            const dh = ((hour - 1 + randInt(-2, 2) + 12) % 12) + 1;
+            const dm = minutePool[randInt(0, minutePool.length - 1)];
+            set.add(formatTime(dh, dm));
+          }
+          const hint = "The short pink hand points to the hour (" + hour + "). The long purple hand counts minutes by 5s (" + String(minute).padStart(2, "0") + ")!";
+          return {
+            prompt: "What time does the Starlight Clock show?",
+            spoken: "What time is it?",
+            badge: "Starlight Clock",
+            visualHtml: renderClockSVG(hour, minute),
+            choices: shuffle(Array.from(set)),
+            answer: answer,
+            hint: hint
+          };
+        } else {
+          // Short English Word Problems (Add & Subtract)
+          const templates = [
+            () => {
+              const a = level === 1 ? randInt(6, 12) : randInt(14, 29);
+              const b = level === 1 ? randInt(4, 8) : randInt(8, 19);
+              const ans = a + b;
+              const text = "Luna the unicorn found " + a + " glowing stars. Her fairy friend gave her " + b + " more. How many stars does Luna have now?";
+              return { text, ans, emoji: "🦄✨", hint: "\"More\" means we add! Try " + a + " + " + b + "." };
+            },
+            () => {
+              const a = level === 1 ? randInt(12, 20) : randInt(25, 48);
+              const b = level === 1 ? randInt(4, 9) : randInt(9, 18);
+              const ans = a - b;
+              const text = "A fairy baked " + a + " rainbow cupcakes. The unicorns ate " + b + " of them. How many cupcakes are left?";
+              return { text, ans, emoji: "🧚‍♀️🧁", hint: "\"Left\" means we subtract! Try " + a + " - " + b + "." };
+            },
+            () => {
+              const a = level === 1 ? randInt(7, 13) : randInt(15, 32);
+              const b = level === 1 ? randInt(5, 9) : randInt(9, 17);
+              const ans = a + b;
+              const text = "Amalia collected " + a + " pink crystals and " + b + " purple crystals in the meadow. How many crystals did she collect in total?";
+              return { text, ans, emoji: "💎🌸", hint: "\"In total\" means put them together: " + a + " + " + b + "!" };
+            },
+            () => {
+              const b = level === 1 ? randInt(5, 11) : randInt(12, 24);
+              const diff = level === 1 ? randInt(3, 7) : randInt(6, 15);
+              const a = b + diff;
+              const ans = diff;
+              const text = "Sparkle has " + a + " magic butterflies. Pip has " + b + " butterflies. How many more butterflies does Sparkle have than Pip?";
+              return { text, ans, emoji: "🦋🌟", hint: "Find the difference between " + a + " and " + b + ": do " + a + " - " + b + "!" };
+            }
+          ];
+          const story = templates[randInt(0, templates.length - 1)]();
+          const visualHtml =
+            '<div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 my-2 text-center">' +
+              '<div class="text-4xl mb-2">' + story.emoji + '</div>' +
+              '<p class="text-base sm:text-lg font-medium text-purple-950 leading-relaxed">' + story.text + '</p>' +
+            '</div>';
+          return {
+            prompt: "Solve the Magic Story!",
+            spoken: story.text,
+            badge: "English Word Story",
+            visualHtml: visualHtml,
+            choices: makeChoices(story.ans, 1, 90, 1),
+            answer: String(story.ans),
+            hint: story.hint
+          };
+        }
+      }
+
+      function generateQuest(worldId, level) {
+        const questions = [];
+        for (let i = 0; i < QUESTIONS_PER_QUEST; i++) {
+          if (worldId === "regrouping") questions.push(genRegroupingQuestion(level));
+          else if (worldId === "logic") questions.push(genLogicQuestion(level));
+          else if (worldId === "groups") questions.push(genGroupsQuestion(level));
+          else questions.push(genClockOrStoryQuestion(level));
+        }
+        return {
+          worldId: worldId,
+          level: level,
+          questions: questions,
+          index: 0,
+          firstTryCorrect: 0,
+          attemptsOnCurrent: 0,
+          wrongChosen: [],
+          streak: 0,
+          showHint: false,
+          answeredCorrectly: false
+        };
+      }
+
+      // =========================================================================
+      // 6. VIEWS & RENDERING
+      // =========================================================================
+      function render() {
+        updateHeaderUI();
+        const main = document.getElementById("main-view");
+        if (currentView === "home") renderHome(main);
+        else if (currentView === "world") renderWorldSelect(main);
+        else if (currentView === "quest") renderQuest(main);
+        else if (currentView === "summary") renderSummary(main);
+        else if (currentView === "rest") renderRestScreen(main);
+        else if (currentView === "parent") renderParentZone(main);
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderHome(container) {
+        stopPlayTimer();
+        if (isTimeUp()) {
+          currentView = "rest";
+          renderRestScreen(container);
+          return;
+        }
+
+        const acc = ACCESSORIES.find((a) => a.id === state.equippedAccessory) || ACCESSORIES[0];
+        const remMin = Math.ceil(getRemainingSeconds() / 60);
+
+        let worldCards = "";
+        WORLDS.forEach((w) => {
+          const progress = state.worlds[w.id];
+          const totalStars = (progress.bestStars[1] || 0) + (progress.bestStars[2] || 0) + (progress.bestStars[3] || 0);
+          worldCards +=
+            '<button type="button" data-world="' + w.id + '" class="world-card tap-btn magic-card rounded-3xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 hover:border-fuchsia-400">' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="w-14 h-14 rounded-2xl bg-gradient-to-br ' + w.gradient + ' flex items-center justify-center text-3xl shadow-md shrink-0">' + w.emoji + '</div>' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded-full ' + w.softBg + ' ' + w.accentText + ' border">' + w.badge + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="font-display font-bold text-xl text-purple-950">' + w.title + '</h3>' +
+                '<p class="text-sm text-purple-700 font-medium mt-0.5">' + w.subtitle + '</p>' +
+              '</div>' +
+              '<div class="flex items-center justify-between pt-2 border-t border-purple-100">' +
+                '<span class="text-xs font-semibold text-purple-600">Level ' + progress.unlockedLevel + ' of 3</span>' +
+                '<span class="text-sm font-display font-bold text-amber-600">⭐ ' + totalStars + '/9</span>' +
+              '</div>' +
+            '</button>';
+        });
+
+        container.innerHTML =
+          '<section class="magic-card rounded-3xl overflow-hidden mb-5">' +
+            '<div class="relative h-44 sm:h-56 w-full overflow-hidden">' +
+              '<img src="' + HERO_IMG + '" alt="Enchanted Unicorn Kingdom" class="w-full h-full object-cover" />' +
+              '<div class="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-purple-900/25 to-transparent flex items-end p-4 sm:p-6">' +
+                '<div class="flex items-center justify-between w-full gap-4 flex-wrap">' +
+                  '<div class="text-white">' +
+                    '<div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold mb-1.5">' +
+                      '<span>✨ Day ' + state.streakDays + ' Adventure</span>' +
+                      '<span>•</span>' +
+                      '<span>' + remMin + ' min magic energy</span>' +
+                    '</div>' +
+                    '<h1 class="font-display font-bold text-2xl sm:text-3xl drop-shadow">Welcome back, Amalia! ' + acc.emoji + '</h1>' +
+                    '<p class="text-purple-100 text-sm sm:text-base">Pick a magical world for a quick 6-puzzle quest!</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<button id="btn-say-hi" type="button" class="tap-btn bg-fuchsia-500/95 text-white font-display font-bold px-3.5 py-2.5 rounded-2xl shadow-lg flex items-center gap-1.5 text-sm sm:text-base border-2 border-fuchsia-300">' +
+                      '<span>🔊</span>' +
+                      '<span>Hi Amalia!</span>' +
+                    '</button>' +
+                    '<button id="btn-open-wardrobe" type="button" class="tap-btn bg-white/95 text-purple-900 font-display font-bold px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 text-sm sm:text-base border-2 border-amber-300">' +
+                      '<span>👑</span>' +
+                      '<span>Wardrobe</span>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section>' +
+            '<div class="flex items-center justify-between mb-3 px-1">' +
+              '<h2 class="font-display font-bold text-xl text-purple-950">Choose Your Quest</h2>' +
+              '<span class="text-xs font-semibold text-purple-600 bg-white/80 px-3 py-1 rounded-full border border-purple-100">6 puzzles per quest • 3–5 min</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' + worldCards + '</div>' +
+          '</section>';
+
+        container.querySelectorAll(".world-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playSound("tap");
+            activeWorldId = btn.getAttribute("data-world");
+            currentView = "world";
+            render();
+          });
+        });
+
+        document.getElementById("btn-say-hi").addEventListener("click", () => {
+          playSound("tap");
+          speakEnglish("Hi Amalia! Ready for math?", true);
+        });
+
+        document.getElementById("btn-open-wardrobe").addEventListener("click", () => {
+          playSound("tap");
+          openWardrobeModal();
+        });
+      }
+
+      function renderWorldSelect(container) {
+        stopPlayTimer();
+        const world = WORLDS.find((w) => w.id === activeWorldId);
+        if (!world) {
+          currentView = "home";
+          render();
+          return;
+        }
+        const progress = state.worlds[world.id];
+
+        let levelHtml = "";
+        world.levels.forEach((lvl) => {
+          const unlocked = lvl.num <= progress.unlockedLevel;
+          const stars = progress.bestStars[lvl.num] || 0;
+          const starsVisual = [1, 2, 3].map((s) => (s <= stars ? "⭐" : "☆")).join("");
+          levelHtml +=
+            '<button type="button" data-level="' + lvl.num + '" ' + (unlocked ? '' : 'disabled') + ' class="level-btn tap-btn w-full rounded-3xl p-4 sm:p-5 border-2 text-left flex items-center justify-between gap-4 ' +
+              (unlocked ? 'bg-white border-purple-200 hover:border-fuchsia-400 shadow-sm' : 'bg-purple-50/60 border-purple-100 opacity-65 cursor-not-allowed') + '">' +
+              '<div class="flex items-center gap-4">' +
+                '<div class="w-14 h-14 rounded-2xl flex items-center justify-center font-display font-bold text-2xl shrink-0 ' +
+                  (unlocked ? 'bg-gradient-to-br ' + world.gradient + ' text-white shadow' : 'bg-purple-200 text-purple-500') + '">' +
+                  (unlocked ? lvl.num : '🔒') +
+                '</div>' +
+                '<div>' +
+                  '<div class="font-display font-bold text-lg sm:text-xl text-purple-950">Level ' + lvl.num + ': ' + lvl.name + '</div>' +
+                  '<div class="text-sm text-purple-700">' + lvl.desc + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="text-right shrink-0">' +
+                '<div class="text-xl tracking-wider text-amber-500">' + starsVisual + '</div>' +
+                '<div class="text-xs font-bold mt-0.5 ' + (unlocked ? 'text-fuchsia-600' : 'text-purple-400') + '">' + (unlocked ? 'Play →' : 'Earn 4/6 in Lv ' + (lvl.num - 1)) + '</div>' +
+              '</div>' +
+            '</button>';
+        });
+
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-5 sm:p-7 animate-pop">' +
+            '<button id="btn-back-home" type="button" class="tap-btn inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 bg-purple-100 px-3.5 py-2 rounded-full mb-4 hover:bg-purple-200">' +
+              '<i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Kingdom' +
+            '</button>' +
+            '<div class="flex items-center gap-4 mb-6">' +
+              '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br ' + world.gradient + ' flex items-center justify-center text-4xl shadow-md">' + world.emoji + '</div>' +
+              '<div>' +
+                '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">' + world.title + '</h1>' +
+                '<p class="text-purple-700 font-medium">' + world.subtitle + ' • 6 quick puzzles</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="space-y-3">' + levelHtml + '</div>' +
+          '</div>';
+
+        document.getElementById("btn-back-home").addEventListener("click", () => {
+          playSound("tap");
+          currentView = "home";
+          render();
+        });
+
+        container.querySelectorAll(".level-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (isTimeUp()) {
+              currentView = "rest";
+              render();
+              return;
+            }
+            playSound("tap");
+            const lvl = Number(btn.getAttribute("data-level"));
+            activeQuest = generateQuest(world.id, lvl);
+            boardState.strokes = [];
+            boardState.open = (world.id === "regrouping" || world.id === "logic");
+            currentView = "quest";
+            startPlayTimer();
+            render();
+            if (state.autoReadAloud && activeQuest.questions[0]) {
+              speakEnglish("Hi Amalia! " + activeQuest.questions[0].spoken);
+            }
+          });
+        });
+      }
+
+      function renderQuest(container) {
+        if (!activeQuest) {
+          currentView = "home";
+          render();
+          return;
+        }
+        const world = WORLDS.find((w) => w.id === activeQuest.worldId);
+        const q = activeQuest.questions[activeQuest.index];
+        const progressPct = Math.round(((activeQuest.index + (activeQuest.answeredCorrectly ? 1 : 0)) / QUESTIONS_PER_QUEST) * 100);
+
+        let choicesHtml = "";
+        q.choices.forEach((choice) => {
+          const isWrong = activeQuest.wrongChosen.includes(choice);
+          const isCorrectNow = activeQuest.answeredCorrectly && choice === q.answer;
+          let cls = "bg-white border-purple-200 text-purple-950 hover:border-fuchsia-400 hover:bg-fuchsia-50/50";
+          if (isCorrectNow) {
+            cls = "bg-emerald-500 border-emerald-600 text-white shadow-lg scale-[1.02]";
+          } else if (isWrong) {
+            cls = "bg-rose-50 border-rose-200 text-rose-400 line-through opacity-70";
+          }
+          choicesHtml +=
+            '<button type="button" data-choice="' + choice.replace(/"/g, "&quot;") + '" ' + (activeQuest.answeredCorrectly || isWrong ? 'disabled' : '') + ' class="choice-btn tap-btn min-h-[68px] rounded-2xl border-2 font-display font-bold text-2xl sm:text-3xl px-4 py-3 shadow-sm ' + cls + '">' +
+              choice +
+            '</button>';
+        });
+
+        const feedbackHtml = activeQuest.answeredCorrectly
+          ? '<div class="mt-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap animate-pop">' +
+              '<div class="flex items-center gap-3">' +
+                '<span class="text-3xl">🌟</span>' +
+                '<div>' +
+                  '<div class="font-display font-bold text-lg text-emerald-900">' + (activeQuest.attemptsOnCurrent === 1 ? 'Sparkling! First-try magic!' : 'You got it, Amalia!') + '</div>' +
+                  '<div class="text-sm text-emerald-700 font-medium">Streak: ' + activeQuest.streak + ' in a row</div>' +
+                '</div>' +
+              '</div>' +
+              '<button id="btn-next-q" type="button" class="tap-btn bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow-md">' +
+                (activeQuest.index + 1 < QUESTIONS_PER_QUEST ? 'Next Puzzle →' : 'Finish Quest 🎉') +
+              '</button>' +
+            '</div>'
+          : (activeQuest.showHint
+            ? '<div class="mt-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex items-start gap-3 animate-pop">' +
+                '<span class="text-2xl shrink-0">🧚‍♀️</span>' +
+                '<div>' +
+                  '<div class="font-display font-bold text-sm text-amber-900">Fairy Hint — Try again!</div>' +
+                  '<div class="text-sm sm:text-base text-amber-900 font-medium">' + q.hint + '</div>' +
+                '</div>' +
+              '</div>'
+            : '');
+
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-4 sm:p-6 animate-pop">' +
+            '<!-- Quest Top Bar -->' +
+            '<div class="flex items-center justify-between gap-3 mb-3">' +
+              '<button id="btn-quit-quest" type="button" class="tap-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-700 bg-purple-100 px-3 py-1.5 rounded-full">' +
+                '<i data-lucide="x" class="w-4 h-4"></i> Exit' +
+              '</button>' +
+              '<div class="flex-1 max-w-md">' +
+                '<div class="flex justify-between text-xs font-bold text-purple-700 mb-1">' +
+                  '<span>' + world.emoji + ' ' + world.title + ' • Lv ' + activeQuest.level + '</span>' +
+                  '<span>Puzzle ' + (activeQuest.index + 1) + ' / ' + QUESTIONS_PER_QUEST + '</span>' +
+                '</div>' +
+                '<div class="h-3 bg-purple-100 rounded-full overflow-hidden">' +
+                  '<div class="h-full bg-gradient-to-r ' + world.gradient + ' rounded-full transition-all duration-300" style="width:' + progressPct + '%"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button id="btn-toggle-board" type="button" class="tap-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border ' +
+                  (boardState.open ? 'bg-purple-700 text-white border-purple-700' : 'bg-indigo-50 text-indigo-700 border-indigo-200') + '">' +
+                  '<i data-lucide="pencil" class="w-4 h-4"></i> Board' +
+                '</button>' +
+                '<button id="btn-read-aloud" type="button" class="tap-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-fuchsia-700 bg-fuchsia-100 border border-fuchsia-200 px-3 py-1.5 rounded-full">' +
+                  '<i data-lucide="volume-2" class="w-4 h-4"></i> Listen' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<!-- Question Area -->' +
+            '<div class="text-center my-3">' +
+              '<span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700 mb-2">' + q.badge + '</span>' +
+              '<h2 class="font-display font-bold text-2xl sm:text-3xl text-purple-950 leading-snug">' + q.prompt + '</h2>' +
+            '</div>' +
+
+            '<div class="my-3">' + q.visualHtml + '</div>' +
+
+            '<!-- Stylus Magic Scratchpad Board -->' +
+            (boardState.open ? renderMagicBoardHtml() : '') +
+
+            '<!-- Answer Buttons (Large Tablet Touch Targets) -->' +
+            '<div class="grid grid-cols-2 gap-3 sm:gap-4 mt-4">' + choicesHtml + '</div>' +
+
+            feedbackHtml +
+          '</div>';
+
+        document.getElementById("btn-quit-quest").addEventListener("click", () => {
+          playSound("tap");
+          stopPlayTimer();
+          currentView = "world";
+          render();
+        });
+
+        document.getElementById("btn-toggle-board").addEventListener("click", () => {
+          playSound("tap");
+          boardState.open = !boardState.open;
+          render();
+        });
+
+        document.getElementById("btn-read-aloud").addEventListener("click", () => {
+          speakEnglish(q.spoken, true);
+        });
+
+        if (boardState.open) {
+          initMagicBoardCanvas();
+        }
+
+        container.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (activeQuest.answeredCorrectly) return;
+            const chosen = btn.getAttribute("data-choice");
+            activeQuest.attemptsOnCurrent += 1;
+
+            if (chosen === q.answer) {
+              playSound("correct");
+              activeQuest.answeredCorrectly = true;
+              if (activeQuest.attemptsOnCurrent === 1) {
+                activeQuest.firstTryCorrect += 1;
+                activeQuest.streak += 1;
+              } else {
+                activeQuest.streak = 0;
+              }
+              if (state.autoReadAloud) {
+                const praise = activeQuest.index % 2 === 0 ? (chosen + "! Good job, Amalia!") : (chosen + "! Yes!");
+                speakEnglish(praise);
+              }
+              if (window.confetti) {
+                window.confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
+              }
+              render();
+            } else {
+              playSound("retry");
+              activeQuest.wrongChosen.push(chosen);
+              activeQuest.showHint = true;
+              activeQuest.streak = 0;
+              if (state.autoReadAloud) {
+                speakEnglish(chosen + ". Try again, Amalia.");
+              }
+              btn.classList.add("animate-wiggle");
+              setTimeout(() => render(), 240);
+            }
+          });
+        });
+
+        const nextBtn = document.getElementById("btn-next-q");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            playSound("tap");
+            if (activeQuest.index + 1 < QUESTIONS_PER_QUEST) {
+              activeQuest.index += 1;
+              activeQuest.attemptsOnCurrent = 0;
+              activeQuest.wrongChosen = [];
+              activeQuest.showHint = false;
+              activeQuest.answeredCorrectly = false;
+              boardState.strokes = [];
+              render();
+              if (state.autoReadAloud) {
+                speakEnglish(activeQuest.questions[activeQuest.index].spoken);
+              }
+            } else {
+              completeQuest();
+            }
+          });
+        }
+      }
+
+      function completeQuest() {
+        stopPlayTimer();
+        playSound("fanfare");
+        const score = activeQuest.firstTryCorrect;
+        const starsEarned = score >= 5 ? 3 : (score >= 4 ? 2 : 1);
+        const wProg = state.worlds[activeQuest.worldId];
+
+        wProg.correct += score;
+        wProg.total += QUESTIONS_PER_QUEST;
+        if (starsEarned > (wProg.bestStars[activeQuest.level] || 0)) {
+          wProg.bestStars[activeQuest.level] = starsEarned;
+        }
+        let unlockedNext = false;
+        if (score >= 4 && activeQuest.level === wProg.unlockedLevel && wProg.unlockedLevel < 3) {
+          wProg.unlockedLevel += 1;
+          unlockedNext = true;
+        }
+
+        state.stars += starsEarned;
+        state.totalStarsEarned += starsEarned;
+        state.dailyUsage.questsToday = (state.dailyUsage.questsToday || 0) + 1;
+
+        const world = WORLDS.find((w) => w.id === activeQuest.worldId);
+        state.recentMissions.unshift({
+          worldTitle: world ? world.title : activeQuest.worldId,
+          level: activeQuest.level,
+          score: score,
+          total: QUESTIONS_PER_QUEST,
+          stars: starsEarned,
+          timeStr: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          dateStr: getTodayKey()
+        });
+        state.recentMissions = state.recentMissions.slice(0, 10);
+
+        activeQuest.summary = { score, starsEarned, unlockedNext };
+        saveState();
+        pushToSupabase(state.recentMissions[0]);
+        currentView = "summary";
+        render();
+
+        if (window.confetti) {
+          window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+        }
+        if (state.autoReadAloud) {
+          speakEnglish("Great job, Amalia! " + starsEarned + " stars!");
+        }
+      }
+
+      function renderSummary(container) {
+        const world = WORLDS.find((w) => w.id === activeQuest.worldId);
+        const { score, starsEarned, unlockedNext } = activeQuest.summary;
+        const starIcons = [1, 2, 3].map((s) => (s <= starsEarned ? "⭐" : "☆")).join(" ");
+
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-6 sm:p-8 text-center max-w-xl mx-auto animate-pop">' +
+            '<div class="w-28 h-28 mx-auto rounded-full overflow-hidden border-4 border-amber-300 shadow-lg mb-4 animate-float">' +
+              '<img src="' + AVATAR_IMG + '" alt="Celebrating Unicorn" class="w-full h-full object-cover" />' +
+            '</div>' +
+            '<div class="text-4xl mb-2">' + starIcons + '</div>' +
+            '<h1 class="font-display font-bold text-3xl text-purple-950 mb-1">Awesome Job, Amalia!</h1>' +
+            '<p class="text-purple-700 font-medium mb-4">You solved <strong>' + score + ' out of ' + QUESTIONS_PER_QUEST + '</strong> puzzles on the first try in ' + world.title + '!</p>' +
+            (unlockedNext
+              ? '<div class="bg-fuchsia-50 border-2 border-fuchsia-300 text-fuchsia-800 font-display font-bold rounded-2xl px-4 py-3 mb-5">🎉 New Level Unlocked: Level ' + (activeQuest.level + 1) + '!</div>'
+              : '') +
+            '<div class="flex flex-col sm:flex-row gap-3 justify-center mt-4">' +
+              '<button id="btn-play-again" type="button" class="tap-btn bg-gradient-to-r ' + world.gradient + ' text-white font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-md">Play Again ✨</button>' +
+              '<button id="btn-back-kingdom" type="button" class="tap-btn bg-purple-100 text-purple-900 font-display font-bold text-lg px-6 py-3.5 rounded-2xl">Back to Kingdom</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("btn-play-again").addEventListener("click", () => {
+          playSound("tap");
+          if (isTimeUp()) {
+            currentView = "rest";
+            render();
+            return;
+          }
+          const nextLvl = unlockedNext ? activeQuest.level + 1 : activeQuest.level;
+          activeQuest = generateQuest(activeQuest.worldId, nextLvl);
+          boardState.strokes = [];
+          currentView = "quest";
+          startPlayTimer();
+          render();
+          if (state.autoReadAloud) speakEnglish(activeQuest.questions[0].spoken);
+        });
+
+        document.getElementById("btn-back-kingdom").addEventListener("click", () => {
+          playSound("tap");
+          currentView = "home";
+          render();
+        });
+      }
+
+      function renderRestScreen(container) {
+        stopPlayTimer();
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-6 sm:p-10 text-center max-w-xl mx-auto animate-pop">' +
+            '<div class="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-300 shadow-lg mb-5 animate-float">' +
+              '<img src="' + AVATAR_IMG + '" alt="Sleeping Unicorn" class="w-full h-full object-cover" />' +
+            '</div>' +
+            '<div class="inline-block bg-indigo-100 text-indigo-800 font-bold text-xs px-3 py-1 rounded-full mb-3">🌙 Daily Magic Limit Reached</div>' +
+            '<h1 class="font-display font-bold text-3xl text-purple-950 mb-2">Wonderful Work Today, Amalia!</h1>' +
+            '<p class="text-purple-700 text-base sm:text-lg mb-6">Your magic wand is recharging after <strong>' + (state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0)) + ' minutes</strong> of math adventures. See you tomorrow!</p>' +
+            '<button id="btn-parent-unlock-rest" type="button" class="tap-btn bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold px-5 py-3 rounded-2xl text-sm inline-flex items-center gap-2">' +
+              '<i data-lucide="lock" class="w-4 h-4"></i> Parent Zone (Add Bonus Time)' +
+            '</button>' +
+          '</div>';
+
+        document.getElementById("btn-parent-unlock-rest").addEventListener("click", () => {
+          playSound("tap");
+          openPinModal();
+        });
+      }
+
+      // =========================================================================
+      // 6B. MAGIC STYLUS BOARD (TOUCH & PEN SCRATCHPAD)
+      // =========================================================================
+      const INK_COLORS = [
+        { hex: "#6d28d9", label: "Purple" },
+        { hex: "#db2777", label: "Pink" },
+        { hex: "#0284c7", label: "Blue" },
+        { hex: "#d97706", label: "Gold" }
+      ];
+
+      function renderMagicBoardHtml() {
+        const swatches = INK_COLORS.map((c) => {
+          const active = !boardState.eraser && boardState.color === c.hex;
+          return '<button type="button" data-ink="' + c.hex + '" aria-label="' + c.label + ' ink" class="ink-btn tap-btn w-8 h-8 rounded-full border-2 ' +
+            (active ? 'border-purple-950 scale-110 shadow-md' : 'border-white shadow-sm') +
+            '" style="background-color:' + c.hex + '"></button>';
+        }).join("");
+
+        return (
+          '<div class="mt-3 mb-2 bg-purple-50/85 border-2 border-purple-200 rounded-2xl p-3">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap mb-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="font-display font-bold text-xs sm:text-sm text-purple-800">✏️ Magic Board</span>' +
+                '<div class="flex items-center gap-1.5">' + swatches + '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button id="btn-board-eraser" type="button" class="tap-btn text-xs font-bold px-2.5 py-1.5 rounded-xl border ' +
+                  (boardState.eraser ? 'bg-fuchsia-600 text-white border-fuchsia-600' : 'bg-white text-purple-800 border-purple-200') + '">Eraser</button>' +
+                '<button id="btn-board-grid" type="button" class="tap-btn text-xs font-bold px-2.5 py-1.5 rounded-xl border ' +
+                  (boardState.showGrid ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-purple-800 border-purple-200') + '">Grid</button>' +
+                '<button id="btn-board-clear" type="button" class="tap-btn text-xs font-bold px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">Clear</button>' +
+              '</div>' +
+            '</div>' +
+            '<canvas id="magic-board-canvas" class="w-full h-44 sm:h-52 rounded-xl border border-purple-200 bg-white ' + (boardState.showGrid ? 'board-grid' : '') + '"></canvas>' +
+          '</div>'
+        );
+      }
+
+      function redrawBoardCanvas(canvas) {
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        boardState.strokes.forEach((st) => {
+          if (!st.points || st.points.length < 1) return;
+          ctx.beginPath();
+          if (st.eraser) {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.lineWidth = 22;
+          } else {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = 4.2;
+          }
+          ctx.moveTo(st.points[0].x * rect.width, st.points[0].y * rect.height);
+          for (let i = 1; i < st.points.length; i++) {
+            ctx.lineTo(st.points[i].x * rect.width, st.points[i].y * rect.height);
+          }
+          if (st.points.length === 1) {
+            ctx.lineTo(st.points[0].x * rect.width + 0.5, st.points[0].y * rect.height + 0.5);
+          }
+          ctx.stroke();
+        });
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      function initMagicBoardCanvas() {
+        const canvas = document.getElementById("magic-board-canvas");
+        if (!canvas) return;
+        redrawBoardCanvas(canvas);
+
+        let drawing = false;
+        let currentStroke = null;
+
+        function getRelPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: (e.clientX - rect.left) / (rect.width || 1),
+            y: (e.clientY - rect.top) / (rect.height || 1),
+            px: e.clientX - rect.left,
+            py: e.clientY - rect.top
+          };
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
+          drawing = true;
+          const pos = getRelPos(e);
+          currentStroke = {
+            color: boardState.color,
+            eraser: boardState.eraser,
+            points: [{ x: pos.x, y: pos.y }]
+          };
+          boardState.strokes.push(currentStroke);
+          redrawBoardCanvas(canvas);
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          if (!drawing || !currentStroke) return;
+          e.preventDefault();
+          const pos = getRelPos(e);
+          const ctx = canvas.getContext("2d");
+          const rect = canvas.getBoundingClientRect();
+          const prev = currentStroke.points[currentStroke.points.length - 1];
+          currentStroke.points.push({ x: pos.x, y: pos.y });
+
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          if (currentStroke.eraser) {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.lineWidth = 22;
+          } else {
+            ctx.globalCompositeOperation = "source-over";
+            ctx.strokeStyle = currentStroke.color;
+            ctx.lineWidth = 4.2;
+          }
+          ctx.beginPath();
+          ctx.moveTo(prev.x * rect.width, prev.y * rect.height);
+          ctx.lineTo(pos.px, pos.py);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const endDraw = () => {
+          drawing = false;
+          currentStroke = null;
+        };
+        canvas.addEventListener("pointerup", endDraw);
+        canvas.addEventListener("pointercancel", endDraw);
+
+        document.querySelectorAll(".ink-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playSound("tap");
+            boardState.color = btn.getAttribute("data-ink");
+            boardState.eraser = false;
+            render();
+          });
+        });
+
+        const eraserBtn = document.getElementById("btn-board-eraser");
+        if (eraserBtn) {
+          eraserBtn.addEventListener("click", () => {
+            playSound("tap");
+            boardState.eraser = !boardState.eraser;
+            render();
+          });
+        }
+
+        const gridBtn = document.getElementById("btn-board-grid");
+        if (gridBtn) {
+          gridBtn.addEventListener("click", () => {
+            playSound("tap");
+            boardState.showGrid = !boardState.showGrid;
+            render();
+          });
+        }
+
+        const clearBtn = document.getElementById("btn-board-clear");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", () => {
+            playSound("tap");
+            boardState.strokes = [];
+            redrawBoardCanvas(canvas);
+          });
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        const canvas = document.getElementById("magic-board-canvas");
+        if (canvas) redrawBoardCanvas(canvas);
+      });
+
+      // =========================================================================
+      // 7. MAGIC WARDROBE MODAL
+      // =========================================================================
+      function openWardrobeModal() {
+        const overlay = document.getElementById("modal-overlay");
+        const content = document.getElementById("modal-content");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+
+        let itemsHtml = "";
+        ACCESSORIES.forEach((acc) => {
+          const owned = state.unlockedAccessories.includes(acc.id);
+          const equipped = state.equippedAccessory === acc.id;
+          const canBuy = state.stars >= acc.cost;
+          itemsHtml +=
+            '<button type="button" data-acc="' + acc.id + '" class="acc-btn tap-btn rounded-2xl p-3 border-2 flex flex-col items-center gap-1 text-center ' +
+              (equipped ? 'bg-fuchsia-50 border-fuchsia-500 ring-2 ring-fuchsia-200' : (owned ? 'bg-white border-purple-200' : 'bg-purple-50/60 border-purple-100')) + '">' +
+              '<span class="text-3xl">' + acc.emoji + '</span>' +
+              '<span class="font-display font-bold text-sm text-purple-950">' + acc.name + '</span>' +
+              '<span class="text-xs font-bold ' + (equipped ? 'text-fuchsia-600' : (owned ? 'text-emerald-600' : (canBuy ? 'text-amber-600' : 'text-purple-400'))) + '">' +
+                (equipped ? 'Wearing ✨' : (owned ? 'Wear' : '⭐ ' + acc.cost)) +
+              '</span>' +
+            '</button>';
+        });
+
+        content.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<h2 class="font-display font-bold text-2xl text-purple-950">Amalia\'s Magic Wardrobe</h2>' +
+            '<button id="btn-close-modal" type="button" class="tap-btn w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">✕</button>' +
+          '</div>' +
+          '<p class="text-sm text-purple-700 mb-4">Use your earned stars (<strong>⭐ ' + state.stars + '</strong>) to unlock magical charms!</p>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">' + itemsHtml + '</div>';
+
+        document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+        content.querySelectorAll(".acc-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-acc");
+            const acc = ACCESSORIES.find((a) => a.id === id);
+            if (!acc) return;
+            if (state.unlockedAccessories.includes(id)) {
+              state.equippedAccessory = id;
+              playSound("correct");
+              saveState();
+              openWardrobeModal();
+              updateHeaderUI();
+              if (currentView === "home") render();
+            } else if (state.stars >= acc.cost) {
+              state.stars -= acc.cost;
+              state.unlockedAccessories.push(id);
+              state.equippedAccessory = id;
+              playSound("fanfare");
+              saveState();
+              showToast("Unlocked " + acc.name + " " + acc.emoji + "!");
+              openWardrobeModal();
+              updateHeaderUI();
+              if (currentView === "home") render();
+            } else {
+              playSound("retry");
+              showToast("Earn " + (acc.cost - state.stars) + " more stars to unlock!");
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 8. PARENT ZONE (PIN-PROTECTED EVALUATION & TIME CONTROLS)
+      // =========================================================================
+      function openPinModal() {
+        const overlay = document.getElementById("modal-overlay");
+        const content = document.getElementById("modal-content");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+
+        content.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<h2 class="font-display font-bold text-xl text-purple-950">Parent Zone Access</h2>' +
+            '<button id="btn-close-modal" type="button" class="tap-btn w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">✕</button>' +
+          '</div>' +
+          '<p class="text-sm text-purple-700 mb-3">Enter your 4-digit Parent PIN to see Amalia\'s progress and adjust the daily time limit. <span class="text-purple-500">(Default PIN: 1234)</span></p>' +
+          '<input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter PIN" class="w-full text-center font-display text-2xl tracking-[0.5em] border-2 border-purple-200 rounded-2xl py-3 mb-3 focus:outline-none focus:border-fuchsia-500" />' +
+          '<div id="pin-error" class="text-xs font-bold text-rose-600 mb-3 hidden">Incorrect PIN. Try again!</div>' +
+          '<button id="btn-submit-pin" type="button" class="tap-btn w-full bg-purple-700 hover:bg-purple-800 text-white font-display font-bold py-3 rounded-2xl text-lg">Unlock Parent Zone</button>';
+
+        document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+        const input = document.getElementById("pin-input");
+        const submit = () => {
+          if (input.value.trim() === state.pin) {
+            playSound("correct");
+            closeModal();
+            stopPlayTimer();
+            currentView = "parent";
+            render();
+          } else {
+            playSound("retry");
+            document.getElementById("pin-error").classList.remove("hidden");
+            input.value = "";
+            input.focus();
+          }
+        };
+        document.getElementById("btn-submit-pin").addEventListener("click", submit);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submit();
+        });
+        setTimeout(() => input.focus(), 60);
+      }
+
+      function closeModal() {
+        const overlay = document.getElementById("modal-overlay");
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }
+
+      function renderParentZone(container) {
+        stopPlayTimer();
+        const minsPlayed = Math.floor((state.dailyUsage.seconds || 0) / 60);
+        const secsPlayed = (state.dailyUsage.seconds || 0) % 60;
+        const totalLimit = state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0);
+
+        let totalCorrect = 0;
+        let totalQuestions = 0;
+        let skillRows = "";
+
+        WORLDS.forEach((w) => {
+          const wp = state.worlds[w.id];
+          totalCorrect += wp.correct;
+          totalQuestions += wp.total;
+          const pct = wp.total > 0 ? Math.round((wp.correct / wp.total) * 100) : null;
+          let statusLabel = "Not started";
+          let statusCls = "bg-slate-100 text-slate-600";
+          if (pct !== null) {
+            if (pct >= 80) { statusLabel = "Strong"; statusCls = "bg-emerald-100 text-emerald-800"; }
+            else if (pct >= 60) { statusLabel = "Growing"; statusCls = "bg-amber-100 text-amber-800"; }
+            else { statusLabel = "Practice together"; statusCls = "bg-rose-100 text-rose-800"; }
+          }
+          skillRows +=
+            '<div class="bg-white rounded-2xl p-4 border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+              '<div>' +
+                '<div class="font-display font-bold text-purple-950">' + w.emoji + ' ' + w.title + ' <span class="text-xs font-normal text-purple-500">(' + w.subtitle + ')</span></div>' +
+                '<div class="text-xs text-purple-600 mt-0.5">Level ' + wp.unlockedLevel + '/3 unlocked • ' + wp.correct + '/' + wp.total + ' first-try correct</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-3">' +
+                '<div class="font-display font-bold text-lg text-purple-900">' + (pct !== null ? pct + '%' : '—') + '</div>' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded-full ' + statusCls + '">' + statusLabel + '</span>' +
+              '</div>' +
+            '</div>';
+        });
+
+        const overallPct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) + "%" : "—";
+
+        let missionLog = state.recentMissions.length === 0
+          ? '<p class="text-sm text-purple-500 italic">No completed quests yet. Let Amalia play her first 6-puzzle quest!</p>'
+          : state.recentMissions.map((m) =>
+              '<div class="flex items-center justify-between text-sm py-2 border-b border-purple-100 last:border-0">' +
+                '<div><span class="font-semibold text-purple-900">' + m.worldTitle + '</span> <span class="text-purple-500">Lv ' + m.level + '</span></div>' +
+                '<div class="flex items-center gap-3">' +
+                  '<span class="font-bold text-purple-800">' + m.score + '/' + m.total + '</span>' +
+                  '<span class="text-amber-500">' + '⭐'.repeat(m.stars) + '</span>' +
+                  '<span class="text-xs text-purple-400">' + m.timeStr + '</span>' +
+                '</div>' +
+              '</div>'
+            ).join("");
+
+        const limitOptions = [15, 20, 30, 45].map((m) =>
+          '<button type="button" data-limit="' + m + '" class="limit-btn tap-btn px-4 py-2 rounded-xl font-bold text-sm border-2 ' +
+            (state.dailyLimitMinutes === m ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-800 border-purple-200') + '">' + m + ' min</button>'
+        ).join("");
+
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-5 sm:p-7 animate-pop space-y-6">' +
+            '<div class="flex items-center justify-between flex-wrap gap-3">' +
+              '<div>' +
+                '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">Parent Evaluation & Controls</h1>' +
+                '<p class="text-sm text-purple-600">Progress report & screen-time settings for Amalia • <span class="font-semibold text-indigo-600">' + syncStatusText + '</span></p>' +
+              '</div>' +
+              '<button id="btn-exit-parent" type="button" class="tap-btn bg-purple-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl">Back to Game</button>' +
+            '</div>' +
+
+            '<!-- KPI Row -->' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+              '<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">' +
+                '<div class="text-xs font-bold text-indigo-600 uppercase">Today\'s Time</div>' +
+                '<div class="font-display font-bold text-2xl text-indigo-950 mt-1">' + minsPlayed + 'm ' + secsPlayed + 's</div>' +
+                '<div class="text-xs text-indigo-600">Limit: ' + totalLimit + ' min</div>' +
+              '</div>' +
+              '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">' +
+                '<div class="text-xs font-bold text-amber-700 uppercase">Quests Today</div>' +
+                '<div class="font-display font-bold text-2xl text-amber-950 mt-1">' + (state.dailyUsage.questsToday || 0) + '</div>' +
+                '<div class="text-xs text-amber-700">6 puzzles each</div>' +
+              '</div>' +
+              '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">' +
+                '<div class="text-xs font-bold text-emerald-700 uppercase">Overall Accuracy</div>' +
+                '<div class="font-display font-bold text-2xl text-emerald-950 mt-1">' + overallPct + '</div>' +
+                '<div class="text-xs text-emerald-700">' + totalCorrect + '/' + totalQuestions + ' first-try</div>' +
+              '</div>' +
+              '<div class="bg-fuchsia-50 border border-fuchsia-200 rounded-2xl p-3.5">' +
+                '<div class="text-xs font-bold text-fuchsia-700 uppercase">Total Stars</div>' +
+                '<div class="font-display font-bold text-2xl text-fuchsia-950 mt-1">⭐ ' + state.totalStarsEarned + '</div>' +
+                '<div class="text-xs text-fuchsia-700">Day ' + state.streakDays + ' streak</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<!-- Skill Mastery -->' +
+            '<div>' +
+              '<h2 class="font-display font-bold text-lg text-purple-950 mb-2.5">Skill Mastery by Module</h2>' +
+              '<div class="space-y-2.5">' + skillRows + '</div>' +
+            '</div>' +
+
+            '<!-- Daily Time & Audio Settings -->' +
+            '<div class="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">' +
+              '<h2 class="font-display font-bold text-lg text-purple-950">Daily Limit & Voice Settings</h2>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="text-sm font-semibold text-purple-800 mr-2">Daily Limit:</span>' +
+                limitOptions +
+                '<button id="btn-bonus-time" type="button" class="tap-btn ml-auto bg-emerald-600 text-white font-bold text-sm px-4 py-2 rounded-xl">+10 min bonus today</button>' +
+              '</div>' +
+              '<div class="flex items-center justify-between pt-2 border-t border-purple-200 flex-wrap gap-3">' +
+                '<label class="flex items-center gap-2.5 cursor-pointer">' +
+                  '<input id="chk-auto-voice" type="checkbox" ' + (state.autoReadAloud ? 'checked' : '') + ' class="w-5 h-5 accent-fuchsia-600 rounded" />' +
+                  '<span class="text-sm font-semibold text-purple-900">Short English voice (Amalia\'s name & numbers)</span>' +
+                '</label>' +
+                '<button id="btn-reset-progress" type="button" class="tap-btn text-xs font-bold text-rose-600 hover:underline">Reset All Progress</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<!-- Recent Quests -->' +
+            '<div>' +
+              '<h2 class="font-display font-bold text-lg text-purple-950 mb-2">Recent Completed Quests</h2>' +
+              '<div class="bg-white rounded-2xl p-4 border border-purple-100">' + missionLog + '</div>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("btn-exit-parent").addEventListener("click", () => {
+          playSound("tap");
+          currentView = isTimeUp() ? "rest" : "home";
+          render();
+        });
+
+        container.querySelectorAll(".limit-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.dailyLimitMinutes = Number(btn.getAttribute("data-limit"));
+            saveState();
+            showToast("Daily limit set to " + state.dailyLimitMinutes + " min");
+            render();
+          });
+        });
+
+        document.getElementById("btn-bonus-time").addEventListener("click", () => {
+          state.dailyUsage.bonusMinutes = (state.dailyUsage.bonusMinutes || 0) + 10;
+          saveState();
+          showToast("Added +10 bonus minutes for today!");
+          render();
+        });
+
+        document.getElementById("chk-auto-voice").addEventListener("change", (e) => {
+          state.autoReadAloud = e.target.checked;
+          saveState();
+        });
+
+        document.getElementById("btn-reset-progress").addEventListener("click", () => {
+          openResetConfirmModal();
+        });
+      }
+
+      function openResetConfirmModal() {
+        const overlay = document.getElementById("modal-overlay");
+        const content = document.getElementById("modal-content");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        content.innerHTML =
+          '<h2 class="font-display font-bold text-xl text-purple-950 mb-2">Reset Amalia\'s Progress?</h2>' +
+          '<p class="text-sm text-purple-700 mb-5">This will clear all stars, unlocked levels, and mission history on this device.</p>' +
+          '<div class="flex gap-3 justify-end">' +
+            '<button id="btn-cancel-reset" type="button" class="tap-btn px-4 py-2.5 rounded-xl bg-purple-100 text-purple-800 font-bold text-sm">Cancel</button>' +
+            '<button id="btn-confirm-reset" type="button" class="tap-btn px-4 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Yes, Reset</button>' +
+          '</div>';
+        document.getElementById("btn-cancel-reset").addEventListener("click", closeModal);
+        document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+          state = createDefaultState();
+          saveState();
+          closeModal();
+          showToast("Progress reset");
+          currentView = "home";
+          render();
+        });
+      }
+
+      // =========================================================================
+      // 9. GLOBAL HEADER LISTENERS & INIT
+      // =========================================================================
+      document.getElementById("btn-home-logo").addEventListener("click", () => {
+        playSound("tap");
+        stopPlayTimer();
+        currentView = isTimeUp() ? "rest" : "home";
+        render();
+      });
+
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        if (state.soundEnabled) playSound("tap");
+        else {
+          try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        updateHeaderUI();
+      });
+
+      document.getElementById("btn-parent-zone").addEventListener("click", () => {
+        playSound("tap");
+        if (currentView === "parent") {
+          currentView = isTimeUp() ? "rest" : "home";
+          render();
+        } else {
+          openPinModal();
+        }
+      });
+
+      document.getElementById("modal-overlay").addEventListener("click", (e) => {
+        if (e.target.id === "modal-overlay") closeModal();
+      });
+
+      window.addEventListener("load", () => {
+        initSupabase();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

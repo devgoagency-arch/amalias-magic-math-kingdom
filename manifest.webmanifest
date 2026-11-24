@@ -1,0 +1,18 @@
+{
+  "name": "Amalia's Magic Math Kingdom",
+  "short_name": "Amalia Math",
+  "description": "Ad-free 2nd grade English math game for Amalia with stylus board, short voice cues, and daily timer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf4ff",
+  "theme_color": "#7e22ce",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/unicorn-avatar.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
