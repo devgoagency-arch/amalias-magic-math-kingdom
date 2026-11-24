@@ -128,6 +128,48 @@
       height: auto;
       min-height: 320px;
     }
+    /* Short landscape screens (e.g. tablet 1280x800): tighter spacing so nothing scrolls; portrait unchanged */
+    @media (orientation: landscape) and (max-height: 900px) {
+      #app { padding-top: 8px !important; padding-bottom: 8px !important; }
+      #app > header { margin-bottom: 8px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+      .home-hero-card { margin-bottom: 12px !important; }
+      .home-hero { height: 176px !important; }
+      #quest-card { padding: 10px 16px 12px !important; }
+      #quest-card > .quest-topbar { margin-bottom: 4px !important; }
+      #quest-card > .quest-question { margin-top: 0 !important; margin-bottom: 2px !important; }
+      #quest-card > .quest-question > span { margin-bottom: 2px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+      #quest-card > .quest-question > h2 { font-size: 1.5rem !important; line-height: 1.9rem !important; }
+      #quest-card > .quest-visual { margin-top: 2px !important; margin-bottom: 2px !important; }
+      #quest-card > .quest-visual > div { margin-top: 2px !important; margin-bottom: 2px !important; }
+      #magic-board-wrap { margin-top: 8px !important; padding: 8px !important; }
+      #magic-board-wrap > :first-child { margin-bottom: 6px !important; }
+      body.board-fill #magic-board-canvas { min-height: 140px; }
+      /* Parent Zone: two columns */
+      .parent-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto 1fr;
+        column-gap: 16px;
+        row-gap: 10px;
+        padding: 14px 18px !important;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      body.parent-fill #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+      body.parent-fill #main-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .parent-card > * { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0; }
+      .parent-card > :first-child { grid-column: 1 / -1; }
+      .parent-card > .pz-kpi { grid-column: 1 / -1; }
+      .parent-card > .pz-kpi > div { padding: 8px 12px !important; }
+      .parent-card > .pz-skills { grid-column: 1; grid-row: 3 / 5; overflow-y: auto; }
+      .parent-card > .pz-skills .space-y-2\.5 > * + * { margin-top: 6px !important; }
+      .parent-card > .pz-skills .space-y-2\.5 > * { padding: 8px 12px !important; }
+      .parent-card > .pz-settings { grid-column: 2; grid-row: 3; padding: 12px !important; }
+      .parent-card > .pz-settings > * + * { margin-top: 8px !important; }
+      .parent-card > .pz-recent { grid-column: 2; grid-row: 4; display: flex; flex-direction: column; }
+      .parent-card > .pz-recent > h2 { margin-bottom: 4px !important; }
+      .parent-card .pz-recent-list { flex: 1 1 0; min-height: 60px; overflow-y: auto; padding: 6px 12px !important; }
+    }
     #magic-board-canvas {
       touch-action: none;
       cursor: crosshair;
@@ -367,6 +409,8 @@
       let activeWorldId = null;
       let activeQuest = null;
       let timerInterval = null;
+      let parentGateOpen = false; // daily timer pauses while the Parent PIN box is open
+      let returnToQuestAfterParent = false; // "Back to Game" resumes the level that was open
 
       // ---- In-progress quest persistence (each answered puzzle is saved immediately) ----
       function questKey(worldId, level) { return worldId + "-" + level; }
@@ -655,7 +699,7 @@
       function startPlayTimer() {
         stopPlayTimer();
         timerInterval = setInterval(() => {
-          if (currentView !== "quest") return;
+          if (currentView !== "quest" || parentGateOpen) return;
           state.dailyUsage.seconds += 1;
           if (state.dailyUsage.seconds % 5 === 0) persistActiveQuest();
           updateHeaderUI();
@@ -1133,6 +1177,7 @@
         else if (currentView === "rest") renderRestScreen(main);
         else if (currentView === "parent") renderParentZone(main);
 
+        document.body.classList.toggle("parent-fill", currentView === "parent");
         document.body.classList.toggle("board-fill", currentView === "quest" && !!document.getElementById("magic-board-canvas"));
         const fillCanvas = document.getElementById("magic-board-canvas");
         if (fillCanvas) redrawBoardCanvas(fillCanvas);
@@ -1172,8 +1217,8 @@
         });
 
         container.innerHTML =
-          '<section class="magic-card rounded-3xl overflow-hidden mb-5">' +
-            '<div class="relative h-44 sm:h-56 w-full overflow-hidden">' +
+          '<section class="home-hero-card magic-card rounded-3xl overflow-hidden mb-5">' +
+            '<div class="home-hero relative h-44 sm:h-56 w-full overflow-hidden">' +
               '<img src="' + HERO_IMG + '" alt="Enchanted Unicorn Kingdom" class="w-full h-full object-cover" />' +
               '<div class="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-purple-900/25 to-transparent flex items-end p-4 sm:p-6">' +
                 '<div class="flex items-center justify-between w-full gap-4 flex-wrap">' +
@@ -1258,7 +1303,7 @@
               '</div>' +
               '<div class="text-right shrink-0">' +
                 '<div class="text-xl tracking-wider text-amber-500">' + starsVisual + '</div>' +
-                '<div class="text-xs font-bold mt-0.5 ' + (unlocked ? 'text-fuchsia-600' : 'text-purple-400') + '">' + (unlocked ? (puzzlesDone(getSavedQuest(world.id, lvl.num)) > 0 ? 'Resume • ' + puzzlesDone(getSavedQuest(world.id, lvl.num)) + '/' + QUESTIONS_PER_QUEST + ' done →' : 'Play →') : 'Earn 4/6 in Lv ' + (lvl.num - 1)) + '</div>' +
+                '<div class="text-xs font-bold mt-0.5 ' + (unlocked ? 'text-fuchsia-600' : 'text-purple-400') + '">' + (unlocked ? (puzzlesDone(getSavedQuest(world.id, lvl.num)) > 0 ? 'Resume • ' + puzzlesDone(getSavedQuest(world.id, lvl.num)) + '/' + QUESTIONS_PER_QUEST + ' done →' : 'Play →') : 'Finish all 6 in Lv ' + (lvl.num - 1)) + '</div>' +
               '</div>' +
             '</button>';
         });
@@ -1298,7 +1343,7 @@
             persistActiveQuest();
             if (saved && puzzlesDone(saved) > 0) showToast("Welcome back! " + puzzlesDone(saved) + "/" + QUESTIONS_PER_QUEST + " puzzles done ✨");
             boardState.strokes = [];
-            boardState.open = (world.id === "regrouping" || world.id === "logic");
+            boardState.open = true; // Magic Board opens automatically in every world
             currentView = "quest";
             startPlayTimer();
             render();
@@ -1362,7 +1407,7 @@
         container.innerHTML =
           '<div id="quest-card" class="magic-card rounded-3xl p-4 sm:p-6 animate-pop">' +
             '<!-- Quest Top Bar -->' +
-            '<div class="flex items-center justify-between gap-3 mb-3">' +
+            '<div class="quest-topbar flex items-center justify-between gap-3 mb-3">' +
               '<button id="btn-quit-quest" type="button" class="tap-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-purple-700 bg-purple-100 px-3 py-1.5 rounded-full">' +
                 '<i data-lucide="x" class="w-4 h-4"></i> Exit' +
               '</button>' +
@@ -1387,12 +1432,12 @@
             '</div>' +
 
             '<!-- Question Area -->' +
-            '<div class="text-center my-3">' +
+            '<div class="quest-question text-center my-3">' +
               '<span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700 mb-2">' + q.badge + '</span>' +
               '<h2 class="font-display font-bold text-2xl sm:text-3xl text-purple-950 leading-snug">' + q.prompt + '</h2>' +
             '</div>' +
 
-            '<div class="my-2">' + q.visualHtml + '</div>' +
+            '<div class="quest-visual my-2">' + q.visualHtml + '</div>' +
 
             '<!-- Answer Buttons (compact single row ABOVE the board so the palm never hits them while writing) -->' +
             '<div class="grid grid-cols-4 gap-2 sm:gap-3 mt-2">' + choicesHtml + '</div>' +
@@ -1502,7 +1547,7 @@
           wProg.bestStars[activeQuest.level] = starsEarned;
         }
         let unlockedNext = false;
-        if (score >= 4 && activeQuest.level === wProg.unlockedLevel && wProg.unlockedLevel < 3) {
+        if (activeQuest.level === wProg.unlockedLevel && wProg.unlockedLevel < 3) { // completing all 6 puzzles unlocks the next level
           wProg.unlockedLevel += 1;
           unlockedNext = true;
         }
@@ -1866,6 +1911,9 @@
       // 8. PARENT ZONE (PIN-PROTECTED EVALUATION & TIME CONTROLS)
       // =========================================================================
       function openPinModal() {
+        parentGateOpen = true;
+        returnToQuestAfterParent = (currentView === "quest" || currentView === "rest") && !!activeQuest && !activeQuest.summary;
+        persistActiveQuest();
         const overlay = document.getElementById("modal-overlay");
         const content = document.getElementById("modal-content");
         overlay.classList.remove("hidden");
@@ -1904,7 +1952,20 @@
         setTimeout(() => input.focus(), 60);
       }
 
+      function leaveParentZone() {
+        const resume = returnToQuestAfterParent && activeQuest && !activeQuest.summary && !isTimeUp();
+        returnToQuestAfterParent = false;
+        if (resume) {
+          currentView = "quest";
+          startPlayTimer();
+        } else {
+          currentView = isTimeUp() ? "rest" : "home";
+        }
+        render();
+      }
+
       function closeModal() {
+        parentGateOpen = false;
         const overlay = document.getElementById("modal-overlay");
         overlay.classList.add("hidden");
         overlay.classList.remove("flex");
@@ -1966,7 +2027,7 @@
         ).join("");
 
         container.innerHTML =
-          '<div class="magic-card rounded-3xl p-5 sm:p-7 animate-pop space-y-6">' +
+          '<div class="parent-card magic-card rounded-3xl p-5 sm:p-7 animate-pop space-y-6">' +
             '<div class="flex items-center justify-between flex-wrap gap-3">' +
               '<div>' +
                 '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">Parent Evaluation & Controls</h1>' +
@@ -1976,7 +2037,7 @@
             '</div>' +
 
             '<!-- KPI Row -->' +
-            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+            '<div class="pz-kpi grid grid-cols-2 sm:grid-cols-4 gap-3">' +
               '<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">' +
                 '<div class="text-xs font-bold text-indigo-600 uppercase">Today\'s Time</div>' +
                 '<div class="font-display font-bold text-2xl text-indigo-950 mt-1">' + minsPlayed + 'm ' + secsPlayed + 's</div>' +
@@ -2000,13 +2061,13 @@
             '</div>' +
 
             '<!-- Skill Mastery -->' +
-            '<div>' +
+            '<div class="pz-skills">' +
               '<h2 class="font-display font-bold text-lg text-purple-950 mb-2.5">Skill Mastery by Module</h2>' +
               '<div class="space-y-2.5">' + skillRows + '</div>' +
             '</div>' +
 
             '<!-- Daily Time & Audio Settings -->' +
-            '<div class="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">' +
+            '<div class="pz-settings bg-purple-50/80 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">' +
               '<h2 class="font-display font-bold text-lg text-purple-950">Daily Limit & Voice Settings</h2>' +
               '<div class="flex flex-wrap items-center gap-2">' +
                 '<span class="text-sm font-semibold text-purple-800 mr-2">Daily Limit:</span>' +
@@ -2023,16 +2084,15 @@
             '</div>' +
 
             '<!-- Recent Quests -->' +
-            '<div>' +
+            '<div class="pz-recent">' +
               '<h2 class="font-display font-bold text-lg text-purple-950 mb-2">Recent Completed Quests</h2>' +
-              '<div class="bg-white rounded-2xl p-4 border border-purple-100">' + missionLog + '</div>' +
+              '<div class="pz-recent-list bg-white rounded-2xl p-4 border border-purple-100">' + missionLog + '</div>' +
             '</div>' +
           '</div>';
 
         document.getElementById("btn-exit-parent").addEventListener("click", () => {
           playSound("tap");
-          currentView = isTimeUp() ? "rest" : "home";
-          render();
+          leaveParentZone();
         });
 
         container.querySelectorAll(".limit-btn").forEach((btn) => {
@@ -2149,8 +2209,7 @@
       document.getElementById("btn-parent-zone").addEventListener("click", () => {
         playSound("tap");
         if (currentView === "parent") {
-          currentView = isTimeUp() ? "rest" : "home";
-          render();
+          leaveParentZone();
         } else {
           openPinModal();
         }
