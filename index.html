@@ -320,7 +320,8 @@
             groups: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
             clock_stories: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } }
           },
-          recentMissions: []
+          recentMissions: [],
+          questProgress: {} // in-progress quests by "worldId-level" so x/6 survives timeout, exit and reload
         };
       }
 
@@ -345,6 +346,7 @@
             }
             merged.lastPlayedDate = today;
           }
+          if (!merged.questProgress || typeof merged.questProgress !== "object") merged.questProgress = {};
           merged.pin = PARENT_PIN; // always enforce current Parent PIN over older saved state
           return merged;
         } catch (e) {
@@ -365,6 +367,27 @@
       let activeWorldId = null;
       let activeQuest = null;
       let timerInterval = null;
+
+      // ---- In-progress quest persistence (each answered puzzle is saved immediately) ----
+      function questKey(worldId, level) { return worldId + "-" + level; }
+      function getSavedQuest(worldId, level) {
+        const q = state.questProgress && state.questProgress[questKey(worldId, level)];
+        if (!q || !Array.isArray(q.questions) || q.questions.length !== QUESTIONS_PER_QUEST) return null;
+        if (typeof q.index !== "number" || q.index < 0 || q.index >= QUESTIONS_PER_QUEST) return null;
+        if (!Array.isArray(q.wrongChosen)) q.wrongChosen = [];
+        return q;
+      }
+      function puzzlesDone(q) { return q ? q.index + (q.answeredCorrectly ? 1 : 0) : 0; }
+      function persistActiveQuest() {
+        if (activeQuest && !activeQuest.summary) {
+          if (!state.questProgress) state.questProgress = {};
+          state.questProgress[questKey(activeQuest.worldId, activeQuest.level)] = activeQuest;
+        }
+        saveState();
+      }
+      function clearSavedQuest(worldId, level) {
+        if (state.questProgress) delete state.questProgress[questKey(worldId, level)];
+      }
       let boardState = {
         open: true,
         color: "#6d28d9",
@@ -634,11 +657,11 @@
         timerInterval = setInterval(() => {
           if (currentView !== "quest") return;
           state.dailyUsage.seconds += 1;
-          if (state.dailyUsage.seconds % 5 === 0) saveState();
+          if (state.dailyUsage.seconds % 5 === 0) persistActiveQuest();
           updateHeaderUI();
           if (isTimeUp()) {
             stopPlayTimer();
-            saveState();
+            persistActiveQuest();
             currentView = "rest";
             render();
           }
@@ -858,7 +881,8 @@
           // Fairy Number Path / Sequence
           const steps = level === 1 ? [2, 3, 5, 10] : (level === 2 ? [3, 4, 5, -2, -5] : [4, 6, 7, -3, -4, -10]);
           const step = steps[randInt(0, steps.length - 1)];
-          const start = step > 0 ? randInt(2, 22) : randInt(28, 55);
+          // descending paths must never go below 1 (no negative numbers for 2nd grade)
+          const start = step > 0 ? randInt(2, 22) : randInt(Math.max(28, Math.abs(step) * 3 + 1), 55);
           const seq = [start, start + step, start + step * 2, start + step * 3];
           const hiddenIdx = level === 1 ? 3 : randInt(2, 3);
           const answer = seq[hiddenIdx];
@@ -1234,7 +1258,7 @@
               '</div>' +
               '<div class="text-right shrink-0">' +
                 '<div class="text-xl tracking-wider text-amber-500">' + starsVisual + '</div>' +
-                '<div class="text-xs font-bold mt-0.5 ' + (unlocked ? 'text-fuchsia-600' : 'text-purple-400') + '">' + (unlocked ? 'Play →' : 'Earn 4/6 in Lv ' + (lvl.num - 1)) + '</div>' +
+                '<div class="text-xs font-bold mt-0.5 ' + (unlocked ? 'text-fuchsia-600' : 'text-purple-400') + '">' + (unlocked ? (puzzlesDone(getSavedQuest(world.id, lvl.num)) > 0 ? 'Resume • ' + puzzlesDone(getSavedQuest(world.id, lvl.num)) + '/' + QUESTIONS_PER_QUEST + ' done →' : 'Play →') : 'Earn 4/6 in Lv ' + (lvl.num - 1)) + '</div>' +
               '</div>' +
             '</button>';
         });
@@ -1269,14 +1293,18 @@
             }
             playSound("tap");
             const lvl = Number(btn.getAttribute("data-level"));
-            activeQuest = generateQuest(world.id, lvl);
+            const saved = getSavedQuest(world.id, lvl);
+            activeQuest = saved || generateQuest(world.id, lvl);
+            persistActiveQuest();
+            if (saved && puzzlesDone(saved) > 0) showToast("Welcome back! " + puzzlesDone(saved) + "/" + QUESTIONS_PER_QUEST + " puzzles done ✨");
             boardState.strokes = [];
             boardState.open = (world.id === "regrouping" || world.id === "logic");
             currentView = "quest";
             startPlayTimer();
             render();
-            if (state.autoReadAloud && activeQuest.questions[0]) {
-              speakEnglish("Hi Amalia! " + activeQuest.questions[0].spoken);
+            const curQ = activeQuest.questions[activeQuest.index];
+            if (state.autoReadAloud && curQ && !activeQuest.answeredCorrectly) {
+              speakEnglish("Hi Amalia! " + curQ.spoken);
             }
           });
         });
@@ -1405,12 +1433,16 @@
             if (chosen === q.answer) {
               playSound("correct");
               activeQuest.answeredCorrectly = true;
+              const wStats = state.worlds[activeQuest.worldId];
+              wStats.total += 1; // record every solved puzzle right away (parent stats)
               if (activeQuest.attemptsOnCurrent === 1) {
                 activeQuest.firstTryCorrect += 1;
                 activeQuest.streak += 1;
+                wStats.correct += 1;
               } else {
                 activeQuest.streak = 0;
               }
+              persistActiveQuest();
               if (state.autoReadAloud) {
                 const praise = activeQuest.index % 2 === 0 ? (chosen + "! Good job, Amalia!") : (chosen + "! Yes!");
                 speakEnglish(praise);
@@ -1424,6 +1456,7 @@
               activeQuest.wrongChosen.push(chosen);
               activeQuest.showHint = true;
               activeQuest.streak = 0;
+              persistActiveQuest();
               if (state.autoReadAloud) {
                 speakEnglish(chosen + ". Try again, Amalia.");
               }
@@ -1443,6 +1476,7 @@
               activeQuest.wrongChosen = [];
               activeQuest.showHint = false;
               activeQuest.answeredCorrectly = false;
+              persistActiveQuest();
               boardState.strokes = [];
               render();
               if (state.autoReadAloud) {
@@ -1462,8 +1496,8 @@
         const starsEarned = score >= 5 ? 3 : (score >= 4 ? 2 : 1);
         const wProg = state.worlds[activeQuest.worldId];
 
-        wProg.correct += score;
-        wProg.total += QUESTIONS_PER_QUEST;
+        // correct/total are now recorded per answered puzzle (see choice handler)
+        clearSavedQuest(activeQuest.worldId, activeQuest.level);
         if (starsEarned > (wProg.bestStars[activeQuest.level] || 0)) {
           wProg.bestStars[activeQuest.level] = starsEarned;
         }
@@ -1533,12 +1567,13 @@
             return;
           }
           const nextLvl = unlockedNext ? activeQuest.level + 1 : activeQuest.level;
-          activeQuest = generateQuest(activeQuest.worldId, nextLvl);
+          activeQuest = getSavedQuest(activeQuest.worldId, nextLvl) || generateQuest(activeQuest.worldId, nextLvl);
+          persistActiveQuest();
           boardState.strokes = [];
           currentView = "quest";
           startPlayTimer();
           render();
-          if (state.autoReadAloud) speakEnglish(activeQuest.questions[0].spoken);
+          if (state.autoReadAloud && !activeQuest.answeredCorrectly) speakEnglish(activeQuest.questions[activeQuest.index].spoken);
         });
 
         document.getElementById("btn-back-kingdom").addEventListener("click", () => {
@@ -2041,6 +2076,7 @@
         document.getElementById("btn-cancel-reset").addEventListener("click", closeModal);
         document.getElementById("btn-confirm-reset").addEventListener("click", () => {
           state = createDefaultState();
+          activeQuest = null;
           saveState();
           closeModal();
           showToast("Progress reset");
@@ -2052,6 +2088,12 @@
       // =========================================================================
       // 9. GLOBAL HEADER LISTENERS & INIT
       // =========================================================================
+      // Save everything when the tablet hides/closes the page
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") persistActiveQuest();
+      });
+      window.addEventListener("pagehide", persistActiveQuest);
+
       document.getElementById("btn-home-logo").addEventListener("click", () => {
         playSound("tap");
         stopPlayTimer();
