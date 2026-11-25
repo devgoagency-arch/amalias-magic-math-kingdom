@@ -205,11 +205,6 @@
           <span id="header-stars">0</span>
         </div>
 
-        <!-- Daily Time Left Pill -->
-        <div id="header-timer-pill" class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm" title="Daily magic time left">
-          <i data-lucide="hourglass" class="w-4 h-4 text-indigo-500"></i>
-          <span id="header-time-left">30m left</span>
-        </div>
 
         <!-- Sound Toggle -->
         <button id="btn-sound-toggle" type="button" aria-label="Toggle sound" class="tap-btn w-10 h-10 rounded-full bg-fuchsia-50 border border-fuchsia-200 flex items-center justify-center text-fuchsia-700 hover:bg-fuchsia-100">
@@ -347,11 +342,8 @@
           soundEnabled: true,
           autoReadAloud: true,
           pin: PARENT_PIN,
-          dailyLimitMinutes: 30,
           dailyUsage: {
             date: getTodayKey(),
-            seconds: 0,
-            bonusMinutes: 0,
             questsToday: 0
           },
           unlockedAccessories: ["crown"],
@@ -382,7 +374,7 @@
           // Roll over daily usage if new day
           const today = getTodayKey();
           if (!merged.dailyUsage || merged.dailyUsage.date !== today) {
-            merged.dailyUsage = { date: today, seconds: 0, bonusMinutes: 0, questsToday: 0 };
+            merged.dailyUsage = { date: today, questsToday: 0 };
             if (merged.lastPlayedDate && merged.lastPlayedDate !== today) {
               merged.streakDays = (merged.streakDays || 0) + 1;
             }
@@ -405,11 +397,9 @@
       }
 
       let state = loadState();
-      let currentView = "home"; // "home" | "world" | "quest" | "summary" | "rest" | "parent"
+      let currentView = "home"; // "home" | "world" | "quest" | "summary" | "parent"
       let activeWorldId = null;
       let activeQuest = null;
-      let timerInterval = null;
-      let parentGateOpen = false; // daily timer pauses while the Parent PIN box is open
       let returnToQuestAfterParent = false; // "Back to Game" resumes the level that was open
 
       // ---- In-progress quest persistence (each answered puzzle is saved immediately) ----
@@ -653,20 +643,14 @@
       }
 
       // =========================================================================
-      // 4. DAILY TIME LIMIT ENGINE
+      // 4. DAILY COUNTERS (no time limit: levels end only after the 6 puzzles)
       // =========================================================================
-      function getRemainingSeconds() {
+      function ensureToday() {
         const today = getTodayKey();
-        if (state.dailyUsage.date !== today) {
-          state.dailyUsage = { date: today, seconds: 0, bonusMinutes: 0, questsToday: 0 };
+        if (!state.dailyUsage || state.dailyUsage.date !== today) {
+          state.dailyUsage = { date: today, questsToday: 0 };
           saveState();
         }
-        const totalAllowed = (state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0)) * 60;
-        return Math.max(0, totalAllowed - (state.dailyUsage.seconds || 0));
-      }
-
-      function isTimeUp() {
-        return getRemainingSeconds() <= 0;
       }
 
       function updateHeaderUI() {
@@ -674,48 +658,11 @@
         const acc = ACCESSORIES.find((a) => a.id === state.equippedAccessory);
         document.getElementById("header-accessory-badge").textContent = acc ? acc.emoji : "";
 
-        const remSec = getRemainingSeconds();
-        const remMin = Math.ceil(remSec / 60);
-        const pill = document.getElementById("header-timer-pill");
-        const label = document.getElementById("header-time-left");
-        if (remSec <= 0) {
-          label.textContent = "Time's up!";
-          pill.className = "flex items-center gap-1.5 bg-rose-50 border border-rose-300 text-rose-700 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
-        } else if (remMin <= 5) {
-          label.textContent = remMin + "m left";
-          pill.className = "flex items-center gap-1.5 bg-amber-50 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
-        } else {
-          label.textContent = remMin + "m left";
-          pill.className = "flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm";
-        }
 
         const soundIcon = document.getElementById("icon-sound");
         if (soundIcon) {
           soundIcon.setAttribute("data-lucide", state.soundEnabled ? "volume-2" : "volume-x");
           if (window.lucide) window.lucide.createIcons();
-        }
-      }
-
-      function startPlayTimer() {
-        stopPlayTimer();
-        timerInterval = setInterval(() => {
-          if (currentView !== "quest" || parentGateOpen) return;
-          state.dailyUsage.seconds += 1;
-          if (state.dailyUsage.seconds % 5 === 0) persistActiveQuest();
-          updateHeaderUI();
-          if (isTimeUp()) {
-            stopPlayTimer();
-            persistActiveQuest();
-            currentView = "rest";
-            render();
-          }
-        }, 1000);
-      }
-
-      function stopPlayTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
         }
       }
 
@@ -1174,7 +1121,6 @@
         else if (currentView === "world") renderWorldSelect(main);
         else if (currentView === "quest") renderQuest(main);
         else if (currentView === "summary") renderSummary(main);
-        else if (currentView === "rest") renderRestScreen(main);
         else if (currentView === "parent") renderParentZone(main);
 
         document.body.classList.toggle("parent-fill", currentView === "parent");
@@ -1185,15 +1131,8 @@
       }
 
       function renderHome(container) {
-        stopPlayTimer();
-        if (isTimeUp()) {
-          currentView = "rest";
-          renderRestScreen(container);
-          return;
-        }
 
         const acc = ACCESSORIES.find((a) => a.id === state.equippedAccessory) || ACCESSORIES[0];
-        const remMin = Math.ceil(getRemainingSeconds() / 60);
 
         let worldCards = "";
         WORLDS.forEach((w) => {
@@ -1225,8 +1164,6 @@
                   '<div class="text-white">' +
                     '<div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold mb-1.5">' +
                       '<span>✨ Day ' + state.streakDays + ' Adventure</span>' +
-                      '<span>•</span>' +
-                      '<span>' + remMin + ' min magic energy</span>' +
                     '</div>' +
                     '<h1 class="font-display font-bold text-2xl sm:text-3xl drop-shadow">Welcome back, Amalia! ' + acc.emoji + '</h1>' +
                     '<p class="text-purple-100 text-sm sm:text-base">Pick a magical world for a quick 6-puzzle quest!</p>' +
@@ -1248,7 +1185,7 @@
           '<section>' +
             '<div class="flex items-center justify-between mb-3 px-1">' +
               '<h2 class="font-display font-bold text-xl text-purple-950">Choose Your Quest</h2>' +
-              '<span class="text-xs font-semibold text-purple-600 bg-white/80 px-3 py-1 rounded-full border border-purple-100">6 puzzles per quest • 3–5 min</span>' +
+              '<span class="text-xs font-semibold text-purple-600 bg-white/80 px-3 py-1 rounded-full border border-purple-100">6 puzzles per quest</span>' +
             '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' + worldCards + '</div>' +
           '</section>';
@@ -1274,7 +1211,6 @@
       }
 
       function renderWorldSelect(container) {
-        stopPlayTimer();
         const world = WORLDS.find((w) => w.id === activeWorldId);
         if (!world) {
           currentView = "home";
@@ -1331,11 +1267,6 @@
 
         container.querySelectorAll(".level-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            if (isTimeUp()) {
-              currentView = "rest";
-              render();
-              return;
-            }
             playSound("tap");
             const lvl = Number(btn.getAttribute("data-level"));
             const saved = getSavedQuest(world.id, lvl);
@@ -1345,7 +1276,6 @@
             boardState.strokes = [];
             boardState.open = true; // Magic Board opens automatically in every world
             currentView = "quest";
-            startPlayTimer();
             render();
             const curQ = activeQuest.questions[activeQuest.index];
             if (state.autoReadAloud && curQ && !activeQuest.answeredCorrectly) {
@@ -1450,7 +1380,6 @@
 
         document.getElementById("btn-quit-quest").addEventListener("click", () => {
           playSound("tap");
-          stopPlayTimer();
           currentView = "world";
           render();
         });
@@ -1535,7 +1464,6 @@
       }
 
       function completeQuest() {
-        stopPlayTimer();
         playSound("fanfare");
         const score = activeQuest.firstTryCorrect;
         const starsEarned = score >= 5 ? 3 : (score >= 4 ? 2 : 1);
@@ -1554,6 +1482,7 @@
 
         state.stars += starsEarned;
         state.totalStarsEarned += starsEarned;
+        ensureToday();
         state.dailyUsage.questsToday = (state.dailyUsage.questsToday || 0) + 1;
 
         const world = WORLDS.find((w) => w.id === activeQuest.worldId);
@@ -1606,17 +1535,11 @@
 
         document.getElementById("btn-play-again").addEventListener("click", () => {
           playSound("tap");
-          if (isTimeUp()) {
-            currentView = "rest";
-            render();
-            return;
-          }
           const nextLvl = unlockedNext ? activeQuest.level + 1 : activeQuest.level;
           activeQuest = getSavedQuest(activeQuest.worldId, nextLvl) || generateQuest(activeQuest.worldId, nextLvl);
           persistActiveQuest();
           boardState.strokes = [];
           currentView = "quest";
-          startPlayTimer();
           render();
           if (state.autoReadAloud && !activeQuest.answeredCorrectly) speakEnglish(activeQuest.questions[activeQuest.index].spoken);
         });
@@ -1625,27 +1548,6 @@
           playSound("tap");
           currentView = "home";
           render();
-        });
-      }
-
-      function renderRestScreen(container) {
-        stopPlayTimer();
-        container.innerHTML =
-          '<div class="magic-card rounded-3xl p-6 sm:p-10 text-center max-w-xl mx-auto animate-pop">' +
-            '<div class="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-indigo-300 shadow-lg mb-5 animate-float">' +
-              '<img src="' + AVATAR_IMG + '" alt="Sleeping Unicorn" class="w-full h-full object-cover" />' +
-            '</div>' +
-            '<div class="inline-block bg-indigo-100 text-indigo-800 font-bold text-xs px-3 py-1 rounded-full mb-3">🌙 Daily Magic Limit Reached</div>' +
-            '<h1 class="font-display font-bold text-3xl text-purple-950 mb-2">Wonderful Work Today, Amalia!</h1>' +
-            '<p class="text-purple-700 text-base sm:text-lg mb-6">Your magic wand is recharging after <strong>' + (state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0)) + ' minutes</strong> of math adventures. See you tomorrow!</p>' +
-            '<button id="btn-parent-unlock-rest" type="button" class="tap-btn bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold px-5 py-3 rounded-2xl text-sm inline-flex items-center gap-2">' +
-              '<i data-lucide="lock" class="w-4 h-4"></i> Parent Zone (Add Bonus Time)' +
-            '</button>' +
-          '</div>';
-
-        document.getElementById("btn-parent-unlock-rest").addEventListener("click", () => {
-          playSound("tap");
-          openPinModal();
         });
       }
 
@@ -1908,11 +1810,10 @@
       }
 
       // =========================================================================
-      // 8. PARENT ZONE (PIN-PROTECTED EVALUATION & TIME CONTROLS)
+      // 8. PARENT ZONE (PIN-PROTECTED EVALUATION & SETTINGS)
       // =========================================================================
       function openPinModal() {
-        parentGateOpen = true;
-        returnToQuestAfterParent = (currentView === "quest" || currentView === "rest") && !!activeQuest && !activeQuest.summary;
+        returnToQuestAfterParent = currentView === "quest" && !!activeQuest && !activeQuest.summary;
         persistActiveQuest();
         const overlay = document.getElementById("modal-overlay");
         const content = document.getElementById("modal-content");
@@ -1924,7 +1825,7 @@
             '<h2 class="font-display font-bold text-xl text-purple-950">Parent Zone Access</h2>' +
             '<button id="btn-close-modal" type="button" class="tap-btn w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">✕</button>' +
           '</div>' +
-          '<p class="text-sm text-purple-700 mb-3">Enter your 4-digit Parent PIN to see Amalia\'s progress and adjust the daily time limit.</p>' +
+          '<p class="text-sm text-purple-700 mb-3">Enter your 4-digit Parent PIN to see Amalia\'s progress and settings.</p>' +
           '<input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter PIN" class="w-full text-center font-display text-2xl tracking-[0.5em] border-2 border-purple-200 rounded-2xl py-3 mb-3 focus:outline-none focus:border-fuchsia-500" />' +
           '<div id="pin-error" class="text-xs font-bold text-rose-600 mb-3 hidden">Incorrect PIN. Try again!</div>' +
           '<button id="btn-submit-pin" type="button" class="tap-btn w-full bg-purple-700 hover:bg-purple-800 text-white font-display font-bold py-3 rounded-2xl text-lg">Unlock Parent Zone</button>';
@@ -1935,7 +1836,6 @@
           if (input.value.trim() === PARENT_PIN) {
             playSound("correct");
             closeModal();
-            stopPlayTimer();
             currentView = "parent";
             render();
           } else {
@@ -1953,29 +1853,23 @@
       }
 
       function leaveParentZone() {
-        const resume = returnToQuestAfterParent && activeQuest && !activeQuest.summary && !isTimeUp();
+        const resume = returnToQuestAfterParent && activeQuest && !activeQuest.summary;
         returnToQuestAfterParent = false;
         if (resume) {
           currentView = "quest";
-          startPlayTimer();
         } else {
-          currentView = isTimeUp() ? "rest" : "home";
+          currentView = "home";
         }
         render();
       }
 
       function closeModal() {
-        parentGateOpen = false;
         const overlay = document.getElementById("modal-overlay");
         overlay.classList.add("hidden");
         overlay.classList.remove("flex");
       }
 
       function renderParentZone(container) {
-        stopPlayTimer();
-        const minsPlayed = Math.floor((state.dailyUsage.seconds || 0) / 60);
-        const secsPlayed = (state.dailyUsage.seconds || 0) % 60;
-        const totalLimit = state.dailyLimitMinutes + (state.dailyUsage.bonusMinutes || 0);
 
         let totalCorrect = 0;
         let totalQuestions = 0;
@@ -2021,28 +1915,19 @@
               '</div>'
             ).join("");
 
-        const limitOptions = [15, 20, 30, 45].map((m) =>
-          '<button type="button" data-limit="' + m + '" class="limit-btn tap-btn px-4 py-2 rounded-xl font-bold text-sm border-2 ' +
-            (state.dailyLimitMinutes === m ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-800 border-purple-200') + '">' + m + ' min</button>'
-        ).join("");
 
         container.innerHTML =
           '<div class="parent-card magic-card rounded-3xl p-5 sm:p-7 animate-pop space-y-6">' +
             '<div class="flex items-center justify-between flex-wrap gap-3">' +
               '<div>' +
                 '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">Parent Evaluation & Controls</h1>' +
-                '<p class="text-sm text-purple-600">Progress report & screen-time settings for Amalia • <span class="font-semibold text-indigo-600">' + syncStatusText + '</span></p>' +
+                '<p class="text-sm text-purple-600">Progress report & settings for Amalia • <span class="font-semibold text-indigo-600">' + syncStatusText + '</span></p>' +
               '</div>' +
               '<button id="btn-exit-parent" type="button" class="tap-btn bg-purple-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl">Back to Game</button>' +
             '</div>' +
 
             '<!-- KPI Row -->' +
-            '<div class="pz-kpi grid grid-cols-2 sm:grid-cols-4 gap-3">' +
-              '<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">' +
-                '<div class="text-xs font-bold text-indigo-600 uppercase">Today\'s Time</div>' +
-                '<div class="font-display font-bold text-2xl text-indigo-950 mt-1">' + minsPlayed + 'm ' + secsPlayed + 's</div>' +
-                '<div class="text-xs text-indigo-600">Limit: ' + totalLimit + ' min</div>' +
-              '</div>' +
+            '<div class="pz-kpi grid grid-cols-3 gap-3">' +
               '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">' +
                 '<div class="text-xs font-bold text-amber-700 uppercase">Quests Today</div>' +
                 '<div class="font-display font-bold text-2xl text-amber-950 mt-1">' + (state.dailyUsage.questsToday || 0) + '</div>' +
@@ -2066,15 +1951,10 @@
               '<div class="space-y-2.5">' + skillRows + '</div>' +
             '</div>' +
 
-            '<!-- Daily Time & Audio Settings -->' +
+            '<!-- Voice Settings -->' +
             '<div class="pz-settings bg-purple-50/80 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">' +
-              '<h2 class="font-display font-bold text-lg text-purple-950">Daily Limit & Voice Settings</h2>' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<span class="text-sm font-semibold text-purple-800 mr-2">Daily Limit:</span>' +
-                limitOptions +
-                '<button id="btn-bonus-time" type="button" class="tap-btn ml-auto bg-emerald-600 text-white font-bold text-sm px-4 py-2 rounded-xl">+10 min bonus today</button>' +
-              '</div>' +
-              '<div class="flex items-center justify-between pt-2 border-t border-purple-200 flex-wrap gap-3">' +
+              '<h2 class="font-display font-bold text-lg text-purple-950">Voice Settings</h2>' +
+              '<div class="flex items-center justify-between flex-wrap gap-3">' +
                 '<label class="flex items-center gap-2.5 cursor-pointer">' +
                   '<input id="chk-auto-voice" type="checkbox" ' + (state.autoReadAloud ? 'checked' : '') + ' class="w-5 h-5 accent-fuchsia-600 rounded" />' +
                   '<span class="text-sm font-semibold text-purple-900">Short English voice (Amalia\'s name & numbers)</span>' +
@@ -2095,21 +1975,6 @@
           leaveParentZone();
         });
 
-        container.querySelectorAll(".limit-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.dailyLimitMinutes = Number(btn.getAttribute("data-limit"));
-            saveState();
-            showToast("Daily limit set to " + state.dailyLimitMinutes + " min");
-            render();
-          });
-        });
-
-        document.getElementById("btn-bonus-time").addEventListener("click", () => {
-          state.dailyUsage.bonusMinutes = (state.dailyUsage.bonusMinutes || 0) + 10;
-          saveState();
-          showToast("Added +10 bonus minutes for today!");
-          render();
-        });
 
         document.getElementById("chk-auto-voice").addEventListener("change", (e) => {
           state.autoReadAloud = e.target.checked;
@@ -2156,8 +2021,7 @@
 
       document.getElementById("btn-home-logo").addEventListener("click", () => {
         playSound("tap");
-        stopPlayTimer();
-        currentView = isTimeUp() ? "rest" : "home";
+        currentView = "home";
         render();
       });
 
