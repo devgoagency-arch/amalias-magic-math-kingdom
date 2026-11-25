@@ -248,11 +248,13 @@
       const STORAGE_KEY = "amalia_magic_math_v1";
       const PARENT_PIN = "2019";
 
+      const LEVELS_PER_WORLD = 8;
+
       const WORLDS = [
         {
           id: "regrouping",
           title: "Crystal Tower",
-          subtitle: "2-Digit Add & Subtract",
+          subtitle: "2 & 3-Digit Add & Subtract",
           badge: "Place Value & Regrouping",
           emoji: "🏰",
           gradient: "from-fuchsia-500 to-purple-600",
@@ -261,13 +263,18 @@
           levels: [
             { num: 1, name: "Sparkle Steps", desc: "2-digit add & subtract (no carrying)" },
             { num: 2, name: "Crystal Carry", desc: "2-digit addition with carrying" },
-            { num: 3, name: "Castle Master", desc: "2-digit subtraction & mixed challenges" }
+            { num: 3, name: "Castle Master", desc: "2-digit subtraction with borrowing" },
+            { num: 4, name: "Double Carry", desc: "Bigger 2-digit sums up to 120" },
+            { num: 5, name: "Zero Borrow", desc: "Subtracting across tens (like 60 - 27)" },
+            { num: 6, name: "Triple Crystal Chain", desc: "Add 3 numbers in a row!" },
+            { num: 7, name: "Hundred Gate", desc: "Intro to 3-digit addition (100s, 10s, 1s)" },
+            { num: 8, name: "Grand Crystal Crown", desc: "3-digit add & subtract with regrouping!" }
           ]
         },
         {
           id: "logic",
           title: "Fairy Logic Grove",
-          subtitle: "Missing Numbers & Patterns",
+          subtitle: "Scales, Patterns & Riddles",
           badge: "Add & Subtract Logic",
           emoji: "🧚‍♀️",
           gradient: "from-violet-500 to-indigo-600",
@@ -276,13 +283,18 @@
           levels: [
             { num: 1, name: "Magic Scales", desc: "Find the missing number up to 20" },
             { num: 2, name: "Fairy Paths", desc: "Number patterns & missing numbers to 40" },
-            { num: 3, name: "Balance Wizard", desc: "Equal equations & tricky logic puzzles" }
+            { num: 3, name: "Balance Wizard", desc: "Equal equations & tricky logic puzzles" },
+            { num: 4, name: "Mirror Balances", desc: "Two-sided scales up to 40" },
+            { num: 5, name: "Big Hop Sequences", desc: "Patterns with +6, +7, +8, -6, -10" },
+            { num: 6, name: "Number Riddles", desc: "Place-value & tens/ones logic riddles" },
+            { num: 7, name: "Subtraction Scales", desc: "Balance two-sided subtraction equations" },
+            { num: 8, name: "Grand Logic Wizard", desc: "Master mix of scales, riddles & paths to 100" }
           ]
         },
         {
           id: "groups",
           title: "Unicorn Meadow",
-          subtitle: "Skip-Counting & Equal Groups",
+          subtitle: "Skip-Counting, Groups & Sharing",
           badge: "Addition Bridge",
           emoji: "🦄",
           gradient: "from-pink-500 to-rose-500",
@@ -291,13 +303,18 @@
           levels: [
             { num: 1, name: "Rainbow Hops", desc: "Skip-count by 2s, 5s, and 10s" },
             { num: 2, name: "Star Baskets", desc: "Equal groups using repeated addition" },
-            { num: 3, name: "Meadow Champion", desc: "Backwards hops & big fairy groups" }
+            { num: 3, name: "Meadow Champion", desc: "Backwards hops & big fairy groups" },
+            { num: 4, name: "Lucky 3s & 4s", desc: "Skip-count stepping stones by 3s and 4s" },
+            { num: 5, name: "Magic Doubles", desc: "Doubles & near-doubles (16+16, 25+26)" },
+            { num: 6, name: "Starlight Arrays", desc: "Rows & columns using repeated addition" },
+            { num: 7, name: "Fair Sharing", desc: "Share berries equally into magic baskets" },
+            { num: 8, name: "Meadow Legend", desc: "Skip-counting to 120, arrays & fair sharing" }
           ]
         },
         {
           id: "clock_stories",
           title: "Starlight Clock & Stories",
-          subtitle: "Telling Time & Word Problems",
+          subtitle: "Time, Elapsed Time & Stories",
           badge: "English + Math",
           emoji: "⏰",
           gradient: "from-amber-400 to-orange-500",
@@ -306,7 +323,52 @@
           levels: [
             { num: 1, name: "Sunny Hours", desc: "O'clock, :30 & short story problems" },
             { num: 2, name: "Moonlight Quarters", desc: ":15, :45 & 2-digit story problems" },
-            { num: 3, name: "Starlight Teller", desc: "5-minute clocks & comparison stories" }
+            { num: 3, name: "Starlight Teller", desc: "5-minute clocks & comparison stories" },
+            { num: 4, name: "Half-Hour Jumps", desc: "What time will it be in 30 minutes?" },
+            { num: 5, name: "Two-Step Tales", desc: "2-step English adventure word problems" },
+            { num: 6, name: "Time Traveler", desc: "Add 15 min, 45 min, or 1 hour to the clock" },
+            { num: 7, name: "How Many Fewer?", desc: "2-digit English comparison stories" },
+            { num: 8, name: "Grand Storyteller", desc: "Master clocks, elapsed time & 2-step tales" }
+          ]
+        },
+        {
+          id: "gem_shop",
+          title: "Magic Gem Shop",
+          subtitle: "Coins, Dollars & Making Change",
+          badge: "Money Math",
+          emoji: "💎",
+          gradient: "from-emerald-400 to-teal-600",
+          softBg: "bg-emerald-50 border-emerald-200",
+          accentText: "text-emerald-700",
+          levels: [
+            { num: 1, name: "Shiny Pennies & Dimes", desc: "Count 10¢ dimes and 1¢ pennies" },
+            { num: 2, name: "Nickel Garden", desc: "Count 5¢ nickels and 10¢ dimes" },
+            { num: 3, name: "Quarter Sparkle", desc: "Count 25¢ quarters with other coins" },
+            { num: 4, name: "Coin Jar Master", desc: "Mixed coins up to 99¢" },
+            { num: 5, name: "Two Magic Treats", desc: "Buy 2 items at the fairy shop" },
+            { num: 6, name: "Fairy Change", desc: "Make change from 50¢ or $1.00" },
+            { num: 7, name: "Dollar Bills", desc: "Count $1, $5, and $10 magic bills" },
+            { num: 8, name: "Grand Shopkeeper", desc: "Buy 2 treasures & make change from $20" }
+          ]
+        },
+        {
+          id: "bakery",
+          title: "Rainbow Bakery",
+          subtitle: "Visual Fractions & Shapes",
+          badge: "Fractions & Geometry",
+          emoji: "🍕",
+          gradient: "from-sky-400 to-blue-600",
+          softBg: "bg-sky-50 border-sky-200",
+          accentText: "text-sky-700",
+          levels: [
+            { num: 1, name: "Halves & Quarters", desc: "Read 1/2 and 1/4 on magic pies" },
+            { num: 2, name: "Thirds & Sixths", desc: "Read 1/3, 2/3, and 1/6 slices" },
+            { num: 3, name: "Bigger Slice!", desc: "Compare visual fractions (1/2 vs 1/4)" },
+            { num: 4, name: "Shape Castle", desc: "2D shapes, sides & corners" },
+            { num: 5, name: "Half a Basket", desc: "Find half of an even group of stars" },
+            { num: 6, name: "Garden Perimeter", desc: "Add all sides of a fairy garden" },
+            { num: 7, name: "Twin Fractions", desc: "Visual equal fractions (2/4 = 1/2)" },
+            { num: 8, name: "Grand Baker", desc: "Master fractions, shapes & perimeter" }
           ]
         }
       ];
@@ -317,7 +379,13 @@
         { id: "wings", name: "Fairy Wings", emoji: "🦋", cost: 12 },
         { id: "rainbow", name: "Rainbow Aura", emoji: "🌈", cost: 18 },
         { id: "moon", name: "Moon Charm", emoji: "🌙", cost: 25 },
-        { id: "gem", name: "Royal Diamond", emoji: "💎", cost: 35 }
+        { id: "gem", name: "Royal Diamond", emoji: "💎", cost: 35 },
+        { id: "pegasus", name: "Pegasus Wings", emoji: "🪽", cost: 45 },
+        { id: "mermaid", name: "Mermaid Pearl", emoji: "🐚", cost: 55 },
+        { id: "dragon", name: "Baby Dragon", emoji: "🐉", cost: 65 },
+        { id: "harp", name: "Golden Harp", emoji: "🎵", cost: 75 },
+        { id: "castle", name: "Sky Castle", emoji: "🏰", cost: 90 },
+        { id: "galaxy", name: "Galaxy Tiara", emoji: "🌌", cost: 110 }
       ];
 
       const QUESTIONS_PER_QUEST = 6;
@@ -349,10 +417,12 @@
           unlockedAccessories: ["crown"],
           equippedAccessory: "crown",
           worlds: {
-            regrouping: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
-            logic: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
-            groups: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } },
-            clock_stories: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0 } }
+            regrouping: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
+            logic: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
+            groups: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
+            clock_stories: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
+            gem_shop: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
+            bakery: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
           },
           recentMissions: [],
           questProgress: {} // in-progress quests by "worldId-level" so x/6 survives timeout, exit and reload
@@ -369,7 +439,13 @@
           merged.worlds = Object.assign({}, def.worlds, parsed.worlds || {});
           for (const w of WORLDS) {
             merged.worlds[w.id] = Object.assign({}, def.worlds[w.id], merged.worlds[w.id] || {});
-            merged.worlds[w.id].bestStars = Object.assign({ 1: 0, 2: 0, 3: 0 }, merged.worlds[w.id].bestStars || {});
+            const defaultStars = {};
+            for (let lv = 1; lv <= w.levels.length; lv++) defaultStars[lv] = 0;
+            merged.worlds[w.id].bestStars = Object.assign(defaultStars, merged.worlds[w.id].bestStars || {});
+            // If Amalia already completed Level 3 before this expansion, auto-unlock Level 4!
+            if (merged.worlds[w.id].unlockedLevel === 3 && (merged.worlds[w.id].bestStars[3] || 0) > 0) {
+              merged.worlds[w.id].unlockedLevel = 4;
+            }
           }
           // Roll over daily usage if new day
           const today = getTodayKey();
@@ -722,54 +798,108 @@
         );
       }
 
-      // WORLD 1: CRYSTAL TOWER (2-Digit Add & Subtract with Regrouping)
+      // WORLD 1: CRYSTAL TOWER (Levels 1-8: 2-digit -> 3-digit Add & Subtract)
       function genRegroupingQuestion(level) {
-        let a, b, op, answer, hint, visualHtml;
+        let a, b, c = null, op = "+", answer, hint, visualHtml;
         if (level === 1) {
           op = Math.random() < 0.55 ? "+" : "-";
           if (op === "+") {
-            const aT = randInt(1, 5), aO = randInt(1, 5);
-            const bT = randInt(1, 3), bO = randInt(1, 9 - aO);
-            a = aT * 10 + aO;
-            b = bT * 10 + bO;
-            answer = a + b;
-            hint = "Add the ones (" + aO + " + " + bO + " = " + (aO + bO) + ") and then the tens (" + (aT * 10) + " + " + (bT * 10) + " = " + ((aT + bT) * 10) + ")!";
+            const aT = randInt(1, 5), aO = randInt(1, 5), bT = randInt(1, 3), bO = randInt(1, 9 - aO);
+            a = aT * 10 + aO; b = bT * 10 + bO; answer = a + b;
+            hint = "Add the ones (" + aO + " + " + bO + " = " + (aO + bO) + ") and then the tens (" + (aT * 10) + " + " + (bT * 10) + ")!";
           } else {
-            const aT = randInt(3, 7), aO = randInt(4, 9);
-            const bT = randInt(1, aT - 1), bO = randInt(1, aO - 1);
-            a = aT * 10 + aO;
-            b = bT * 10 + bO;
-            answer = a - b;
-            hint = "Subtract the ones (" + aO + " - " + bO + " = " + (aO - bO) + ") and then the tens (" + (aT * 10) + " - " + (bT * 10) + " = " + ((aT - bT) * 10) + ")!";
+            const aT = randInt(3, 7), aO = randInt(4, 9), bT = randInt(1, aT - 1), bO = randInt(1, aO - 1);
+            a = aT * 10 + aO; b = bT * 10 + bO; answer = a - b;
+            hint = "Subtract the ones (" + aO + " - " + bO + " = " + (aO - bO) + ") and then the tens!";
           }
         } else if (level === 2) {
-          // 2-digit addition WITH carrying
           op = "+";
-          const aT = randInt(1, 5), aO = randInt(5, 9);
-          const bT = randInt(1, 3), bO = randInt(10 - aO, 9);
-          a = aT * 10 + aO;
-          b = bT * 10 + bO;
-          answer = a + b;
-          const onesSum = aO + bO;
-          hint = "Bundle 10 ones into a new ten! " + aO + " + " + bO + " = " + onesSum + " (that's 1 extra ten and " + (onesSum % 10) + " ones).";
-        } else {
-          // Level 3: Subtraction with borrowing & mixed carrying
+          const aT = randInt(1, 5), aO = randInt(5, 9), bT = randInt(1, 3), bO = randInt(10 - aO, 9);
+          a = aT * 10 + aO; b = bT * 10 + bO; answer = a + b;
+          hint = "Bundle 10 ones into a new ten! " + aO + " + " + bO + " = " + (aO + bO) + ".";
+        } else if (level === 3) {
           op = Math.random() < 0.65 ? "-" : "+";
           if (op === "-") {
-            const aT = randInt(3, 8), aO = randInt(1, 6);
-            const bT = randInt(1, aT - 2), bO = randInt(aO + 1, 9);
-            a = aT * 10 + aO;
-            b = bT * 10 + bO;
-            answer = a - b;
-            hint = "Trade 1 crystal ten for 10 ones! Now you have " + (aO + 10) + " ones minus " + bO + " ones = " + (aO + 10 - bO) + ".";
+            const aT = randInt(3, 8), aO = randInt(1, 6), bT = randInt(1, aT - 2), bO = randInt(aO + 1, 9);
+            a = aT * 10 + aO; b = bT * 10 + bO; answer = a - b;
+            hint = "Trade 1 crystal ten for 10 ones: " + (aO + 10) + " - " + bO + " = " + (aO + 10 - bO) + ".";
           } else {
-            const aT = randInt(2, 6), aO = randInt(6, 9);
-            const bT = randInt(1, 3), bO = randInt(10 - aO, 9);
-            a = aT * 10 + aO;
-            b = bT * 10 + bO;
-            answer = a + b;
-            hint = "Add the ones first: " + aO + " + " + bO + " = " + (aO + bO) + ". Carry the extra 10 to the tens!";
+            const aT = randInt(2, 6), aO = randInt(6, 9), bT = randInt(1, 3), bO = randInt(10 - aO, 9);
+            a = aT * 10 + aO; b = bT * 10 + bO; answer = a + b;
+            hint = "Add the ones first: " + aO + " + " + bO + " = " + (aO + bO) + ". Carry 1 ten!";
           }
+        } else if (level === 4) {
+          op = "+";
+          const aT = randInt(4, 7), aO = randInt(5, 9), bT = randInt(3, 5), bO = randInt(10 - aO, 9);
+          a = aT * 10 + aO; b = bT * 10 + bO; answer = a + b;
+          hint = "Add ones (" + aO + " + " + bO + " = " + (aO + bO) + "), carry 1 ten, then add tens!";
+        } else if (level === 5) {
+          op = "-";
+          const aT = randInt(4, 9), aO = Math.random() < 0.5 ? 0 : randInt(1, 4);
+          const bT = randInt(1, aT - 2), bO = randInt(aO + 2, 9);
+          a = aT * 10 + aO; b = bT * 10 + bO; answer = a - b;
+          hint = "Borrow 1 ten from " + (aT * 10) + " so " + aO + " becomes " + (aO + 10) + "!";
+        } else if (level === 6) {
+          // 3-number addition chain!
+          a = randInt(11, 28); b = randInt(11, 24); c = randInt(10, 22);
+          answer = a + b + c;
+          visualHtml =
+            '<div class="flex items-center justify-center gap-2 sm:gap-3 my-2 flex-wrap">' +
+              '<div class="px-4 py-2 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 font-display text-2xl font-bold text-purple-950">' + a + '</div>' +
+              '<span class="font-display text-2xl font-bold text-fuchsia-600">+</span>' +
+              '<div class="px-4 py-2 rounded-2xl bg-violet-50 border-2 border-violet-200 font-display text-2xl font-bold text-purple-950">' + b + '</div>' +
+              '<span class="font-display text-2xl font-bold text-fuchsia-600">+</span>' +
+              '<div class="px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-200 font-display text-2xl font-bold text-purple-950">' + c + '</div>' +
+            '</div>';
+          return {
+            prompt: a + " + " + b + " + " + c + " = ?",
+            spoken: a + " plus " + b + " plus " + c,
+            badge: "Triple Crystal Chain",
+            visualHtml: visualHtml,
+            choices: makeChoices(answer, 20, 120, 1),
+            answer: String(answer),
+            hint: "Add the first two (" + a + " + " + b + " = " + (a + b) + "), then add " + c + "!"
+          };
+        } else if (level === 7) {
+          // 3-digit addition (no regrouping)
+          const aH = randInt(1, 4), aT = randInt(1, 5), aO = randInt(1, 5);
+          const bH = randInt(1, 4), bT = randInt(1, 9 - aT), bO = randInt(1, 9 - aO);
+          a = aH * 100 + aT * 10 + aO; b = bH * 100 + bT * 10 + bO; answer = a + b;
+          visualHtml =
+            '<div class="flex items-center justify-center gap-3 my-2">' +
+              '<div class="px-4 py-2.5 rounded-2xl bg-purple-50 border-2 border-purple-200 text-center"><div class="text-[11px] font-bold text-purple-500">' + aH + 'H • ' + aT + 'T • ' + aO + 'O</div><div class="font-display text-2xl font-bold text-purple-950">' + a + '</div></div>' +
+              '<span class="font-display text-3xl font-bold text-fuchsia-600">+</span>' +
+              '<div class="px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center"><div class="text-[11px] font-bold text-indigo-500">' + bH + 'H • ' + bT + 'T • ' + bO + 'O</div><div class="font-display text-2xl font-bold text-purple-950">' + b + '</div></div>' +
+            '</div>';
+          return {
+            prompt: a + " + " + b + " = ?",
+            spoken: a + " plus " + b,
+            badge: "3-Digit Addition",
+            visualHtml: visualHtml,
+            choices: makeChoices(answer, 100, 999, 1),
+            answer: String(answer),
+            hint: "Add ones (" + aO + "+" + bO + "), tens (" + aT + "+" + bT + "), and hundreds (" + aH + "+" + bH + ")!"
+          };
+        } else {
+          // Level 8: 3-digit add & subtract WITH regrouping
+          op = Math.random() < 0.55 ? "+" : "-";
+          if (op === "+") {
+            a = randInt(145, 488); b = randInt(125, 349); answer = a + b;
+            hint = "Write " + a + " + " + b + " vertically on the board and carry carefully!";
+          } else {
+            a = randInt(320, 680); b = randInt(115, 279); answer = a - b;
+            hint = "Write " + a + " - " + b + " vertically on the board and borrow if needed!";
+          }
+          visualHtml = '<div class="text-center text-sm font-bold text-purple-600 my-1">Use your Magic Board to line up Hundreds, Tens & Ones!</div>';
+          return {
+            prompt: a + " " + op + " " + b + " = ?",
+            spoken: a + " " + (op === "+" ? "plus" : "minus") + " " + b,
+            badge: "3-Digit Grand Master",
+            visualHtml: visualHtml,
+            choices: makeChoices(answer, 50, 999, 1),
+            answer: String(answer),
+            hint: hint
+          };
         }
 
         visualHtml =
@@ -778,58 +908,91 @@
             '<div class="font-display text-4xl font-bold text-fuchsia-600 px-1">' + op + '</div>' +
             renderTensOnesVisual(b, true) +
           '</div>';
-
-        const promptText = a + " " + (op === "+" ? "plus" : "minus") + " " + b;
         return {
           prompt: a + " " + op + " " + b + " = ?",
-          spoken: promptText,
+          spoken: a + " " + (op === "+" ? "plus" : "minus") + " " + b,
           badge: op === "+" ? "Crystal Addition" : "Crystal Subtraction",
           visualHtml: visualHtml,
-          choices: makeChoices(answer, 1, 110, 1),
+          choices: makeChoices(answer, 1, 150, 1),
           answer: String(answer),
           hint: hint
         };
       }
 
-      // WORLD 2: FAIRY LOGIC GROVE (Add & Subtract Logic, Scales, Sequences)
+      // WORLD 2: FAIRY LOGIC GROVE (Levels 1-8)
       function genLogicQuestion(level) {
+        if (level === 6) {
+          // Place-value riddles!
+          const tens = randInt(2, 8), ones = randInt(1, 9);
+          const base = tens * 10 + ones;
+          const delta = [10, -10, 5, 20][randInt(0, 3)];
+          const ans = base + delta;
+          const dTxt = delta > 0 ? "add " + delta + " more" : "subtract " + Math.abs(delta);
+          const qTxt = "I have " + tens + " tens and " + ones + " ones. Now " + dTxt + ". What number am I?";
+          return {
+            prompt: "Solve the Fairy Number Riddle!",
+            spoken: qTxt,
+            badge: "Place-Value Riddle",
+            visualHtml: '<div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-3.5 text-center text-base sm:text-lg font-semibold text-purple-950 my-2">🧚‍♀️ ' + qTxt + '</div>',
+            choices: makeChoices(ans, 5, 120, 1),
+            answer: String(ans),
+            hint: tens + " tens and " + ones + " ones is " + base + ". Then " + dTxt + "!"
+          };
+        }
+        if (level === 7 || (level === 8 && Math.random() < 0.45)) {
+          // Two-sided subtraction balance: a - b = c - ?
+          const diff = randInt(8, 22);
+          const b = randInt(5, 14), a = diff + b;
+          const missing = randInt(4, 15), c = diff + missing;
+          const visualHtml =
+            '<div class="flex flex-col items-center my-2">' +
+              '<div class="flex items-center justify-center gap-3 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-3">' +
+                '<div class="bg-white rounded-xl px-4 py-2 font-display text-2xl font-bold text-purple-900 shadow-sm">' + a + ' - ' + b + '</div>' +
+                '<div class="font-display text-3xl font-bold text-violet-600">=</div>' +
+                '<div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-xl px-4 py-2 font-display text-2xl font-bold text-amber-700">' + c + ' - ?</div>' +
+              '</div>' +
+            '</div>';
+          return {
+            prompt: "Balance the subtraction scale!",
+            spoken: a + " minus " + b + " equals " + c + " minus what?",
+            badge: "Subtraction Balance",
+            visualHtml: visualHtml,
+            choices: makeChoices(missing, 1, 40, 1),
+            answer: String(missing),
+            hint: "Left side is " + a + " - " + b + " = " + diff + ". Now ask: " + c + " minus what makes " + diff + "?"
+          };
+        }
         const typeRoll = Math.random();
-        if (typeRoll < 0.45) {
-          // Magic Balance Scale (missing addend/subtrahend)
-          if (level === 3 && Math.random() < 0.5) {
-            // Two-sided scale: a + b = ? + c
-            const a = randInt(6, 14);
-            const b = randInt(4, 10);
-            const sum = a + b;
-            const c = randInt(3, sum - 4);
-            const missing = sum - c;
+        if (typeRoll < 0.5) {
+          if (level >= 3 && (level === 4 || Math.random() < 0.55)) {
+            const maxN = level >= 4 ? 22 : 14;
+            const a = randInt(6, maxN), b = randInt(5, maxN - 2);
+            const sum = a + b, c = randInt(4, sum - 4), missing = sum - c;
             const visualHtml =
               '<div class="flex flex-col items-center my-2">' +
-                '<div class="flex items-center justify-center gap-3 sm:gap-5 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-3">' +
-                  '<div class="bg-white rounded-xl px-4 py-2 font-display text-2xl sm:text-3xl font-bold text-purple-900 shadow-sm">' + a + ' + ' + b + '</div>' +
+                '<div class="flex items-center justify-center gap-3 bg-violet-50 border-2 border-violet-200 rounded-2xl px-4 py-3">' +
+                  '<div class="bg-white rounded-xl px-4 py-2 font-display text-2xl font-bold text-purple-900 shadow-sm">' + a + ' + ' + b + '</div>' +
                   '<div class="font-display text-3xl font-bold text-violet-600">=</div>' +
-                  '<div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-xl px-4 py-2 font-display text-2xl sm:text-3xl font-bold text-amber-700">? + ' + c + '</div>' +
+                  '<div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-xl px-4 py-2 font-display text-2xl font-bold text-amber-700">? + ' + c + '</div>' +
                 '</div>' +
-                '<div class="w-40 h-2 bg-violet-400 rounded-full mt-2"></div>' +
-                '<div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[18px] border-b-violet-500"></div>' +
               '</div>';
             return {
-              prompt: "Balance the fairy scale! What number replaces ?",
+              prompt: "Balance the fairy scale! What replaces ?",
               spoken: a + " plus " + b + " equals what plus " + c + "?",
               badge: "Magic Balance Scale",
               visualHtml: visualHtml,
-              choices: makeChoices(missing, 1, 40, 1),
+              choices: makeChoices(missing, 1, 60, 1),
               answer: String(missing),
-              hint: "First find the left side: " + a + " + " + b + " = " + sum + ". Now ask: what + " + c + " makes " + sum + "?"
+              hint: "Left side is " + sum + ". What + " + c + " equals " + sum + "?"
             };
           } else {
             const isAdd = Math.random() < 0.55;
             if (isAdd) {
-              const x = level === 1 ? randInt(3, 10) : randInt(6, 18);
-              const y = level === 1 ? randInt(3, 10) : randInt(5, 19);
+              const x = level === 1 ? randInt(3, 10) : randInt(7, 25);
+              const y = level === 1 ? randInt(3, 10) : randInt(6, 25);
               const total = x + y;
               const visualHtml =
-                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-3">' +
+                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-2">' +
                   '<div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-3xl font-bold text-amber-700">?</div>' +
                   '<span class="font-display text-3xl font-bold text-purple-500">+</span>' +
                   '<div class="w-16 h-16 rounded-2xl bg-white border-2 border-violet-200 flex items-center justify-center font-display text-3xl font-bold text-purple-900 shadow-sm">' + y + '</div>' +
@@ -841,16 +1004,16 @@
                 spoken: "What plus " + y + " equals " + total + "?",
                 badge: "Missing Number Logic",
                 visualHtml: visualHtml,
-                choices: makeChoices(x, 1, 45, 1),
+                choices: makeChoices(x, 1, 60, 1),
                 answer: String(x),
-                hint: "Count up from " + y + " to " + total + " (or do " + total + " minus " + y + ")!"
+                hint: "Count up from " + y + " to " + total + " (or do " + total + " - " + y + ")!"
               };
             } else {
-              const total = level === 1 ? randInt(11, 20) : randInt(20, 42);
-              const missing = level === 1 ? randInt(3, 9) : randInt(5, 16);
+              const total = level === 1 ? randInt(11, 20) : randInt(24, 65);
+              const missing = level === 1 ? randInt(3, 9) : randInt(6, 24);
               const left = total - missing;
               const visualHtml =
-                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-3">' +
+                '<div class="flex items-center justify-center gap-2 sm:gap-3 my-2">' +
                   '<div class="w-16 h-16 rounded-2xl bg-violet-100 border-2 border-violet-300 flex items-center justify-center font-display text-3xl font-bold text-violet-900">' + total + '</div>' +
                   '<span class="font-display text-3xl font-bold text-purple-500">-</span>' +
                   '<div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-3xl font-bold text-amber-700">?</div>' +
@@ -862,82 +1025,126 @@
                 spoken: total + " minus what equals " + left + "?",
                 badge: "Missing Number Logic",
                 visualHtml: visualHtml,
-                choices: makeChoices(missing, 1, 40, 1),
+                choices: makeChoices(missing, 1, 60, 1),
                 answer: String(missing),
-                hint: "Think: how many steps do we jump down from " + total + " to land on " + left + "?"
+                hint: "Find how many steps down from " + total + " to " + left + "!"
               };
             }
           }
         } else {
-          // Fairy Number Path / Sequence
-          const steps = level === 1 ? [2, 3, 5, 10] : (level === 2 ? [3, 4, 5, -2, -5] : [4, 6, 7, -3, -4, -10]);
+          const steps = level === 1 ? [2, 3, 5, 10] : (level <= 3 ? [3, 4, 5, -2, -5] : [6, 7, 8, 9, -6, -7, -10]);
           const step = steps[randInt(0, steps.length - 1)];
-          // descending paths must never go below 1 (no negative numbers for 2nd grade)
-          const start = step > 0 ? randInt(2, 22) : randInt(Math.max(28, Math.abs(step) * 3 + 1), 55);
+          const start = step > 0 ? randInt(3, 35) : randInt(42, 85);
           const seq = [start, start + step, start + step * 2, start + step * 3];
           const hiddenIdx = level === 1 ? 3 : randInt(2, 3);
           const answer = seq[hiddenIdx];
-
-          let stones = '<div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap my-3">';
+          let stones = '<div class="flex items-center justify-center gap-2 flex-wrap my-2">';
           seq.forEach((n, idx) => {
-            if (idx === hiddenIdx) {
-              stones += '<div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-2xl font-bold text-amber-700 shadow-sm">?</div>';
-            } else {
-              stones += '<div class="w-16 h-16 rounded-full bg-white border-2 border-violet-300 flex items-center justify-center font-display text-2xl font-bold text-purple-900 shadow-sm">' + n + '</div>';
-            }
-            if (idx < seq.length - 1) {
-              stones += '<span class="text-violet-400 font-bold text-xl">→</span>';
-            }
+            stones += idx === hiddenIdx
+              ? '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100 border-2 border-dashed border-amber-500 flex items-center justify-center font-display text-2xl font-bold text-amber-700">?</div>'
+              : '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-violet-300 flex items-center justify-center font-display text-2xl font-bold text-purple-900">' + n + '</div>';
+            if (idx < seq.length - 1) stones += '<span class="text-violet-400 font-bold text-xl">→</span>';
           });
           stones += '</div>';
-
-          const ruleText = step > 0 ? "adding " + step : "subtracting " + Math.abs(step);
           return {
-            prompt: "Follow the fairy stepping stones! What number goes in ?",
+            prompt: "Follow the fairy stepping stones! What goes in ?",
             spoken: seq.map((n, idx) => (idx === hiddenIdx ? "blank" : String(n))).join(", ") + ". What is missing?",
             badge: "Number Pattern",
             visualHtml: stones,
-            choices: makeChoices(answer, 0, 90, 1),
+            choices: makeChoices(answer, 0, 120, 1),
             answer: String(answer),
-            hint: "Look at how the stones change each hop: they are " + ruleText + " each time!"
+            hint: "Each hop is " + (step > 0 ? "adding " + step : "subtracting " + Math.abs(step)) + "!"
           };
         }
       }
 
-      // WORLD 3: UNICORN MEADOW (Skip-Counting & Equal Groups via Repeated Addition)
+      // WORLD 3: UNICORN MEADOW (Levels 1-8: Skip-Counting, Doubles, Arrays & Fair Sharing)
       function genGroupsQuestion(level) {
+        if (level === 5) {
+          // Magic Doubles & Near-Doubles
+          const base = randInt(11, 29);
+          const near = Math.random() < 0.5 ? 0 : 1;
+          const b = base + near;
+          const ans = base + b;
+          return {
+            prompt: base + " + " + b + " = ?",
+            spoken: base + " plus " + b,
+            badge: near ? "Near-Double Magic" : "Magic Double",
+            visualHtml: '<div class="text-center font-display text-lg text-pink-700 my-2">🦄 Double ' + base + (near ? ' and add 1 more!' : '!') + '</div>',
+            choices: makeChoices(ans, 10, 90, 1),
+            answer: String(ans),
+            hint: "Double the tens (" + (Math.floor(base / 10) * 20) + ") and double the ones (" + ((base % 10) * 2) + ")" + (near ? " + 1!" : "!")
+          };
+        }
+        if (level === 7 || (level === 8 && Math.random() < 0.4)) {
+          // Fair Sharing (Pre-division intuition!)
+          const baskets = randInt(2, 4);
+          const each = randInt(3, 7);
+          const total = baskets * each;
+          let dots = "";
+          for (let i = 0; i < total; i++) dots += '<span class="text-lg">🍓</span>';
+          const visualHtml =
+            '<div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 my-2 text-center">' +
+              '<div class="flex flex-wrap justify-center gap-1 max-w-xs mx-auto mb-2">' + dots + '</div>' +
+              '<div class="text-xs font-bold text-pink-700">' + total + ' berries shared equally into ' + baskets + ' baskets</div>' +
+            '</div>';
+          return {
+            prompt: "Share " + total + " berries equally into " + baskets + " baskets. How many in each?",
+            spoken: "Share " + total + " berries equally into " + baskets + " baskets. How many in each?",
+            badge: "Fair Sharing",
+            visualHtml: visualHtml,
+            choices: makeChoices(each, 1, 15, 1),
+            answer: String(each),
+            hint: "Try adding the same number " + baskets + " times to reach " + total + "!"
+          };
+        }
+        if (level === 6 || (level === 8 && Math.random() < 0.5)) {
+          // Visual Starlight Arrays (rows of stars as repeated addition)
+          const rows = randInt(3, 5), cols = randInt(3, 6), ans = rows * cols;
+          const chain = Array(rows).fill(String(cols)).join(" + ");
+          let grid = '<div class="inline-flex flex-col gap-1 bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 my-1">';
+          for (let r = 0; r < rows; r++) {
+            grid += '<div class="flex gap-1.5 justify-center">' + "⭐".repeat(cols).split("").map(() => '<span class="text-xl">⭐</span>').join("") + '</div>';
+          }
+          grid += '</div>';
+          return {
+            prompt: rows + " rows with " + cols + " stars in each row. How many stars?",
+            spoken: rows + " rows of " + cols + " stars. " + chain,
+            badge: "Starlight Array",
+            visualHtml: '<div class="text-center">' + grid + '<div class="font-display text-base font-bold text-purple-700 mt-1">' + chain + ' = ?</div></div>',
+            choices: makeChoices(ans, 4, 45, 1),
+            answer: String(ans),
+            hint: "Count each row of " + cols + ": " + chain + "!"
+          };
+        }
         const useGroups = level === 2 || (level === 3 && Math.random() < 0.55);
         if (!useGroups) {
-          // Skip-counting stepping stones
-          const stepChoices = level === 1 ? [2, 5, 10] : [2, 5, 10, -2, -5, -10];
+          const stepChoices = level === 1 ? [2, 5, 10] : (level === 4 ? [3, 4] : [2, 3, 4, 5, 10, -2, -5, -10]);
           const step = stepChoices[randInt(0, stepChoices.length - 1)];
-          const multStart = step > 0 ? randInt(1, 5) : randInt(5, 9);
           const absStep = Math.abs(step);
+          const multStart = step > 0 ? randInt(1, level >= 8 ? 8 : 5) : randInt(6, 10);
           const start = multStart * absStep;
           const seq = [start, start + step, start + step * 2, start + step * 3, start + step * 4];
           const hiddenIdx = randInt(2, 4);
           const answer = seq[hiddenIdx];
-
-          let html = '<div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap my-3">';
+          let html = '<div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap my-2">';
           seq.forEach((n, idx) => {
             html += idx === hiddenIdx
               ? '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pink-100 border-2 border-dashed border-pink-500 flex items-center justify-center font-display text-2xl font-bold text-pink-700">?</div>'
               : '<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-pink-200 flex items-center justify-center font-display text-2xl font-bold text-purple-900 shadow-sm">' + n + '</div>';
           });
           html += '</div>';
-
           const dir = step > 0 ? "forward by " + absStep + "s" : "backward by " + absStep + "s";
           return {
             prompt: "Help the unicorn hop " + dir + "!",
             spoken: seq.map((n, idx) => (idx === hiddenIdx ? "blank" : String(n))).join(", ") + ". What is missing?",
             badge: "Skip-Counting Hops",
             visualHtml: html,
-            choices: makeChoices(answer, 0, 100, absStep === 10 ? 5 : 1),
+            choices: makeChoices(answer, 0, 140, 1),
             answer: String(answer),
             hint: "Count " + dir + " from " + seq[hiddenIdx - 1] + "!"
           };
         } else {
-          // Equal groups via Repeated Addition (NO multiplication sign!)
           const icons = ["⭐", "🍓", "🌸", "🧁", "💎"];
           const iconNames = ["stars", "berries", "flowers", "cupcakes", "gems"];
           const pick = randInt(0, icons.length - 1);
@@ -945,90 +1152,111 @@
           const perGroup = level === 2 ? randInt(2, 5) : randInt(3, 6);
           const answer = groups * perGroup;
           const addChain = Array(groups).fill(String(perGroup)).join(" + ");
-
-          let visual = '<div class="flex flex-wrap items-center justify-center gap-3 my-3">';
+          let visual = '<div class="flex flex-wrap items-center justify-center gap-3 my-2">';
           for (let g = 0; g < groups; g++) {
             let items = "";
-            for (let k = 0; k < perGroup; k++) {
-              items += '<span class="text-2xl leading-none">' + icons[pick] + '</span>';
-            }
-            visual +=
-              '<div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 flex flex-col items-center min-w-[82px]">' +
-                '<div class="grid grid-cols-3 gap-1 justify-items-center mb-1">' + items + '</div>' +
-                '<span class="text-xs font-bold text-pink-700">' + perGroup + '</span>' +
-              '</div>';
+            for (let k = 0; k < perGroup; k++) items += '<span class="text-2xl leading-none">' + icons[pick] + '</span>';
+            visual += '<div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2 flex flex-col items-center min-w-[78px]"><div class="grid grid-cols-3 gap-1 justify-items-center mb-1">' + items + '</div><span class="text-xs font-bold text-pink-700">' + perGroup + '</span></div>';
           }
-          visual += '</div>';
-          visual += '<div class="text-center font-display text-lg font-semibold text-purple-700 mt-1">' + addChain + ' = ?</div>';
-
+          visual += '</div><div class="text-center font-display text-lg font-semibold text-purple-700">' + addChain + ' = ?</div>';
           return {
-            prompt: "There are " + groups + " magic baskets with " + perGroup + " " + iconNames[pick] + " in each. How many in all?",
+            prompt: "There are " + groups + " baskets with " + perGroup + " " + iconNames[pick] + " in each. How many in all?",
             spoken: groups + " groups of " + perGroup + ". " + addChain,
             badge: "Equal Groups Addition",
             visualHtml: visual,
-            choices: makeChoices(answer, 2, 40, 1),
+            choices: makeChoices(answer, 2, 45, 1),
             answer: String(answer),
             hint: "Add each basket one by one: " + addChain + "!"
           };
         }
       }
 
-      // WORLD 4: STARLIGHT CLOCK & ENGLISH WORD STORIES
+      // WORLD 4: STARLIGHT CLOCK & STORIES (Levels 1-8)
       function renderClockSVG(hour, minute) {
         const hourAngle = ((hour % 12) + minute / 60) * 30;
         const minuteAngle = minute * 6;
         let numbers = "";
         for (let i = 1; i <= 12; i++) {
           const rad = ((i * 30 - 90) * Math.PI) / 180;
-          const x = 100 + 72 * Math.cos(rad);
-          const y = 100 + 72 * Math.sin(rad);
+          const x = 100 + 72 * Math.cos(rad), y = 100 + 72 * Math.sin(rad);
           numbers += '<text x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95" font-family="Fredoka, Inter, sans-serif">' + i + '</text>';
         }
         let ticks = "";
         for (let t = 0; t < 60; t++) {
           const rad = ((t * 6 - 90) * Math.PI) / 180;
-          const r1 = t % 5 === 0 ? 85 : 88;
-          const r2 = 92;
+          const r1 = t % 5 === 0 ? 85 : 88, r2 = 92;
           ticks += '<line x1="' + (100 + r1 * Math.cos(rad)).toFixed(1) + '" y1="' + (100 + r1 * Math.sin(rad)).toFixed(1) + '" x2="' + (100 + r2 * Math.cos(rad)).toFixed(1) + '" y2="' + (100 + r2 * Math.sin(rad)).toFixed(1) + '" stroke="' + (t % 5 === 0 ? "#a855f7" : "#ddd6fe") + '" stroke-width="' + (t % 5 === 0 ? "2.5" : "1.2") + '" />';
         }
         return (
-          '<div class="flex justify-center my-2">' +
-            '<svg viewBox="0 0 200 200" class="w-44 h-44 sm:w-48 sm:h-48 drop-shadow-md">' +
+          '<div class="flex justify-center my-1">' +
+            '<svg viewBox="0 0 200 200" class="w-40 h-40 sm:w-44 sm:h-44 drop-shadow-md">' +
               '<circle cx="100" cy="100" r="95" fill="#fffbeb" stroke="#f59e0b" stroke-width="5" />' +
-              '<circle cx="100" cy="100" r="90" fill="#ffffff" />' +
-              ticks +
-              numbers +
-              '<g transform="rotate(' + hourAngle.toFixed(1) + ' 100 100)">' +
-                '<line x1="100" y1="100" x2="100" y2="54" stroke="#ec4899" stroke-width="7" stroke-linecap="round" />' +
-              '</g>' +
-              '<g transform="rotate(' + minuteAngle.toFixed(1) + ' 100 100)">' +
-                '<line x1="100" y1="100" x2="100" y2="34" stroke="#6366f1" stroke-width="5" stroke-linecap="round" />' +
-              '</g>' +
+              '<circle cx="100" cy="100" r="90" fill="#ffffff" />' + ticks + numbers +
+              '<g transform="rotate(' + hourAngle.toFixed(1) + ' 100 100)"><line x1="100" y1="100" x2="100" y2="54" stroke="#ec4899" stroke-width="7" stroke-linecap="round" /></g>' +
+              '<g transform="rotate(' + minuteAngle.toFixed(1) + ' 100 100)"><line x1="100" y1="100" x2="100" y2="34" stroke="#6366f1" stroke-width="5" stroke-linecap="round" /></g>' +
               '<circle cx="100" cy="100" r="7" fill="#4c1d95" />' +
             '</svg>' +
           '</div>'
         );
       }
 
-      function formatTime(h, m) {
-        return h + ":" + String(m).padStart(2, "0");
-      }
+      function formatTime(h, m) { return h + ":" + String(m).padStart(2, "0"); }
 
       function genClockOrStoryQuestion(level) {
-        const isClock = Math.random() < 0.5;
+        if (level === 4 || level === 6 || (level === 8 && Math.random() < 0.45)) {
+          // Elapsed Time!
+          const hour = randInt(1, 11);
+          const startMin = level === 4 ? (Math.random() < 0.5 ? 0 : 30) : [0, 15, 30, 45][randInt(0, 3)];
+          const addMin = level === 4 ? 30 : [15, 30, 60][randInt(0, 2)];
+          let endTotal = hour * 60 + startMin + addMin;
+          let endH = Math.floor(endTotal / 60);
+          if (endH > 12) endH -= 12;
+          const endM = endTotal % 60;
+          const ans = formatTime(endH, endM);
+          const set = new Set([ans]);
+          while (set.size < 4) {
+            const dh = ((endH - 1 + randInt(-1, 2) + 12) % 12) + 1;
+            const dm = [0, 15, 30, 45][randInt(0, 3)];
+            set.add(formatTime(dh, dm));
+          }
+          const addLabel = addMin === 60 ? "1 hour" : (addMin + " minutes");
+          return {
+            prompt: "What time will it be in " + addLabel + "?",
+            spoken: "The clock shows " + formatTime(hour, startMin) + ". What time will it be in " + addLabel + "?",
+            badge: "Time Jump",
+            visualHtml: renderClockSVG(hour, startMin),
+            choices: shuffle(Array.from(set)),
+            answer: ans,
+            hint: "Start at " + formatTime(hour, startMin) + " and jump forward " + addLabel + "!"
+          };
+        }
+        if (level === 5 || (level === 8 && Math.random() < 0.5)) {
+          // Two-Step English Word Stories!
+          const a = randInt(14, 28), b = randInt(7, 15), c = randInt(5, 12);
+          const ans = a + b - c;
+          const text = "Amalia's unicorn had " + a + " glowing stars. A fairy gave her " + b + " more, and then she shared " + c + " with friends. How many stars are left?";
+          return {
+            prompt: "Solve the 2-Step Story!",
+            spoken: text,
+            badge: "2-Step Story",
+            visualHtml: '<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 my-1 text-center"><div class="text-3xl mb-1">🦄✨🧚‍♀️</div><p class="text-base font-medium text-purple-950">' + text + '</p></div>',
+            choices: makeChoices(ans, 5, 65, 1),
+            answer: String(ans),
+            hint: "Step 1: " + a + " + " + b + " = " + (a + b) + ". Step 2: subtract " + c + "!"
+          };
+        }
+        const isClock = level !== 7 && Math.random() < 0.5;
         if (isClock) {
           const hour = randInt(1, 12);
           const minutePool = level === 1 ? [0, 30] : (level === 2 ? [0, 15, 30, 45] : [5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
           const minute = minutePool[randInt(0, minutePool.length - 1)];
           const answer = formatTime(hour, minute);
-
           const set = new Set([answer]);
           while (set.size < 4) {
             const dh = ((hour - 1 + randInt(-2, 2) + 12) % 12) + 1;
             const dm = minutePool[randInt(0, minutePool.length - 1)];
             set.add(formatTime(dh, dm));
           }
-          const hint = "The short pink hand points to the hour (" + hour + "). The long purple hand counts minutes by 5s (" + String(minute).padStart(2, "0") + ")!";
           return {
             prompt: "What time does the Starlight Clock show?",
             spoken: "What time is it?",
@@ -1036,55 +1264,283 @@
             visualHtml: renderClockSVG(hour, minute),
             choices: shuffle(Array.from(set)),
             answer: answer,
-            hint: hint
+            hint: "Short pink hand = hour (" + hour + "). Long purple hand counts minutes by 5s!"
           };
         } else {
-          // Short English Word Problems (Add & Subtract)
           const templates = [
             () => {
-              const a = level === 1 ? randInt(6, 12) : randInt(14, 29);
-              const b = level === 1 ? randInt(4, 8) : randInt(8, 19);
-              const ans = a + b;
-              const text = "Luna the unicorn found " + a + " glowing stars. Her fairy friend gave her " + b + " more. How many stars does Luna have now?";
-              return { text, ans, emoji: "🦄✨", hint: "\"More\" means we add! Try " + a + " + " + b + "." };
+              const a = level === 1 ? randInt(6, 12) : randInt(16, 36);
+              const b = level === 1 ? randInt(4, 8) : randInt(9, 22);
+              return { text: "Luna the unicorn found " + a + " stars. Her fairy friend gave her " + b + " more. How many stars now?", ans: a + b, emoji: "🦄✨", hint: "Add " + a + " + " + b + "!" };
             },
             () => {
-              const a = level === 1 ? randInt(12, 20) : randInt(25, 48);
-              const b = level === 1 ? randInt(4, 9) : randInt(9, 18);
-              const ans = a - b;
-              const text = "A fairy baked " + a + " rainbow cupcakes. The unicorns ate " + b + " of them. How many cupcakes are left?";
-              return { text, ans, emoji: "🧚‍♀️🧁", hint: "\"Left\" means we subtract! Try " + a + " - " + b + "." };
+              const a = level === 1 ? randInt(12, 20) : randInt(28, 56);
+              const b = level === 1 ? randInt(4, 9) : randInt(11, 24);
+              return { text: "A fairy baked " + a + " cupcakes. The unicorns ate " + b + " of them. How many cupcakes are left?", ans: a - b, emoji: "🧚‍♀️🧁", hint: "Subtract " + a + " - " + b + "!" };
             },
             () => {
-              const a = level === 1 ? randInt(7, 13) : randInt(15, 32);
-              const b = level === 1 ? randInt(5, 9) : randInt(9, 17);
-              const ans = a + b;
-              const text = "Amalia collected " + a + " pink crystals and " + b + " purple crystals in the meadow. How many crystals did she collect in total?";
-              return { text, ans, emoji: "💎🌸", hint: "\"In total\" means put them together: " + a + " + " + b + "!" };
-            },
-            () => {
-              const b = level === 1 ? randInt(5, 11) : randInt(12, 24);
-              const diff = level === 1 ? randInt(3, 7) : randInt(6, 15);
+              const b = level === 1 ? randInt(5, 11) : randInt(15, 32);
+              const diff = level === 1 ? randInt(3, 7) : randInt(8, 19);
               const a = b + diff;
-              const ans = diff;
-              const text = "Sparkle has " + a + " magic butterflies. Pip has " + b + " butterflies. How many more butterflies does Sparkle have than Pip?";
-              return { text, ans, emoji: "🦋🌟", hint: "Find the difference between " + a + " and " + b + ": do " + a + " - " + b + "!" };
+              return { text: "Sparkle has " + a + " butterflies. Pip has " + b + " butterflies. How many fewer butterflies does Pip have?", ans: diff, emoji: "🦋🌟", hint: "Find the difference: " + a + " - " + b + "!" };
             }
           ];
-          const story = templates[randInt(0, templates.length - 1)]();
-          const visualHtml =
-            '<div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 my-2 text-center">' +
-              '<div class="text-4xl mb-2">' + story.emoji + '</div>' +
-              '<p class="text-base sm:text-lg font-medium text-purple-950 leading-relaxed">' + story.text + '</p>' +
-            '</div>';
+          const story = templates[level === 7 ? 2 : randInt(0, templates.length - 1)]();
           return {
             prompt: "Solve the Magic Story!",
             spoken: story.text,
             badge: "English Word Story",
-            visualHtml: visualHtml,
-            choices: makeChoices(story.ans, 1, 90, 1),
+            visualHtml: '<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 my-1 text-center"><div class="text-3xl mb-1">' + story.emoji + '</div><p class="text-base font-medium text-purple-950">' + story.text + '</p></div>',
+            choices: makeChoices(story.ans, 1, 95, 1),
             answer: String(story.ans),
             hint: story.hint
+          };
+        }
+      }
+
+      // WORLD 5 (NEW!): MAGIC GEM SHOP — COINS, DOLLARS & MAKING CHANGE (Levels 1-8)
+      function renderCoinChip(val) {
+        const map = {
+          25: { lbl: "25¢", cls: "w-14 h-14 bg-slate-200 border-slate-500 text-slate-900" },
+          10: { lbl: "10¢", cls: "w-11 h-11 bg-slate-100 border-slate-400 text-slate-800" },
+          5:  { lbl: "5¢",  cls: "w-12 h-12 bg-zinc-200 border-zinc-500 text-zinc-900" },
+          1:  { lbl: "1¢",  cls: "w-11 h-11 bg-amber-200 border-amber-600 text-amber-950" }
+        };
+        const m = map[val];
+        return '<div class="rounded-full border-2 shadow-sm flex items-center justify-center font-display font-bold text-sm ' + m.cls + '">' + m.lbl + '</div>';
+      }
+
+      function renderBillChip(val) {
+        return '<div class="px-4 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-600 font-display font-bold text-lg text-emerald-950 shadow-sm">$' + val + '</div>';
+      }
+
+      function genGemShopQuestion(level) {
+        if (level <= 4) {
+          const coins = [];
+          if (level === 1) {
+            const d = randInt(1, 5), p = randInt(1, 6);
+            for (let i = 0; i < d; i++) coins.push(10);
+            for (let i = 0; i < p; i++) coins.push(1);
+          } else if (level === 2) {
+            const d = randInt(1, 4), n = randInt(2, 5);
+            for (let i = 0; i < d; i++) coins.push(10);
+            for (let i = 0; i < n; i++) coins.push(5);
+          } else if (level === 3) {
+            const q = randInt(1, 2), d = randInt(1, 3), n = randInt(1, 2);
+            for (let i = 0; i < q; i++) coins.push(25);
+            for (let i = 0; i < d; i++) coins.push(10);
+            for (let i = 0; i < n; i++) coins.push(5);
+          } else {
+            const q = randInt(1, 3), d = randInt(1, 2), n = randInt(1, 2), p = randInt(1, 4);
+            for (let i = 0; i < q; i++) coins.push(25);
+            for (let i = 0; i < d; i++) coins.push(10);
+            for (let i = 0; i < n; i++) coins.push(5);
+            for (let i = 0; i < p; i++) coins.push(1);
+          }
+          const total = coins.reduce((acc, v) => acc + v, 0);
+          return {
+            prompt: "How much money is in Amalia's pouch?",
+            spoken: "Count the coins in the pouch. How many cents in all?",
+            badge: "Coin Counter",
+            visualHtml: '<div class="flex flex-wrap items-center justify-center gap-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 my-2">' + coins.map(renderCoinChip).join("") + '</div>',
+            choices: makeChoices(total, 5, 120, 1).map((x) => x + "¢"),
+            answer: total + "¢",
+            hint: "Count the biggest coins first (25¢, then 10¢, then 5¢, then 1¢)!"
+          };
+        } else if (level === 5) {
+          const a = randInt(15, 42), b = randInt(12, 35), ans = a + b;
+          return {
+            prompt: "A magic wand costs " + a + "¢ and a sticker costs " + b + "¢. Total cost?",
+            spoken: "A wand costs " + a + " cents and a sticker costs " + b + " cents. How much in all?",
+            badge: "Fairy Shop Total",
+            visualHtml: '<div class="flex justify-center gap-4 my-2"><div class="bg-white border-2 border-emerald-200 rounded-2xl px-4 py-2 text-center"><div class="text-2xl">🪄</div><div class="font-display font-bold text-emerald-800">' + a + '¢</div></div><div class="bg-white border-2 border-emerald-200 rounded-2xl px-4 py-2 text-center"><div class="text-2xl">⭐</div><div class="font-display font-bold text-emerald-800">' + b + '¢</div></div></div>',
+            choices: makeChoices(ans, 10, 99, 1).map((x) => x + "¢"),
+            answer: ans + "¢",
+            hint: "Add the two prices: " + a + " + " + b + "!"
+          };
+        } else if (level === 6) {
+          const paid = Math.random() < 0.5 ? 50 : 100;
+          const cost = paid === 50 ? randInt(14, 38) : randInt(25, 78);
+          const change = paid - cost;
+          return {
+            prompt: "You pay " + (paid === 100 ? "$1.00 (100¢)" : "50¢") + " for a " + cost + "¢ potion. How much change?",
+            spoken: "You pay " + paid + " cents for a " + cost + " cent potion. How much change do you get?",
+            badge: "Making Change",
+            visualHtml: '<div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center font-display text-lg font-bold text-emerald-900 my-1">🧪 Price: ' + cost + '¢ • Paid: ' + paid + '¢</div>',
+            choices: makeChoices(change, 1, 90, 1).map((x) => x + "¢"),
+            answer: change + "¢",
+            hint: "Subtract the price from what you paid: " + paid + " - " + cost + "!"
+          };
+        } else if (level === 7) {
+          const bills = [];
+          const tens = randInt(1, 3), fives = randInt(1, 3), ones = randInt(1, 4);
+          for (let i = 0; i < tens; i++) bills.push(10);
+          for (let i = 0; i < fives; i++) bills.push(5);
+          for (let i = 0; i < ones; i++) bills.push(1);
+          const total = bills.reduce((a, b) => a + b, 0);
+          return {
+            prompt: "Count the magic dollar bills!",
+            spoken: "Count the dollar bills. How many dollars in all?",
+            badge: "Dollar Counter",
+            visualHtml: '<div class="flex flex-wrap justify-center gap-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 my-2">' + bills.map(renderBillChip).join("") + '</div>',
+            choices: makeChoices(total, 5, 70, 1).map((x) => "$" + x),
+            answer: "$" + total,
+            hint: "Add the $10 bills first, then $5s, then $1s!"
+          };
+        } else {
+          const a = randInt(4, 9), b = randInt(3, 8), spent = a + b, change = 20 - spent;
+          return {
+            prompt: "You buy a $" + a + " crown and a $" + b + " cape with a $20 bill. How much change?",
+            spoken: "You buy a " + a + " dollar crown and a " + b + " dollar cape with 20 dollars. How much change?",
+            badge: "Grand Shopkeeper",
+            visualHtml: '<div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center font-display text-base font-bold text-emerald-950 my-1">👑 $' + a + ' + 🦋 $' + b + ' • Paid: $20</div>',
+            choices: makeChoices(change, 1, 19, 1).map((x) => "$" + x),
+            answer: "$" + change,
+            hint: "First add $" + a + " + $" + b + " = $" + spent + ". Then do $20 - $" + spent + "!"
+          };
+        }
+      }
+
+      // WORLD 6 (NEW!): RAINBOW BAKERY — VISUAL FRACTIONS & SHAPES (Levels 1-8)
+      function renderFractionPieSVG(num, den) {
+        let slices = "";
+        for (let i = 0; i < den; i++) {
+          const a1 = (i / den) * Math.PI * 2 - Math.PI / 2;
+          const a2 = ((i + 1) / den) * Math.PI * 2 - Math.PI / 2;
+          const x1 = 60 + 52 * Math.cos(a1), y1 = 60 + 52 * Math.sin(a1);
+          const x2 = 60 + 52 * Math.cos(a2), y2 = 60 + 52 * Math.sin(a2);
+          const large = (a2 - a1) > Math.PI ? 1 : 0;
+          const fill = i < num ? "#ec4899" : "#f3e8ff";
+          slices += '<path d="M60,60 L' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' A52,52 0 ' + large + ',1 ' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' Z" fill="' + fill + '" stroke="#581c87" stroke-width="2.5" />';
+        }
+        return '<svg viewBox="0 0 120 120" class="w-32 h-32 drop-shadow-sm mx-auto">' + slices + '</svg>';
+      }
+
+      function renderPolygonSVG(sides, color) {
+        let pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
+          pts.push((60 + 46 * Math.cos(a)).toFixed(1) + "," + (60 + 46 * Math.sin(a)).toFixed(1));
+        }
+        return '<svg viewBox="0 0 120 120" class="w-32 h-32 mx-auto"><polygon points="' + pts.join(" ") + '" fill="' + color + '" stroke="#3b0764" stroke-width="3" /></svg>';
+      }
+
+      function genBakeryQuestion(level) {
+        if (level === 1 || level === 2) {
+          const pairs = level === 1
+            ? [[1, 2], [1, 4], [2, 4], [3, 4]]
+            : [[1, 3], [2, 3], [1, 6], [5, 6]];
+          const [num, den] = pairs[randInt(0, pairs.length - 1)];
+          const ans = num + "/" + den;
+          const pool = shuffle(["1/2", "1/3", "2/3", "1/4", "3/4", "1/6", "5/6", "2/4"]);
+          const choices = [ans];
+          for (const p of pool) { if (choices.length < 4 && !choices.includes(p)) choices.push(p); }
+          return {
+            prompt: "What fraction of the magic pie is pink?",
+            spoken: "What fraction of the magic pie is pink?",
+            badge: "Pie Fractions",
+            visualHtml: renderFractionPieSVG(num, den),
+            choices: shuffle(choices),
+            answer: ans,
+            hint: "Count pink slices (" + num + ") over total slices (" + den + ")!"
+          };
+        } else if (level === 3) {
+          const pairs = [
+            { a: [1, 2], b: [1, 4], big: "1/2" },
+            { a: [1, 3], b: [1, 6], big: "1/3" },
+            { a: [3, 4], b: [1, 4], big: "3/4" },
+            { a: [2, 3], b: [1, 3], big: "2/3" }
+          ];
+          const p = pairs[randInt(0, pairs.length - 1)];
+          const sA = p.a[0] + "/" + p.a[1], sB = p.b[0] + "/" + p.b[1];
+          return {
+            prompt: "Which pink pie slice is BIGGER?",
+            spoken: "Which fraction is bigger, " + sA + " or " + sB + "?",
+            badge: "Compare Fractions",
+            visualHtml: '<div class="flex justify-center gap-6 my-1"><div class="text-center">' + renderFractionPieSVG(p.a[0], p.a[1]) + '<div class="font-display font-bold text-purple-900">' + sA + '</div></div><div class="text-center">' + renderFractionPieSVG(p.b[0], p.b[1]) + '<div class="font-display font-bold text-purple-900">' + sB + '</div></div></div>',
+            choices: shuffle([sA, sB, "Both equal", "Neither"]),
+            answer: p.big,
+            hint: "Look at which pie has more pink colored in!"
+          };
+        } else if (level === 4) {
+          const shapes = [
+            { sides: 3, name: "Triangle", col: "#fde047" },
+            { sides: 5, name: "Pentagon", col: "#f472b6" },
+            { sides: 6, name: "Hexagon", col: "#38bdf8" },
+            { sides: 8, name: "Octagon", col: "#a78bfa" }
+          ];
+          const sh = shapes[randInt(0, shapes.length - 1)];
+          const askName = Math.random() < 0.55;
+          if (askName) {
+            return {
+              prompt: "What is the name of this " + sh.sides + "-sided shape?",
+              spoken: "What is the name of this shape?",
+              badge: "2D Shapes",
+              visualHtml: renderPolygonSVG(sh.sides, sh.col),
+              choices: shuffle(shapes.map((x) => x.name)),
+              answer: sh.name,
+              hint: "Count its " + sh.sides + " straight sides!"
+            };
+          } else {
+            return {
+              prompt: "How many sides does this " + sh.name + " have?",
+              spoken: "How many sides does a " + sh.name + " have?",
+              badge: "Shape Sides",
+              visualHtml: renderPolygonSVG(sh.sides, sh.col),
+              choices: shuffle(["3", "5", "6", "8"]),
+              answer: String(sh.sides),
+              hint: "Count each straight edge around the shape!"
+            };
+          }
+        } else if (level === 5) {
+          const half = randInt(4, 14), total = half * 2;
+          return {
+            prompt: "What is HALF (1/2) of " + total + " magic stars?",
+            spoken: "What is half of " + total + " stars?",
+            badge: "Half of a Group",
+            visualHtml: '<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center font-display text-lg font-bold text-sky-900 my-2">⭐ Split ' + total + ' stars into 2 equal groups!</div>',
+            choices: makeChoices(half, 2, 20, 1),
+            answer: String(half),
+            hint: "Think: what double makes " + total + "? (? + ? = " + total + ")"
+          };
+        } else if (level === 6) {
+          const w = randInt(4, 12), h = randInt(3, 9), perim = w + w + h + h;
+          const visualHtml =
+            '<div class="flex justify-center my-2">' +
+              '<div class="relative w-44 h-24 bg-emerald-100 border-4 border-emerald-500 rounded-xl flex items-center justify-center font-display font-bold text-emerald-800">' +
+                '<span class="absolute -top-6 text-sm text-purple-900">' + w + ' m</span>' +
+                '<span class="absolute -bottom-6 text-sm text-purple-900">' + w + ' m</span>' +
+                '<span class="absolute -left-9 text-sm text-purple-900">' + h + ' m</span>' +
+                '<span class="absolute -right-9 text-sm text-purple-900">' + h + ' m</span>' +
+                '🌸 Garden' +
+              '</div>' +
+            '</div>';
+          return {
+            prompt: "Find the perimeter (distance around the fairy garden)!",
+            spoken: "Add all four sides around the garden: " + w + ", " + h + ", " + w + ", and " + h,
+            badge: "Garden Perimeter",
+            visualHtml: visualHtml,
+            choices: makeChoices(perim, 10, 60, 1).map((x) => x + " m"),
+            answer: perim + " m",
+            hint: "Add all 4 sides: " + w + " + " + h + " + " + w + " + " + h + "!"
+          };
+        } else {
+          // Level 7 & 8: Equivalent Fractions + Mixed Geometry
+          const eqs = [
+            { num: 2, den: 4, ans: "1/2", choices: ["1/2", "1/3", "1/4", "3/4"] },
+            { num: 3, den: 6, ans: "1/2", choices: ["1/2", "1/3", "2/3", "1/6"] },
+            { num: 2, den: 6, ans: "1/3", choices: ["1/3", "1/2", "1/4", "2/3"] },
+            { num: 4, den: 6, ans: "2/3", choices: ["2/3", "1/2", "1/3", "3/4"] }
+          ];
+          const eq = eqs[randInt(0, eqs.length - 1)];
+          return {
+            prompt: eq.num + "/" + eq.den + " is the SAME size as which fraction?",
+            spoken: eq.num + " out of " + eq.den + " is equal to which fraction?",
+            badge: "Twin Fractions",
+            visualHtml: renderFractionPieSVG(eq.num, eq.den),
+            choices: shuffle(eq.choices),
+            answer: eq.ans,
+            hint: "Look at how much of the whole pie is colored pink!"
           };
         }
       }
@@ -1095,7 +1551,9 @@
           if (worldId === "regrouping") questions.push(genRegroupingQuestion(level));
           else if (worldId === "logic") questions.push(genLogicQuestion(level));
           else if (worldId === "groups") questions.push(genGroupsQuestion(level));
-          else questions.push(genClockOrStoryQuestion(level));
+          else if (worldId === "clock_stories") questions.push(genClockOrStoryQuestion(level));
+          else if (worldId === "gem_shop") questions.push(genGemShopQuestion(level));
+          else questions.push(genBakeryQuestion(level));
         }
         return {
           worldId: worldId,
@@ -1137,7 +1595,8 @@
         let worldCards = "";
         WORLDS.forEach((w) => {
           const progress = state.worlds[w.id];
-          const totalStars = (progress.bestStars[1] || 0) + (progress.bestStars[2] || 0) + (progress.bestStars[3] || 0);
+          const maxLevels = w.levels.length;
+          const totalStars = Object.values(progress.bestStars || {}).reduce((a, b) => a + (b || 0), 0);
           worldCards +=
             '<button type="button" data-world="' + w.id + '" class="world-card tap-btn magic-card rounded-3xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 hover:border-fuchsia-400">' +
               '<div class="flex items-start justify-between gap-3">' +
@@ -1149,8 +1608,8 @@
                 '<p class="text-sm text-purple-700 font-medium mt-0.5">' + w.subtitle + '</p>' +
               '</div>' +
               '<div class="flex items-center justify-between pt-2 border-t border-purple-100">' +
-                '<span class="text-xs font-semibold text-purple-600">Level ' + progress.unlockedLevel + ' of 3</span>' +
-                '<span class="text-sm font-display font-bold text-amber-600">⭐ ' + totalStars + '/9</span>' +
+                '<span class="text-xs font-semibold text-purple-600">Level ' + progress.unlockedLevel + ' of ' + maxLevels + '</span>' +
+                '<span class="text-sm font-display font-bold text-amber-600">⭐ ' + totalStars + '/' + (maxLevels * 3) + '</span>' +
               '</div>' +
             '</button>';
         });
@@ -1475,7 +1934,8 @@
           wProg.bestStars[activeQuest.level] = starsEarned;
         }
         let unlockedNext = false;
-        if (activeQuest.level === wProg.unlockedLevel && wProg.unlockedLevel < 3) { // completing all 6 puzzles unlocks the next level
+        const maxWorldLv = (WORLDS.find((w) => w.id === activeQuest.worldId) || { levels: [] }).levels.length || LEVELS_PER_WORLD;
+        if (activeQuest.level === wProg.unlockedLevel && wProg.unlockedLevel < maxWorldLv) { // completing all 6 puzzles unlocks the next level
           wProg.unlockedLevel += 1;
           unlockedNext = true;
         }
@@ -1891,7 +2351,7 @@
             '<div class="bg-white rounded-2xl p-4 border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
               '<div>' +
                 '<div class="font-display font-bold text-purple-950">' + w.emoji + ' ' + w.title + ' <span class="text-xs font-normal text-purple-500">(' + w.subtitle + ')</span></div>' +
-                '<div class="text-xs text-purple-600 mt-0.5">Level ' + wp.unlockedLevel + '/3 unlocked • ' + wp.correct + '/' + wp.total + ' first-try correct</div>' +
+                '<div class="text-xs text-purple-600 mt-0.5">Level ' + wp.unlockedLevel + '/' + w.levels.length + ' unlocked • ' + wp.correct + '/' + wp.total + ' first-try correct</div>' +
               '</div>' +
               '<div class="flex items-center gap-3">' +
                 '<div class="font-display font-bold text-lg text-purple-900">' + (pct !== null ? pct + '%' : '—') + '</div>' +

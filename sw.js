@@ -1,4 +1,4 @@
-const CACHE_NAME = "amalia-math-v7";
+const CACHE_NAME = "amalia-math-v8";
 const ASSETS = [
   "/",
   "/index.html",
