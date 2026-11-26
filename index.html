@@ -32,7 +32,12 @@
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
+    html { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    /* Quest screen: no pull-to-refresh / bounce while working near the board (menus keep normal behavior) */
+    html.board-fill, html.board-fill body { overscroll-behavior-y: none; }
     .font-display {
       font-family: 'Fredoka', 'Inter', sans-serif;
     }
@@ -152,23 +157,26 @@
         column-gap: 16px;
         row-gap: 10px;
         padding: 14px 18px !important;
-        flex: 1 1 auto;
-        min-height: 0;
       }
-      body.parent-fill #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-      body.parent-fill #main-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-      .parent-card > * { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0; }
+      .parent-card > * { margin-top: 0 !important; margin-bottom: 0 !important; }
       .parent-card > :first-child { grid-column: 1 / -1; }
       .parent-card > .pz-kpi { grid-column: 1 / -1; }
       .parent-card > .pz-kpi > div { padding: 8px 12px !important; }
-      .parent-card > .pz-skills { grid-column: 1; grid-row: 3 / 5; overflow-y: auto; }
+      .parent-card > .pz-skills { grid-column: 1; grid-row: 3 / 5; }
       .parent-card > .pz-skills .space-y-2\.5 > * + * { margin-top: 6px !important; }
       .parent-card > .pz-skills .space-y-2\.5 > * { padding: 8px 12px !important; }
       .parent-card > .pz-settings { grid-column: 2; grid-row: 3; padding: 12px !important; }
       .parent-card > .pz-settings > * + * { margin-top: 8px !important; }
       .parent-card > .pz-recent { grid-column: 2; grid-row: 4; display: flex; flex-direction: column; }
       .parent-card > .pz-recent > h2 { margin-bottom: 4px !important; }
-      .parent-card .pz-recent-list { flex: 1 1 0; min-height: 60px; overflow-y: auto; padding: 6px 12px !important; }
+      .parent-card .pz-recent-list { padding: 6px 12px !important; }
+      /* Compact menus in landscape: worlds in 3 columns, levels in 2 columns (page still scrolls if needed) */
+      .world-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+      .world-grid > .world-card { padding: 12px 14px !important; gap: 8px !important; }
+      .level-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .level-list > * + * { margin-top: 0 !important; }
+      .level-list > .level-btn { padding: 10px 14px !important; }
+      .world-head { margin-bottom: 12px !important; }
     }
     #magic-board-canvas {
       touch-action: none;
@@ -573,8 +581,24 @@
       }
 
       if ("serviceWorker" in navigator) {
+        const hadController = !!navigator.serviceWorker.controller;
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          // A new version took over: reload once so the tablet shows it (progress is in localStorage, untouched)
+          if (!hadController || swReloaded) return;
+          swReloaded = true;
+          try { persistActiveQuest(); } catch (e) {}
+          window.location.reload();
+        });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            .then((reg) => {
+              reg.update().catch(() => {});
+              document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible") reg.update().catch(() => {});
+              });
+            })
+            .catch(() => {});
         });
       }
 
@@ -1572,8 +1596,11 @@
       // =========================================================================
       // 6. VIEWS & RENDERING
       // =========================================================================
+      let lastRenderedView = null;
       function render() {
         updateHeaderUI();
+        const viewChanged = lastRenderedView !== currentView;
+        lastRenderedView = currentView;
         const main = document.getElementById("main-view");
         if (currentView === "home") renderHome(main);
         else if (currentView === "world") renderWorldSelect(main);
@@ -1582,7 +1609,11 @@
         else if (currentView === "parent") renderParentZone(main);
 
         document.body.classList.toggle("parent-fill", currentView === "parent");
-        document.body.classList.toggle("board-fill", currentView === "quest" && !!document.getElementById("magic-board-canvas"));
+        const boardFill = currentView === "quest" && !!document.getElementById("magic-board-canvas");
+        document.body.classList.toggle("board-fill", boardFill);
+        document.documentElement.classList.toggle("board-fill", boardFill);
+        // New screen always starts at the top (old scroll position used to carry over between screens)
+        if (viewChanged) window.scrollTo(0, 0);
         const fillCanvas = document.getElementById("magic-board-canvas");
         if (fillCanvas) redrawBoardCanvas(fillCanvas);
         if (window.lucide) window.lucide.createIcons();
@@ -1646,7 +1677,7 @@
               '<h2 class="font-display font-bold text-xl text-purple-950">Choose Your Quest</h2>' +
               '<span class="text-xs font-semibold text-purple-600 bg-white/80 px-3 py-1 rounded-full border border-purple-100">6 puzzles per quest</span>' +
             '</div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' + worldCards + '</div>' +
+            '<div class="world-grid grid grid-cols-1 sm:grid-cols-2 gap-4">' + worldCards + '</div>' +
           '</section>';
 
         container.querySelectorAll(".world-card").forEach((btn) => {
@@ -1708,14 +1739,14 @@
             '<button id="btn-back-home" type="button" class="tap-btn inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 bg-purple-100 px-3.5 py-2 rounded-full mb-4 hover:bg-purple-200">' +
               '<i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Kingdom' +
             '</button>' +
-            '<div class="flex items-center gap-4 mb-6">' +
+            '<div class="world-head flex items-center gap-4 mb-6">' +
               '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br ' + world.gradient + ' flex items-center justify-center text-4xl shadow-md">' + world.emoji + '</div>' +
               '<div>' +
                 '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">' + world.title + '</h1>' +
                 '<p class="text-purple-700 font-medium">' + world.subtitle + ' • 6 quick puzzles</p>' +
               '</div>' +
             '</div>' +
-            '<div class="space-y-3">' + levelHtml + '</div>' +
+            '<div class="level-list space-y-3">' + levelHtml + '</div>' +
           '</div>';
 
         document.getElementById("btn-back-home").addEventListener("click", () => {

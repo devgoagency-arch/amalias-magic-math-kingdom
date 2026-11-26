@@ -1,4 +1,4 @@
-const CACHE_NAME = "amalia-math-v8";
+const CACHE_NAME = "amalia-math-v9";
 const ASSETS = [
   "/",
   "/index.html",
@@ -17,22 +17,49 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
+function isPageRequest(request) {
+  if (request.mode === "navigate") return true;
+  const url = new URL(request.url);
+  return url.origin === self.location.origin && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/index");
+}
+
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  if (isPageRequest(request)) {
+    // Page: always try the network first (bypassing the HTTP cache) so a new version shows up right away;
+    // fall back to the cached copy only when offline.
+    event.respondWith(
+      fetch(request, { cache: "no-store" })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("/index.html", copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((hit) => hit || caches.match("/index.html")))
+    );
+    return;
+  }
+
+  // Everything else: network first, cache fallback for offline.
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        if (res && (res.ok || res.type === "opaque")) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(request))
   );
 });
