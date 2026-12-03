@@ -175,6 +175,47 @@
       cursor: crosshair;
       display: block;
     }
+    /* ===== Minigames (touch-action:none ONLY on draggable stones) ===== */
+    .drag-tile { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; position: relative; }
+    .drag-tile.dragging { z-index: 40; cursor: grabbing; box-shadow: 0 14px 28px -8px rgba(109,40,217,0.45); transition: none !important; }
+    .drag-tile.selected { outline: 4px solid #d946ef; outline-offset: 2px; transform: translateY(-4px); }
+    .drop-zone { border-color: #f59e0b; background: #fffbeb; color: #b45309; transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+    .drop-zone.hot { background: #fae8ff; border-color: #d946ef; color: #a21caf; transform: scale(1.06); box-shadow: 0 0 0 6px rgba(217,70,239,0.22); }
+    .drop-zone.waiting { box-shadow: 0 0 0 5px rgba(217,70,239,0.25); border-color: #d946ef; }
+    .drop-zone.drop-done { background: #10b981; border-color: #059669; border-style: solid; color: #fff; }
+    @keyframes bubbleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes bubblePop { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.45); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
+    @keyframes bubbleBounce { 0% { transform: translateY(0); } 30% { transform: translateY(-18px) scale(1.06); } 60% { transform: translateY(5px) scale(.97); } 100% { transform: translateY(0); } }
+    .magic-bubble { position: relative; min-width: 86px; height: 86px; padding: 0 16px; border-radius: 9999px; font-family: 'Fredoka', 'Inter', sans-serif; font-weight: 700; font-size: 1.5rem; color: #3b0764;
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.98) 0%, rgba(250,232,255,0.9) 30%, rgba(233,213,255,0.75) 60%, rgba(196,181,253,0.7) 100%);
+      border: 3px solid rgba(255,255,255,0.95); box-shadow: inset -6px -8px 14px rgba(168,85,247,0.25), 0 10px 20px -8px rgba(109,40,217,0.4);
+      animation: bubbleFloat 3s ease-in-out infinite; }
+    .magic-bubble::after { content: ""; position: absolute; top: 13px; left: 20px; width: 16px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.95); transform: rotate(-30deg); }
+    .magic-bubble.bubble-pop { animation: bubblePop .34s ease-out forwards !important; }
+    .magic-bubble.bubble-bounce { animation: bubbleBounce .5s ease-out !important; }
+    .magic-bubble.bubble-off { opacity: .4; filter: grayscale(.7); animation: none; text-decoration: line-through; }
+    .magic-bubble.bubble-correct { background: radial-gradient(circle at 30% 28%, #ecfdf5 0%, #6ee7b7 55%, #10b981 100%); color: #064e3b; animation: none; }
+    /* Treasure chest */
+    .chest-btn { position: relative; display: block; width: 200px; height: 180px; }
+    .chest-glow { position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,0.6) 0%, rgba(253,224,71,0) 65%); animation: chestGlow 1.6s ease-in-out infinite; pointer-events: none; }
+    .chest-base { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 88px; border-radius: 0 0 20px 20px; background: linear-gradient(180deg, #b45309, #78350f); border: 5px solid #f59e0b; box-shadow: inset 0 -10px 0 rgba(0,0,0,0.15); }
+    .chest-lid { position: absolute; left: 8px; right: 8px; bottom: 94px; height: 64px; border-radius: 70px 70px 10px 10px; background: linear-gradient(180deg, #d97706, #92400e); border: 5px solid #f59e0b; transform-origin: 15% 100%; transition: transform .55s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
+    .chest-lock { position: absolute; left: 50%; bottom: -22px; width: 36px; height: 40px; margin-left: -18px; border-radius: 9px; background: linear-gradient(180deg, #fde047, #f59e0b); border: 3px solid #92400e; }
+    .chest-treasure { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 44px; opacity: 0; transform: translateY(10px); transition: all .5s ease .15s; z-index: 1; }
+    .chest-open .chest-lid { transform: translateY(-18px) rotate(-32deg); }
+    .chest-open .chest-treasure { opacity: 1; transform: translateY(-46px); }
+    .chest-shake { animation: chestShake .45s ease-in-out; }
+    .chest-dot { width: 18px; height: 18px; border-radius: 9999px; background: #ede9fe; border: 2px solid #c4b5fd; transition: all .2s ease; }
+    .chest-dot.on { background: #f59e0b; border-color: #b45309; transform: scale(1.15); }
+    @keyframes chestShake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+    @keyframes chestGlow { 0%, 100% { opacity: .6; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.06); } }
+    /* Pet Sanctuary */
+    .pet-jump { animation: petJump .6s ease-out; }
+    @keyframes petJump { 0% { transform: translateY(0); } 35% { transform: translateY(-30px) scale(1.1); } 65% { transform: translateY(0) scale(.95); } 100% { transform: translateY(0); } }
+    .float-heart { position: absolute; left: 50%; top: 0; pointer-events: none; font-size: 24px; animation: heartFloat 1.2s ease-out forwards; }
+    @keyframes heartFloat { 0% { opacity: 1; transform: translate(-50%, 0) scale(.8); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -80px) scale(1.3); } }
+    .shimmer-btn { background-size: 200% 100%; animation: shimmer 2.2s linear infinite; }
+    @keyframes shimmer { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
     .board-grid {
       background-image:
         linear-gradient(to right, rgba(168, 85, 247, 0.12) 1px, transparent 1px),
@@ -390,6 +431,23 @@
 
       const QUESTIONS_PER_QUEST = 6;
 
+      // Pet Sanctuary catalogs (adopting/buying spends state.stars only; totalStarsEarned is never reduced)
+      const PETS = [
+        { id: "baby_unicorn", name: "Starlight", emoji: "🦄", cost: 0 },
+        { id: "fairy_bunny", name: "Clover", emoji: "🐰", cost: 8 },
+        { id: "star_kitten", name: "Mochi", emoji: "🐱", cost: 14 },
+        { id: "crystal_owl", name: "Pip", emoji: "🦉", cost: 20 },
+        { id: "cloud_fox", name: "Sunny", emoji: "🦊", cost: 28 },
+        { id: "rainbow_dragon", name: "Spark", emoji: "🐉", cost: 36 }
+      ];
+      const DECOR = [
+        { id: "rainbow_tree", name: "Rainbow Tree", emoji: "🌳", cost: 0 },
+        { id: "fairy_fountain", name: "Fairy Fountain", emoji: "⛲", cost: 10 },
+        { id: "flower_swing", name: "Flower Swing", emoji: "🌸", cost: 16 },
+        { id: "star_gazebo", name: "Star Gazebo", emoji: "✨", cost: 24 }
+      ];
+      const MAX_PET_HEARTS = 5;
+
       // =========================================================================
       // 2. STATE & PERSISTENCE (SANDBOX-SAFE LOCALSTORAGE)
       // =========================================================================
@@ -425,40 +483,124 @@
             bakery: { unlockedLevel: 1, correct: 0, total: 0, bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
           },
           recentMissions: [],
-          questProgress: {} // in-progress quests by "worldId-level" so x/6 survives timeout, exit and reload
+          questProgress: {}, // in-progress quests by "worldId-level" so x/6 survives timeout, exit and reload
+          sanctuary: {
+            treats: 2,
+            pets: [{ id: "baby_unicorn", unlocked: true, name: "Starlight", hearts: 3, lastFedDate: "" }],
+            unlockedDecor: ["rainbow_tree"]
+          },
+          dailyAdventure: {
+            date: getTodayKey(),
+            stepsCompleted: [false, false, false],
+            bonusClaimed: false,
+            worldOrder: dailyWorldOrder(getTodayKey())
+          },
+          recentQuestionKeys: {} // short hashes of recent questions per "worldId-level" (avoid repeats)
         };
+      }
+
+      // Deterministic daily rotation over the existing worlds (same 3 worlds all day, new mix each day)
+      function dailyWorldOrder(dateKey) {
+        const ids = WORLDS.map((w) => w.id);
+        const n = ids.length;
+        const parts = String(dateKey || getTodayKey()).split("-").map(Number);
+        const day = Math.floor(Date.UTC(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1) / 86400000);
+        const a = ((day % n) + n) % n;
+        const rot = ids.slice(a).concat(ids.slice(0, a));
+        const shift = 1 + (Math.floor(day / n) % Math.max(1, n - 2)); // 1..n-2
+        const second = rot[shift];
+        const third = rot.find((id, i) => i > shift) || rot.find((id, i) => i !== 0 && id !== second);
+        return [rot[0], second, third];
+      }
+
+      function normalizeSanctuary(src) {
+        const s = (src && typeof src === "object") ? src : {};
+        const out = Object.assign({}, s);
+        const t = Number(s.treats);
+        out.treats = Number.isFinite(t) && t >= 0 ? Math.floor(t) : 2;
+        const pets = [];
+        (Array.isArray(s.pets) ? s.pets : []).forEach((p) => {
+          if (!p || typeof p !== "object" || typeof p.id !== "string" || pets.some((x) => x.id === p.id)) return;
+          const cat = PETS.find((c) => c.id === p.id);
+          const h = Number(p.hearts);
+          pets.push(Object.assign({}, p, {
+            unlocked: p.unlocked !== false,
+            name: (typeof p.name === "string" && p.name.trim()) ? p.name.trim().slice(0, 14) : (cat ? cat.name : p.id),
+            hearts: Number.isFinite(h) ? Math.max(0, Math.min(MAX_PET_HEARTS, Math.round(h))) : 3,
+            lastFedDate: typeof p.lastFedDate === "string" ? p.lastFedDate : ""
+          }));
+        });
+        const uni = pets.find((p) => p.id === "baby_unicorn");
+        if (!uni) pets.unshift({ id: "baby_unicorn", unlocked: true, name: "Starlight", hearts: 3, lastFedDate: "" });
+        else uni.unlocked = true; // the first pet is always free
+        out.pets = pets;
+        const decor = (Array.isArray(s.unlockedDecor) ? s.unlockedDecor : []).filter((d, i, arr) => typeof d === "string" && arr.indexOf(d) === i);
+        if (!decor.includes("rainbow_tree")) decor.unshift("rainbow_tree");
+        out.unlockedDecor = decor;
+        return out;
+      }
+
+      function normalizeDailyAdventure(src) {
+        const today = getTodayKey();
+        if (!src || typeof src !== "object" || src.date !== today) {
+          return { date: today, stepsCompleted: [false, false, false], bonusClaimed: false, worldOrder: dailyWorldOrder(today) };
+        }
+        const steps = [0, 1, 2].map((i) => !!(Array.isArray(src.stepsCompleted) && src.stepsCompleted[i]));
+        return Object.assign({}, src, { date: today, stepsCompleted: steps, bonusClaimed: !!src.bonusClaimed, worldOrder: dailyWorldOrder(today) });
+      }
+
+      function ensureDailyAdventure() {
+        const before = state.dailyAdventure;
+        const next = normalizeDailyAdventure(before);
+        if (!before || before.date !== next.date) {
+          state.dailyAdventure = next;
+          saveState();
+        } else {
+          state.dailyAdventure = next;
+        }
+        return state.dailyAdventure;
+      }
+
+      // Deep, defensive merge used for localStorage AND Supabase so older saves keep stars, levels and history
+      function normalizeState(parsed) {
+        const def = createDefaultState();
+        if (!parsed || typeof parsed !== "object") return def;
+        const merged = Object.assign({}, def, parsed);
+        merged.worlds = Object.assign({}, def.worlds, (parsed.worlds && typeof parsed.worlds === "object") ? parsed.worlds : {});
+        for (const w of WORLDS) {
+          merged.worlds[w.id] = Object.assign({}, def.worlds[w.id], merged.worlds[w.id] || {});
+          const defaultStars = {};
+          for (let lv = 1; lv <= w.levels.length; lv++) defaultStars[lv] = 0;
+          merged.worlds[w.id].bestStars = Object.assign(defaultStars, merged.worlds[w.id].bestStars || {});
+          // If Amalia already completed Level 3 before this expansion, auto-unlock Level 4!
+          if (merged.worlds[w.id].unlockedLevel === 3 && (merged.worlds[w.id].bestStars[3] || 0) > 0) {
+            merged.worlds[w.id].unlockedLevel = 4;
+          }
+        }
+        // Roll over daily usage if new day
+        const today = getTodayKey();
+        if (!merged.dailyUsage || merged.dailyUsage.date !== today) {
+          merged.dailyUsage = Object.assign({}, merged.dailyUsage || {}, { date: today, questsToday: 0 });
+          if (merged.lastPlayedDate && merged.lastPlayedDate !== today) {
+            merged.streakDays = (merged.streakDays || 0) + 1;
+          }
+          merged.lastPlayedDate = today;
+        }
+        if (!merged.questProgress || typeof merged.questProgress !== "object") merged.questProgress = {};
+        if (!Array.isArray(merged.recentMissions)) merged.recentMissions = [];
+        if (!Array.isArray(merged.unlockedAccessories)) merged.unlockedAccessories = ["crown"];
+        if (!merged.recentQuestionKeys || typeof merged.recentQuestionKeys !== "object") merged.recentQuestionKeys = {};
+        merged.sanctuary = normalizeSanctuary(parsed.sanctuary);
+        merged.dailyAdventure = normalizeDailyAdventure(parsed.dailyAdventure);
+        merged.pin = PARENT_PIN; // always enforce current Parent PIN over older saved state
+        return merged;
       }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          const merged = Object.assign({}, def, parsed);
-          merged.worlds = Object.assign({}, def.worlds, parsed.worlds || {});
-          for (const w of WORLDS) {
-            merged.worlds[w.id] = Object.assign({}, def.worlds[w.id], merged.worlds[w.id] || {});
-            const defaultStars = {};
-            for (let lv = 1; lv <= w.levels.length; lv++) defaultStars[lv] = 0;
-            merged.worlds[w.id].bestStars = Object.assign(defaultStars, merged.worlds[w.id].bestStars || {});
-            // If Amalia already completed Level 3 before this expansion, auto-unlock Level 4!
-            if (merged.worlds[w.id].unlockedLevel === 3 && (merged.worlds[w.id].bestStars[3] || 0) > 0) {
-              merged.worlds[w.id].unlockedLevel = 4;
-            }
-          }
-          // Roll over daily usage if new day
-          const today = getTodayKey();
-          if (!merged.dailyUsage || merged.dailyUsage.date !== today) {
-            merged.dailyUsage = { date: today, questsToday: 0 };
-            if (merged.lastPlayedDate && merged.lastPlayedDate !== today) {
-              merged.streakDays = (merged.streakDays || 0) + 1;
-            }
-            merged.lastPlayedDate = today;
-          }
-          if (!merged.questProgress || typeof merged.questProgress !== "object") merged.questProgress = {};
-          merged.pin = PARENT_PIN; // always enforce current Parent PIN over older saved state
-          return merged;
+          return normalizeState(JSON.parse(raw));
         } catch (e) {
           return createDefaultState();
         }
@@ -473,7 +615,7 @@
       }
 
       let state = loadState();
-      let currentView = "home"; // "home" | "world" | "quest" | "summary" | "parent"
+      let currentView = "home"; // "home" | "world" | "quest" | "summary" | "parent" | "sanctuary"
       let activeWorldId = null;
       let activeQuest = null;
       let returnToQuestAfterParent = false; // "Back to Game" resumes the level that was open
@@ -561,7 +703,7 @@
           if (!error && data && data.state_json) {
             const remote = data.state_json;
             if ((remote.totalStarsEarned || 0) >= (state.totalStarsEarned || 0)) {
-              state = Object.assign(createDefaultState(), remote);
+              state = normalizeState(remote); // same deep merge as localStorage (sanctuary, dailyAdventure, worlds)
               saveState();
               render();
             }
@@ -629,6 +771,18 @@
         } else if (kind === "retry") {
           playTone(330, 0.14, "sine", 0.1, 0);
           playTone(280, 0.18, "sine", 0.09, 0.11);
+        } else if (kind === "sparkle") {
+          [1318.5, 1568, 2093].forEach((n, i) => playTone(n, 0.12, "sine", 0.08, i * 0.05));
+        } else if (kind === "pet") {
+          playTone(659.25, 0.12, "triangle", 0.12, 0);
+          playTone(880, 0.12, "triangle", 0.12, 0.1);
+          playTone(1046.5, 0.18, "triangle", 0.12, 0.2);
+        } else if (kind.indexOf("chest") === 0) {
+          const step = Math.max(1, Math.min(3, Number(kind.slice(5)) || 1));
+          const base = [392, 523.25, 659.25][step - 1];
+          playTone(base, 0.14, "triangle", 0.14, 0);
+          playTone(base * 1.26, 0.16, "triangle", 0.12, 0.08);
+          playTone(base * 1.5, 0.18, "sine", 0.09, 0.16);
         } else if (kind === "fanfare") {
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((n, idx) => playTone(n, 0.25, "triangle", 0.15, idx * 0.1));
@@ -724,9 +878,10 @@
       function ensureToday() {
         const today = getTodayKey();
         if (!state.dailyUsage || state.dailyUsage.date !== today) {
-          state.dailyUsage = { date: today, questsToday: 0 };
+          state.dailyUsage = Object.assign({}, state.dailyUsage || {}, { date: today, questsToday: 0 });
           saveState();
         }
+        ensureDailyAdventure();
       }
 
       function updateHeaderUI() {
@@ -1062,7 +1217,7 @@
       function genGroupsQuestion(level) {
         if (level === 5) {
           // Magic Doubles & Near-Doubles
-          const base = randInt(11, 29);
+          const base = randInt(6, 45);
           const near = Math.random() < 0.5 ? 0 : 1;
           const b = base + near;
           const ans = base + b;
@@ -1078,19 +1233,20 @@
         }
         if (level === 7 || (level === 8 && Math.random() < 0.4)) {
           // Fair Sharing (Pre-division intuition!)
-          const baskets = randInt(2, 4);
-          const each = randInt(3, 7);
+          const baskets = randInt(2, 5);
+          const each = randInt(2, 8);
           const total = baskets * each;
+          const fruit = [["🍓", "berries"], ["🍒", "cherries"], ["🍪", "cookies"], ["🫐", "blueberries"], ["🍎", "apples"]][randInt(0, 4)];
           let dots = "";
-          for (let i = 0; i < total; i++) dots += '<span class="text-lg">🍓</span>';
+          for (let i = 0; i < total; i++) dots += '<span class="text-lg">' + fruit[0] + '</span>';
           const visualHtml =
             '<div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 my-2 text-center">' +
               '<div class="flex flex-wrap justify-center gap-1 max-w-xs mx-auto mb-2">' + dots + '</div>' +
-              '<div class="text-xs font-bold text-pink-700">' + total + ' berries shared equally into ' + baskets + ' baskets</div>' +
+              '<div class="text-xs font-bold text-pink-700">' + total + ' ' + fruit[1] + ' shared equally into ' + baskets + ' baskets</div>' +
             '</div>';
           return {
-            prompt: "Share " + total + " berries equally into " + baskets + " baskets. How many in each?",
-            spoken: "Share " + total + " berries equally into " + baskets + " baskets. How many in each?",
+            prompt: "Share " + total + " " + fruit[1] + " equally into " + baskets + " baskets. How many in each?",
+            spoken: "Share " + total + " " + fruit[1] + " equally into " + baskets + " baskets. How many in each?",
             badge: "Fair Sharing",
             visualHtml: visualHtml,
             choices: makeChoices(each, 1, 15, 1),
@@ -1100,16 +1256,17 @@
         }
         if (level === 6 || (level === 8 && Math.random() < 0.5)) {
           // Visual Starlight Arrays (rows of stars as repeated addition)
-          const rows = randInt(3, 5), cols = randInt(3, 6), ans = rows * cols;
+          const rows = randInt(2, 5), cols = randInt(2, 7), ans = rows * cols;
+          const arrIcon = ["⭐", "💖", "🌸", "🦋", "🍄"][randInt(0, 4)];
           const chain = Array(rows).fill(String(cols)).join(" + ");
           let grid = '<div class="inline-flex flex-col gap-1 bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 my-1">';
           for (let r = 0; r < rows; r++) {
-            grid += '<div class="flex gap-1.5 justify-center">' + "⭐".repeat(cols).split("").map(() => '<span class="text-xl">⭐</span>').join("") + '</div>';
+            grid += '<div class="flex gap-1.5 justify-center">' + Array(cols).fill('<span class="text-xl">' + arrIcon + '</span>').join("") + '</div>';
           }
           grid += '</div>';
           return {
-            prompt: rows + " rows with " + cols + " stars in each row. How many stars?",
-            spoken: rows + " rows of " + cols + " stars. " + chain,
+            prompt: rows + " rows with " + cols + " in each row. How many in all?",
+            spoken: rows + " rows of " + cols + ". " + chain,
             badge: "Starlight Array",
             visualHtml: '<div class="text-center">' + grid + '<div class="font-display text-base font-bold text-purple-700 mt-1">' + chain + ' = ?</div></div>',
             choices: makeChoices(ans, 4, 45, 1),
@@ -1122,10 +1279,11 @@
           const stepChoices = level === 1 ? [2, 5, 10] : (level === 4 ? [3, 4] : [2, 3, 4, 5, 10, -2, -5, -10]);
           const step = stepChoices[randInt(0, stepChoices.length - 1)];
           const absStep = Math.abs(step);
-          const multStart = step > 0 ? randInt(1, level >= 8 ? 8 : 5) : randInt(6, 10);
-          const start = multStart * absStep;
+          const multStart = step > 0 ? randInt(level <= 4 ? 0 : 1, level >= 8 ? 10 : 9) : randInt(5, 12);
+          // counting by 10s can also start "off the decade" (13, 23, 33...)
+          const start = multStart * absStep + (absStep === 10 && step > 0 && Math.random() < 0.5 ? randInt(1, 9) : 0);
           const seq = [start, start + step, start + step * 2, start + step * 3, start + step * 4];
-          const hiddenIdx = randInt(2, 4);
+          const hiddenIdx = randInt(1, 4);
           const answer = seq[hiddenIdx];
           let html = '<div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap my-2">';
           seq.forEach((n, idx) => {
@@ -1145,11 +1303,11 @@
             hint: "Count " + dir + " from " + seq[hiddenIdx - 1] + "!"
           };
         } else {
-          const icons = ["⭐", "🍓", "🌸", "🧁", "💎"];
-          const iconNames = ["stars", "berries", "flowers", "cupcakes", "gems"];
+          const icons = ["⭐", "🍓", "🌸", "🧁", "💎", "🦋", "🍄", "🐚"];
+          const iconNames = ["stars", "berries", "flowers", "cupcakes", "gems", "butterflies", "mushrooms", "shells"];
           const pick = randInt(0, icons.length - 1);
           const groups = level === 2 ? randInt(2, 4) : randInt(3, 5);
-          const perGroup = level === 2 ? randInt(2, 5) : randInt(3, 6);
+          const perGroup = level === 2 ? randInt(2, 6) : randInt(3, 6);
           const answer = groups * perGroup;
           const addChain = Array(groups).fill(String(perGroup)).join(" + ");
           let visual = '<div class="flex flex-wrap items-center justify-center gap-3 my-2">';
@@ -1205,9 +1363,9 @@
       function genClockOrStoryQuestion(level) {
         if (level === 4 || level === 6 || (level === 8 && Math.random() < 0.45)) {
           // Elapsed Time!
-          const hour = randInt(1, 11);
-          const startMin = level === 4 ? (Math.random() < 0.5 ? 0 : 30) : [0, 15, 30, 45][randInt(0, 3)];
-          const addMin = level === 4 ? 30 : [15, 30, 60][randInt(0, 2)];
+          const hour = randInt(1, 12);
+          const startMin = [0, 15, 30, 45][randInt(0, 3)];
+          const addMin = level === 4 ? [30, 60][randInt(0, 1)] : [15, 30, 60][randInt(0, 2)];
           let endTotal = hour * 60 + startMin + addMin;
           let endH = Math.floor(endTotal / 60);
           if (endH > 12) endH -= 12;
@@ -1322,11 +1480,11 @@
             for (let i = 0; i < d; i++) coins.push(10);
             for (let i = 0; i < p; i++) coins.push(1);
           } else if (level === 2) {
-            const d = randInt(1, 4), n = randInt(2, 5);
+            const d = randInt(1, 5), n = randInt(1, 6);
             for (let i = 0; i < d; i++) coins.push(10);
             for (let i = 0; i < n; i++) coins.push(5);
           } else if (level === 3) {
-            const q = randInt(1, 2), d = randInt(1, 3), n = randInt(1, 2);
+            const q = randInt(1, 3), d = randInt(0, 3), n = randInt(0, 3);
             for (let i = 0; i < q; i++) coins.push(25);
             for (let i = 0; i < d; i++) coins.push(10);
             for (let i = 0; i < n; i++) coins.push(5);
@@ -1373,7 +1531,7 @@
           };
         } else if (level === 7) {
           const bills = [];
-          const tens = randInt(1, 3), fives = randInt(1, 3), ones = randInt(1, 4);
+          const tens = randInt(0, 3), fives = randInt(tens === 0 ? 1 : 0, 3), ones = randInt(1, 5);
           for (let i = 0; i < tens; i++) bills.push(10);
           for (let i = 0; i < fives; i++) bills.push(5);
           for (let i = 0; i < ones; i++) bills.push(1);
@@ -1388,7 +1546,7 @@
             hint: "Add the $10 bills first, then $5s, then $1s!"
           };
         } else {
-          const a = randInt(4, 9), b = randInt(3, 8), spent = a + b, change = 20 - spent;
+          const a = randInt(2, 9), b = randInt(2, 9), spent = a + b, change = 20 - spent;
           return {
             prompt: "You buy a $" + a + " crown and a $" + b + " cape with a $20 bill. How much change?",
             spoken: "You buy a " + a + " dollar crown and a " + b + " dollar cape with 20 dollars. How much change?",
@@ -1418,88 +1576,129 @@
 
       function renderPolygonSVG(sides, color) {
         let pts = [];
+        const rot = sides === 4 ? Math.PI / 4 : 0; // draw the square upright, not as a diamond
         for (let i = 0; i < sides; i++) {
-          const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
+          const a = (i / sides) * Math.PI * 2 - Math.PI / 2 + rot;
           pts.push((60 + 46 * Math.cos(a)).toFixed(1) + "," + (60 + 46 * Math.sin(a)).toFixed(1));
         }
         return '<svg viewBox="0 0 120 120" class="w-32 h-32 mx-auto"><polygon points="' + pts.join(" ") + '" fill="' + color + '" stroke="#3b0764" stroke-width="3" /></svg>';
       }
 
+      function renderFractionBarSVG(num, den) {
+        let segs = "";
+        const w = 200 / den;
+        for (let i = 0; i < den; i++) {
+          segs += '<rect x="' + (10 + i * w).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="56" fill="' + (i < num ? "#ec4899" : "#f3e8ff") + '" stroke="#581c87" stroke-width="2.5" />';
+        }
+        return '<svg viewBox="0 0 220 76" class="w-56 h-20 drop-shadow-sm mx-auto">' + segs + '</svg>';
+      }
+      function fracEqual(a, b) {
+        const pa = String(a).split("/").map(Number), pb = String(b).split("/").map(Number);
+        return pa.length === 2 && pb.length === 2 && pa[0] * pb[1] === pb[0] * pa[1];
+      }
+      // 4 choices with exactly ONE correct value (never an equivalent fraction such as 2/4 when the answer is 1/2)
+      function fractionChoices(ans, pool) {
+        const out = [ans];
+        for (const p of shuffle(pool.slice())) {
+          if (out.length >= 4) break;
+          if (!out.some((x) => x === p || fracEqual(x, p))) out.push(p);
+        }
+        return shuffle(out);
+      }
+      function fractionPool(dens) {
+        const pool = [];
+        dens.forEach((d) => { for (let n = 1; n < d; n++) pool.push(n + "/" + d); });
+        return pool;
+      }
+
       function genBakeryQuestion(level) {
         if (level === 1 || level === 2) {
-          const pairs = level === 1
-            ? [[1, 2], [1, 4], [2, 4], [3, 4]]
-            : [[1, 3], [2, 3], [1, 6], [5, 6]];
-          const [num, den] = pairs[randInt(0, pairs.length - 1)];
-          const ans = num + "/" + den;
-          const pool = shuffle(["1/2", "1/3", "2/3", "1/4", "3/4", "1/6", "5/6", "2/4"]);
-          const choices = [ans];
-          for (const p of pool) { if (choices.length < 4 && !choices.includes(p)) choices.push(p); }
+          const dens = level === 1 ? [2, 3, 4] : [3, 4, 6, 8];
+          const den = dens[randInt(0, dens.length - 1)];
+          const num = randInt(1, den - 1);
+          const askWhite = Math.random() < 0.35;
+          const shown = askWhite ? den - num : num;
+          const ans = shown + "/" + den;
+          const useBar = Math.random() < 0.4;
+          const food = useBar ? ["rainbow cake bar", "fairy chocolate bar", "candy bar"][randInt(0, 2)] : ["magic pie", "fairy pizza", "unicorn cake"][randInt(0, 2)];
+          const color = askWhite ? "white" : "pink";
           return {
-            prompt: "What fraction of the magic pie is pink?",
-            spoken: "What fraction of the magic pie is pink?",
-            badge: "Pie Fractions",
-            visualHtml: renderFractionPieSVG(num, den),
-            choices: shuffle(choices),
+            prompt: "What fraction of the " + food + " is " + color + "?",
+            spoken: "What fraction of the " + food + " is " + color + "?",
+            badge: useBar ? "Bar Fractions" : "Pie Fractions",
+            visualHtml: useBar ? renderFractionBarSVG(num, den) : renderFractionPieSVG(num, den),
+            choices: fractionChoices(ans, fractionPool(level === 1 ? [2, 3, 4] : [2, 3, 4, 6, 8])),
             answer: ans,
-            hint: "Count pink slices (" + num + ") over total slices (" + den + ")!"
+            hint: "Count the " + color + " parts (" + shown + ") over ALL the equal parts (" + den + ")!"
           };
         } else if (level === 3) {
-          const pairs = [
-            { a: [1, 2], b: [1, 4], big: "1/2" },
-            { a: [1, 3], b: [1, 6], big: "1/3" },
-            { a: [3, 4], b: [1, 4], big: "3/4" },
-            { a: [2, 3], b: [1, 3], big: "2/3" }
-          ];
-          const p = pairs[randInt(0, pairs.length - 1)];
-          const sA = p.a[0] + "/" + p.a[1], sB = p.b[0] + "/" + p.b[1];
+          let a, b;
+          if (Math.random() < 0.5) {
+            // unit fractions: 1/3 vs 1/6 (fewer slices = bigger pieces)
+            const ds = shuffle([2, 3, 4, 6, 8]);
+            a = [1, ds[0]]; b = [1, ds[1]];
+          } else {
+            // same number of slices: 2/5 vs 4/5 style (denominators 3, 4, 6, 8)
+            const d = [3, 4, 6, 8][randInt(0, 3)];
+            const ns = shuffle(Array.from({ length: d - 1 }, (_, i) => i + 1));
+            a = [ns[0], d]; b = [ns[1], d];
+          }
+          const sA = a[0] + "/" + a[1], sB = b[0] + "/" + b[1];
+          const big = a[0] * b[1] > b[0] * a[1] ? sA : sB;
           return {
             prompt: "Which pink pie slice is BIGGER?",
             spoken: "Which fraction is bigger, " + sA + " or " + sB + "?",
             badge: "Compare Fractions",
-            visualHtml: '<div class="flex justify-center gap-6 my-1"><div class="text-center">' + renderFractionPieSVG(p.a[0], p.a[1]) + '<div class="font-display font-bold text-purple-900">' + sA + '</div></div><div class="text-center">' + renderFractionPieSVG(p.b[0], p.b[1]) + '<div class="font-display font-bold text-purple-900">' + sB + '</div></div></div>',
+            visualHtml: '<div class="flex justify-center gap-6 my-1"><div class="text-center">' + renderFractionPieSVG(a[0], a[1]) + '<div class="font-display font-bold text-purple-900">' + sA + '</div></div><div class="text-center">' + renderFractionPieSVG(b[0], b[1]) + '<div class="font-display font-bold text-purple-900">' + sB + '</div></div></div>',
             choices: shuffle([sA, sB, "Both equal", "Neither"]),
-            answer: p.big,
+            answer: big,
             hint: "Look at which pie has more pink colored in!"
           };
         } else if (level === 4) {
           const shapes = [
-            { sides: 3, name: "Triangle", col: "#fde047" },
-            { sides: 5, name: "Pentagon", col: "#f472b6" },
-            { sides: 6, name: "Hexagon", col: "#38bdf8" },
-            { sides: 8, name: "Octagon", col: "#a78bfa" }
+            { sides: 3, name: "Triangle" },
+            { sides: 4, name: "Square" },
+            { sides: 5, name: "Pentagon" },
+            { sides: 6, name: "Hexagon" },
+            { sides: 8, name: "Octagon" }
           ];
+          const palette = ["#fde047", "#f472b6", "#38bdf8", "#a78bfa", "#4ade80", "#fb923c"];
           const sh = shapes[randInt(0, shapes.length - 1)];
-          const askName = Math.random() < 0.55;
-          if (askName) {
+          const col = palette[randInt(0, palette.length - 1)];
+          const visual = renderPolygonSVG(sh.sides, col);
+          const kind = randInt(0, 2);
+          if (kind === 0) {
+            const names = [sh.name].concat(shuffle(shapes.filter((x) => x.name !== sh.name).map((x) => x.name)).slice(0, 3));
             return {
               prompt: "What is the name of this " + sh.sides + "-sided shape?",
               spoken: "What is the name of this shape?",
               badge: "2D Shapes",
-              visualHtml: renderPolygonSVG(sh.sides, sh.col),
-              choices: shuffle(shapes.map((x) => x.name)),
+              visualHtml: visual,
+              choices: shuffle(names),
               answer: sh.name,
               hint: "Count its " + sh.sides + " straight sides!"
             };
-          } else {
-            return {
-              prompt: "How many sides does this " + sh.name + " have?",
-              spoken: "How many sides does a " + sh.name + " have?",
-              badge: "Shape Sides",
-              visualHtml: renderPolygonSVG(sh.sides, sh.col),
-              choices: shuffle(["3", "5", "6", "8"]),
-              answer: String(sh.sides),
-              hint: "Count each straight edge around the shape!"
-            };
           }
-        } else if (level === 5) {
-          const half = randInt(4, 14), total = half * 2;
+          const nums = [String(sh.sides)].concat(shuffle(shapes.filter((x) => x.sides !== sh.sides).map((x) => String(x.sides))).slice(0, 3));
+          const corners = kind === 2;
           return {
-            prompt: "What is HALF (1/2) of " + total + " magic stars?",
-            spoken: "What is half of " + total + " stars?",
+            prompt: corners ? "How many corners does this " + sh.name + " have?" : "How many sides does this " + sh.name + " have?",
+            spoken: corners ? "How many corners does a " + sh.name + " have?" : "How many sides does a " + sh.name + " have?",
+            badge: corners ? "Shape Corners" : "Shape Sides",
+            visualHtml: visual,
+            choices: shuffle(nums),
+            answer: String(sh.sides),
+            hint: corners ? "Touch each pointy corner and count!" : "Count each straight edge around the shape!"
+          };
+        } else if (level === 5) {
+          const half = randInt(3, 20), total = half * 2;
+          const thing = [["⭐", "magic stars"], ["🧁", "cupcakes"], ["💎", "gems"], ["🍓", "berries"]][randInt(0, 3)];
+          return {
+            prompt: "What is HALF (1/2) of " + total + " " + thing[1] + "?",
+            spoken: "What is half of " + total + " " + thing[1] + "?",
             badge: "Half of a Group",
-            visualHtml: '<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center font-display text-lg font-bold text-sky-900 my-2">⭐ Split ' + total + ' stars into 2 equal groups!</div>',
-            choices: makeChoices(half, 2, 20, 1),
+            visualHtml: '<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center font-display text-lg font-bold text-sky-900 my-2">' + thing[0] + ' Split ' + total + ' ' + thing[1] + ' into 2 equal groups!</div>',
+            choices: makeChoices(half, 1, 25, 1),
             answer: String(half),
             hint: "Think: what double makes " + total + "? (? + ? = " + total + ")"
           };
@@ -1525,36 +1724,100 @@
             hint: "Add all 4 sides: " + w + " + " + h + " + " + w + " + " + h + "!"
           };
         } else {
-          // Level 7 & 8: Equivalent Fractions + Mixed Geometry
-          const eqs = [
-            { num: 2, den: 4, ans: "1/2", choices: ["1/2", "1/3", "1/4", "3/4"] },
-            { num: 3, den: 6, ans: "1/2", choices: ["1/2", "1/3", "2/3", "1/6"] },
-            { num: 2, den: 6, ans: "1/3", choices: ["1/3", "1/2", "1/4", "2/3"] },
-            { num: 4, den: 6, ans: "2/3", choices: ["2/3", "1/2", "1/3", "3/4"] }
-          ];
-          const eq = eqs[randInt(0, eqs.length - 1)];
+          // Level 8 mixes everything; Level 7 = equivalent fractions
+          if (level === 8 && Math.random() < 0.6) {
+            return genBakeryQuestion([1, 2, 3, 4, 5, 6][randInt(0, 5)]);
+          }
+          const bases = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]];
+          const base = bases[randInt(0, bases.length - 1)];
+          const ks = [2, 3, 4].filter((k) => base[1] * k <= 12);
+          const k = ks[randInt(0, ks.length - 1)];
+          const num = base[0] * k, den = base[1] * k;
+          const ans = base[0] + "/" + base[1];
+          const useBar = Math.random() < 0.4;
           return {
-            prompt: eq.num + "/" + eq.den + " is the SAME size as which fraction?",
-            spoken: eq.num + " out of " + eq.den + " is equal to which fraction?",
+            prompt: num + "/" + den + " is the SAME size as which fraction?",
+            spoken: num + " out of " + den + " is equal to which fraction?",
             badge: "Twin Fractions",
-            visualHtml: renderFractionPieSVG(eq.num, eq.den),
-            choices: shuffle(eq.choices),
-            answer: eq.ans,
-            hint: "Look at how much of the whole pie is colored pink!"
+            visualHtml: useBar ? renderFractionBarSVG(num, den) : renderFractionPieSVG(num, den),
+            choices: fractionChoices(ans, ["1/2", "1/3", "2/3", "1/4", "3/4", "1/6", "5/6"]),
+            answer: ans,
+            hint: "Look at how much of the whole is colored pink!"
           };
         }
       }
 
+      function generateOneQuestion(worldId, level) {
+        if (worldId === "regrouping") return genRegroupingQuestion(level);
+        if (worldId === "logic") return genLogicQuestion(level);
+        if (worldId === "groups") return genGroupsQuestion(level);
+        if (worldId === "clock_stories") return genClockOrStoryQuestion(level);
+        if (worldId === "gem_shop") return genGemShopQuestion(level);
+        return genBakeryQuestion(level);
+      }
+      function hashText(str) {
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+        return (h >>> 0).toString(36);
+      }
+      function questionKey(q) {
+        return hashText(q.prompt + "|" + q.spoken + "|" + q.answer + "|" + q.visualHtml);
+      }
+      function recentKeysFor(worldId, level) {
+        const all = state.recentQuestionKeys || {};
+        const list = all[questKey(worldId, level)];
+        return new Set(Array.isArray(list) ? list : []);
+      }
+      function rememberQuestionKeys(worldId, level, keys) {
+        if (!state.recentQuestionKeys || typeof state.recentQuestionKeys !== "object") state.recentQuestionKeys = {};
+        const k = questKey(worldId, level);
+        const prev = Array.isArray(state.recentQuestionKeys[k]) ? state.recentQuestionKeys[k] : [];
+        state.recentQuestionKeys[k] = prev.concat(keys).slice(-30); // about the last 5 missions
+      }
+      // New random numbers every time; never the same puzzle twice in one mission; avoid recent missions when possible
+      function generateUniqueQuestion(worldId, level, usedKeys, recentKeys) {
+        let fallback = null;
+        for (let tries = 0; tries < 80; tries++) {
+          const q = generateOneQuestion(worldId, level);
+          q.key = questionKey(q);
+          if (usedKeys.has(q.key)) continue;
+          if (!recentKeys.has(q.key)) return q;
+          if (!fallback) fallback = q;
+        }
+        if (fallback) return fallback;
+        const q = generateOneQuestion(worldId, level);
+        q.key = questionKey(q);
+        return q;
+      }
+      // Minigame type per puzzle: drag in Logic & Groups, bubbles in ~35% of Groups & Clock, buttons elsewhere
+      function assignInteractionTypes(worldId, list) {
+        const bubbleIdx = new Set();
+        if (worldId === "groups" || worldId === "clock_stories") {
+          if (list.length >= QUESTIONS_PER_QUEST) {
+            shuffle(list.map((_, i) => i)).slice(0, 2).forEach((i) => bubbleIdx.add(i)); // 2 of 6 = ~35%
+          } else {
+            list.forEach((_, i) => { if (Math.random() < 0.35) bubbleIdx.add(i); });
+          }
+        }
+        list.forEach((q, i) => {
+          if (bubbleIdx.has(i)) q.interactionType = "bubbles";
+          else if (worldId === "logic" || worldId === "groups") q.interactionType = "drag";
+          else q.interactionType = "buttons"; // Crystal Tower etc.: 4 buttons above the tall Magic Board
+        });
+        return list;
+      }
+
       function generateQuest(worldId, level) {
+        const recent = recentKeysFor(worldId, level);
+        const used = new Set();
         const questions = [];
         for (let i = 0; i < QUESTIONS_PER_QUEST; i++) {
-          if (worldId === "regrouping") questions.push(genRegroupingQuestion(level));
-          else if (worldId === "logic") questions.push(genLogicQuestion(level));
-          else if (worldId === "groups") questions.push(genGroupsQuestion(level));
-          else if (worldId === "clock_stories") questions.push(genClockOrStoryQuestion(level));
-          else if (worldId === "gem_shop") questions.push(genGemShopQuestion(level));
-          else questions.push(genBakeryQuestion(level));
+          const q = generateUniqueQuestion(worldId, level, used, recent);
+          used.add(q.key);
+          questions.push(q);
         }
+        assignInteractionTypes(worldId, questions);
+        rememberQuestionKeys(worldId, level, questions.map((q) => q.key));
         return {
           worldId: worldId,
           level: level,
@@ -1569,6 +1832,30 @@
         };
       }
 
+      // Resuming a saved mission keeps the solved puzzles (x/6) but brings NEW numbers for the unsolved ones
+      function refreshUnansweredQuestions(q) {
+        const startIdx = q.answeredCorrectly ? q.index + 1 : q.index;
+        if (startIdx >= QUESTIONS_PER_QUEST) return q;
+        const keep = q.questions.slice(0, startIdx);
+        const used = new Set(keep.map((x) => x.key || questionKey(x)));
+        q.questions.slice(startIdx).forEach((x) => used.add(x.key || questionKey(x))); // don't bring back the same ones
+        const recent = recentKeysFor(q.worldId, q.level);
+        const fresh = [];
+        for (let i = startIdx; i < QUESTIONS_PER_QUEST; i++) {
+          const nq = generateUniqueQuestion(q.worldId, q.level, used, recent);
+          used.add(nq.key);
+          fresh.push(nq);
+        }
+        assignInteractionTypes(q.worldId, fresh);
+        rememberQuestionKeys(q.worldId, q.level, fresh.map((x) => x.key));
+        q.questions = keep.concat(fresh);
+        if (!q.answeredCorrectly) {
+          q.wrongChosen = [];
+          q.showHint = false;
+        }
+        return q;
+      }
+
       // =========================================================================
       // 6. VIEWS & RENDERING
       // =========================================================================
@@ -1580,6 +1867,7 @@
         else if (currentView === "quest") renderQuest(main);
         else if (currentView === "summary") renderSummary(main);
         else if (currentView === "parent") renderParentZone(main);
+        else if (currentView === "sanctuary") renderSanctuary(main);
 
         document.body.classList.toggle("parent-fill", currentView === "parent");
         document.body.classList.toggle("board-fill", currentView === "quest" && !!document.getElementById("magic-board-canvas"));
@@ -1589,6 +1877,7 @@
       }
 
       function renderHome(container) {
+        ensureDailyAdventure();
 
         const acc = ACCESSORIES.find((a) => a.id === state.equippedAccessory) || ACCESSORIES[0];
 
@@ -1627,7 +1916,7 @@
                     '<h1 class="font-display font-bold text-2xl sm:text-3xl drop-shadow">Welcome back, Amalia! ' + acc.emoji + '</h1>' +
                     '<p class="text-purple-100 text-sm sm:text-base">Pick a magical world for a quick 6-puzzle quest!</p>' +
                   '</div>' +
-                  '<div class="flex items-center gap-2">' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
                     '<button id="btn-say-hi" type="button" class="tap-btn bg-fuchsia-500/95 text-white font-display font-bold px-3.5 py-2.5 rounded-2xl shadow-lg flex items-center gap-1.5 text-sm sm:text-base border-2 border-fuchsia-300">' +
                       '<span>🔊</span>' +
                       '<span>Hi Amalia!</span>' +
@@ -1636,11 +1925,16 @@
                       '<span>👑</span>' +
                       '<span>Wardrobe</span>' +
                     '</button>' +
+                    '<button id="btn-open-sanctuary" type="button" class="tap-btn bg-white/95 text-rose-700 font-display font-bold px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 text-sm sm:text-base border-2 border-rose-300">' +
+                      '<span>🐾</span>' +
+                      '<span>Pet Sanctuary</span>' +
+                    '</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
           '</section>' +
+          renderDailyAdventureHtml() +
           '<section>' +
             '<div class="flex items-center justify-between mb-3 px-1">' +
               '<h2 class="font-display font-bold text-xl text-purple-950">Choose Your Quest</h2>' +
@@ -1667,6 +1961,14 @@
           playSound("tap");
           openWardrobeModal();
         });
+
+        document.getElementById("btn-open-sanctuary").addEventListener("click", () => {
+          playSound("tap");
+          currentView = "sanctuary";
+          render();
+        });
+
+        initDailyAdventure(container);
       }
 
       function renderWorldSelect(container) {
@@ -1727,19 +2029,7 @@
         container.querySelectorAll(".level-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             playSound("tap");
-            const lvl = Number(btn.getAttribute("data-level"));
-            const saved = getSavedQuest(world.id, lvl);
-            activeQuest = saved || generateQuest(world.id, lvl);
-            persistActiveQuest();
-            if (saved && puzzlesDone(saved) > 0) showToast("Welcome back! " + puzzlesDone(saved) + "/" + QUESTIONS_PER_QUEST + " puzzles done ✨");
-            boardState.strokes = [];
-            boardState.open = true; // Magic Board opens automatically in every world
-            currentView = "quest";
-            render();
-            const curQ = activeQuest.questions[activeQuest.index];
-            if (state.autoReadAloud && curQ && !activeQuest.answeredCorrectly) {
-              speakEnglish("Hi Amalia! " + curQ.spoken);
-            }
+            startLevel(world.id, Number(btn.getAttribute("data-level")));
           });
         });
       }
@@ -1769,6 +2059,11 @@
               choice +
             '</button>';
         });
+
+        const itype = q.interactionType || "buttons";
+        let answerAreaHtml = '<div class="grid grid-cols-4 gap-2 sm:gap-3 mt-2">' + choicesHtml + '</div>';
+        if (itype === "drag") answerAreaHtml = renderDragAreaHtml(q);
+        else if (itype === "bubbles") answerAreaHtml = renderBubbleAreaHtml(q);
 
         const feedbackHtml = activeQuest.answeredCorrectly
           ? '<div class="mt-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap animate-pop">' +
@@ -1829,7 +2124,7 @@
             '<div class="quest-visual my-2">' + q.visualHtml + '</div>' +
 
             '<!-- Answer Buttons (compact single row ABOVE the board so the palm never hits them while writing) -->' +
-            '<div class="grid grid-cols-4 gap-2 sm:gap-3 mt-2">' + choicesHtml + '</div>' +
+            answerAreaHtml +
 
             feedbackHtml +
 
@@ -1858,46 +2153,12 @@
         }
 
         container.querySelectorAll(".choice-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            if (activeQuest.answeredCorrectly) return;
-            const chosen = btn.getAttribute("data-choice");
-            activeQuest.attemptsOnCurrent += 1;
-
-            if (chosen === q.answer) {
-              playSound("correct");
-              activeQuest.answeredCorrectly = true;
-              const wStats = state.worlds[activeQuest.worldId];
-              wStats.total += 1; // record every solved puzzle right away (parent stats)
-              if (activeQuest.attemptsOnCurrent === 1) {
-                activeQuest.firstTryCorrect += 1;
-                activeQuest.streak += 1;
-                wStats.correct += 1;
-              } else {
-                activeQuest.streak = 0;
-              }
-              persistActiveQuest();
-              if (state.autoReadAloud) {
-                const praise = activeQuest.index % 2 === 0 ? (chosen + "! Good job, Amalia!") : (chosen + "! Yes!");
-                speakEnglish(praise);
-              }
-              if (window.confetti) {
-                window.confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
-              }
-              render();
-            } else {
-              playSound("retry");
-              activeQuest.wrongChosen.push(chosen);
-              activeQuest.showHint = true;
-              activeQuest.streak = 0;
-              persistActiveQuest();
-              if (state.autoReadAloud) {
-                speakEnglish(chosen + ". Try again, Amalia.");
-              }
-              btn.classList.add("animate-wiggle");
-              setTimeout(() => render(), 240);
-            }
-          });
+          btn.addEventListener("click", () => submitAnswer(q, btn.getAttribute("data-choice"), btn, "buttons"));
         });
+        container.querySelectorAll(".choice-bubble").forEach((btn) => {
+          btn.addEventListener("click", () => submitAnswer(q, btn.getAttribute("data-choice"), btn, "bubbles"));
+        });
+        if (itype === "drag") initDragArea(container, q);
 
         const nextBtn = document.getElementById("btn-next-q");
         if (nextBtn) {
@@ -1923,7 +2184,7 @@
       }
 
       function completeQuest() {
-        playSound("fanfare");
+        playSound("sparkle");
         const score = activeQuest.firstTryCorrect;
         const starsEarned = score >= 5 ? 3 : (score >= 4 ? 2 : 1);
         const wProg = state.worlds[activeQuest.worldId];
@@ -1957,23 +2218,30 @@
         });
         state.recentMissions = state.recentMissions.slice(0, 10);
 
-        activeQuest.summary = { score, starsEarned, unlockedNext };
+        // Pet treats are saved right away (the chest only reveals them), so nothing is lost if the app closes
+        const treatsWon = starsEarned >= 3 ? 2 : 1;
+        state.sanctuary.treats = (state.sanctuary.treats || 0) + treatsWon;
+        markDailyMission(activeQuest.worldId);
+
+        activeQuest.summary = { score, starsEarned, unlockedNext, treatsWon, chestOpened: false };
         saveState();
         pushToSupabase(state.recentMissions[0]);
         currentView = "summary";
         render();
 
-        if (window.confetti) {
-          window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
-        }
         if (state.autoReadAloud) {
-          speakEnglish("Great job, Amalia! " + starsEarned + " stars!");
+          speakEnglish("You did it, Amalia! Tap the magic chest!");
         }
       }
 
       function renderSummary(container) {
         const world = WORLDS.find((w) => w.id === activeQuest.worldId);
+        if (activeQuest.summary.treatsWon && !activeQuest.summary.chestOpened) {
+          renderTreasureChest(container);
+          return;
+        }
         const { score, starsEarned, unlockedNext } = activeQuest.summary;
+        const treatsWon = activeQuest.summary.treatsWon || 0;
         const starIcons = [1, 2, 3].map((s) => (s <= starsEarned ? "⭐" : "☆")).join(" ");
 
         container.innerHTML =
@@ -1987,8 +2255,10 @@
             (unlockedNext
               ? '<div class="bg-fuchsia-50 border-2 border-fuchsia-300 text-fuchsia-800 font-display font-bold rounded-2xl px-4 py-3 mb-5">🎉 New Level Unlocked: Level ' + (activeQuest.level + 1) + '!</div>'
               : '') +
-            '<div class="flex flex-col sm:flex-row gap-3 justify-center mt-4">' +
+            (treatsWon ? '<div class="bg-rose-50 border-2 border-rose-200 text-rose-800 font-display font-bold rounded-2xl px-4 py-3 mb-2">🍓 +' + treatsWon + ' Pet Treat' + (treatsWon > 1 ? 's' : '') + ' for your pets! (You have ' + state.sanctuary.treats + ')</div>' : '') +
+            '<div class="flex flex-col sm:flex-row flex-wrap gap-3 justify-center mt-4">' +
               '<button id="btn-play-again" type="button" class="tap-btn bg-gradient-to-r ' + world.gradient + ' text-white font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-md">Play Again ✨</button>' +
+              '<button id="btn-summary-sanctuary" type="button" class="tap-btn bg-gradient-to-r from-rose-400 to-pink-500 text-white font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-md">🐾 Pet Sanctuary</button>' +
               '<button id="btn-back-kingdom" type="button" class="tap-btn bg-purple-100 text-purple-900 font-display font-bold text-lg px-6 py-3.5 rounded-2xl">Back to Kingdom</button>' +
             '</div>' +
           '</div>';
@@ -1996,17 +2266,18 @@
         document.getElementById("btn-play-again").addEventListener("click", () => {
           playSound("tap");
           const nextLvl = unlockedNext ? activeQuest.level + 1 : activeQuest.level;
-          activeQuest = getSavedQuest(activeQuest.worldId, nextLvl) || generateQuest(activeQuest.worldId, nextLvl);
-          persistActiveQuest();
-          boardState.strokes = [];
-          currentView = "quest";
-          render();
-          if (state.autoReadAloud && !activeQuest.answeredCorrectly) speakEnglish(activeQuest.questions[activeQuest.index].spoken);
+          startLevel(activeQuest.worldId, nextLvl);
         });
 
         document.getElementById("btn-back-kingdom").addEventListener("click", () => {
           playSound("tap");
           currentView = "home";
+          render();
+        });
+
+        document.getElementById("btn-summary-sanctuary").addEventListener("click", () => {
+          playSound("tap");
+          currentView = "sanctuary";
           render();
         });
       }
@@ -2496,6 +2767,601 @@
       });
 
       // Fullscreen toggle (hides browser bars on the tablet)
+      // =========================================================================
+      // 8. MINIGAMES, TREASURE CHEST, PET SANCTUARY & TODAY'S MAGIC ADVENTURE
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str == null ? "" : str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function startLevel(worldId, lvl) {
+        const world = WORLDS.find((w) => w.id === worldId);
+        if (!world) return;
+        const level = Math.max(1, Math.min(world.levels.length, Number(lvl) || 1));
+        activeWorldId = worldId;
+        const saved = getSavedQuest(worldId, level);
+        activeQuest = saved ? refreshUnansweredQuestions(saved) : generateQuest(worldId, level);
+        persistActiveQuest();
+        if (saved && puzzlesDone(saved) > 0) showToast("Welcome back! " + puzzlesDone(saved) + "/" + QUESTIONS_PER_QUEST + " puzzles done ✨");
+        boardState.strokes = [];
+        boardState.open = true; // Magic Board opens automatically in every world
+        currentView = "quest";
+        render();
+        const curQ = activeQuest.questions[activeQuest.index];
+        if (state.autoReadAloud && curQ && !activeQuest.answeredCorrectly) {
+          speakEnglish("Hi Amalia! " + curQ.spoken);
+        }
+      }
+
+      function miniConfettiAt(el, count) {
+        if (!window.confetti || !el) return;
+        try {
+          const r = el.getBoundingClientRect();
+          window.confetti({
+            particleCount: count || 22,
+            spread: 70,
+            startVelocity: 24,
+            scalar: 0.8,
+            ticks: 90,
+            shapes: ["star", "circle"],
+            colors: ["#f472b6", "#a855f7", "#facc15", "#38bdf8"],
+            origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight }
+          });
+        } catch (e) {}
+      }
+
+      // One answer path for buttons, drag & drop and bubbles (same stats, saving and hints as before)
+      function submitAnswer(q, chosen, el, kind) {
+        if (!activeQuest || activeQuest.answeredCorrectly) return;
+        if (activeQuest.wrongChosen.includes(chosen)) return;
+        activeQuest.attemptsOnCurrent += 1;
+
+        if (chosen === q.answer) {
+          activeQuest.answeredCorrectly = true;
+          const wStats = state.worlds[activeQuest.worldId];
+          wStats.total += 1; // record every solved puzzle right away (parent stats)
+          if (activeQuest.attemptsOnCurrent === 1) {
+            activeQuest.firstTryCorrect += 1;
+            activeQuest.streak += 1;
+            wStats.correct += 1;
+          } else {
+            activeQuest.streak = 0;
+          }
+          persistActiveQuest();
+          if (state.autoReadAloud) {
+            const praise = activeQuest.index % 2 === 0 ? (chosen + "! Good job, Amalia!") : (chosen + "! Yes!");
+            speakEnglish(praise);
+          }
+          if (kind === "bubbles" && el) {
+            playSound("sparkle");
+            el.classList.add("bubble-pop");
+            miniConfettiAt(el, 26);
+            setTimeout(() => render(), 340);
+          } else {
+            playSound("correct");
+            if (window.confetti) {
+              window.confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
+            }
+            if (kind === "drag") setTimeout(() => render(), 180);
+            else render();
+          }
+        } else {
+          playSound("retry");
+          activeQuest.wrongChosen.push(chosen);
+          activeQuest.showHint = true;
+          activeQuest.streak = 0;
+          persistActiveQuest();
+          if (state.autoReadAloud) {
+            speakEnglish(chosen + ". Try again, Amalia.");
+          }
+          if (el) el.classList.add(kind === "bubbles" ? "bubble-bounce" : "animate-wiggle");
+          setTimeout(() => render(), kind === "bubbles" ? 520 : 260);
+        }
+      }
+
+      // ---- A) Drag & drop number stones ----
+      function dropTheme(q) {
+        const tail = " (or tap a stone, then tap here)";
+        if (activeQuest.worldId === "groups") {
+          if (/share/i.test(q.badge)) return { emoji: "🧺", label: "Drag how many go in EACH basket here!" + tail };
+          return activeQuest.index % 2 === 0
+            ? { emoji: "🧺", label: "Drag the total into the basket!" + tail }
+            : { emoji: "🎁", label: "Drag the total into the treasure chest!" + tail };
+        }
+        if (/scale|balance/i.test(q.badge)) return { emoji: "⚖️", label: "Drag the number stone onto the scale's ?" + tail };
+        if (/path|pattern|hop|sequence/i.test(q.badge + " " + q.prompt)) return { emoji: "🍄", label: "Drag the number stone onto the fairy path ?" + tail };
+        return { emoji: "🔮", label: "Drag the number stone into the magic circle!" + tail };
+      }
+
+      function renderDragAreaHtml(q) {
+        const answered = activeQuest.answeredCorrectly;
+        const theme = dropTheme(q);
+        let tiles = "";
+        q.choices.forEach((choice) => {
+          const isWrong = activeQuest.wrongChosen.includes(choice);
+          const placed = answered && choice === q.answer;
+          const cls = placed
+            ? "invisible"
+            : (isWrong ? "bg-rose-50 border-rose-200 text-rose-400 line-through opacity-70" : "bg-gradient-to-br from-white to-violet-100 border-violet-300 text-purple-950");
+          tiles +=
+            '<button type="button" data-choice="' + escapeHtml(choice) + '" ' + (answered || isWrong ? 'disabled' : '') + ' aria-label="Number stone ' + escapeHtml(choice) + '" class="drag-tile min-h-[58px] rounded-[1.4rem] border-2 font-display font-bold text-xl sm:text-2xl px-2 py-2 shadow-md ' + cls + '">' +
+              escapeHtml(choice) +
+            '</button>';
+        });
+        return '<div class="drag-area mt-2">' +
+            '<div class="flex items-center justify-center gap-3 mb-2 flex-wrap">' +
+              '<div id="drop-zone" role="button" tabindex="0" aria-label="Drop zone" class="drop-zone ' + (answered ? 'drop-done' : '') + ' min-w-[150px] min-h-[64px] px-5 rounded-2xl border-4 border-dashed flex items-center justify-center gap-2 font-display font-bold text-3xl select-none">' +
+                '<span class="text-3xl">' + theme.emoji + '</span><span id="drop-zone-value">' + (answered ? escapeHtml(q.answer) : '?') + '</span>' +
+              '</div>' +
+              '<div class="text-sm font-bold text-purple-700 max-w-[280px] text-left leading-snug">' + theme.label + '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-4 gap-2 sm:gap-3">' + tiles + '</div>' +
+          '</div>';
+      }
+
+      function initDragArea(container, q) {
+        const zone = container.querySelector("#drop-zone");
+        if (!zone || activeQuest.answeredCorrectly) return;
+        let selected = null;
+        const overZone = (x, y) => {
+          const r = zone.getBoundingClientRect();
+          const pad = 28;
+          return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+        };
+        const place = (tile) => {
+          const choice = tile.getAttribute("data-choice");
+          if (choice === q.answer) {
+            zone.classList.add("drop-done");
+            const v = zone.querySelector("#drop-zone-value");
+            if (v) v.textContent = choice;
+            tile.style.visibility = "hidden";
+          } else {
+            tile.style.transition = "transform .25s ease";
+            tile.style.transform = "";
+          }
+          submitAnswer(q, choice, tile, "drag");
+        };
+        const select = (tile) => {
+          container.querySelectorAll(".drag-tile.selected").forEach((t) => t.classList.remove("selected"));
+          if (selected === tile) { selected = null; zone.classList.remove("waiting"); return; }
+          selected = tile;
+          tile.classList.add("selected");
+          zone.classList.add("waiting");
+          playSound("tap");
+        };
+        container.querySelectorAll(".drag-tile").forEach((tile) => {
+          if (tile.disabled) return;
+          let start = null, moved = false, pid = null;
+          tile.addEventListener("pointerdown", (e) => {
+            if (activeQuest.answeredCorrectly) return;
+            e.preventDefault(); // only on the stone (touch-action:none lives on .drag-tile only)
+            pid = e.pointerId;
+            try { tile.setPointerCapture(pid); } catch (err) {}
+            start = { x: e.clientX, y: e.clientY };
+            moved = false;
+          });
+          tile.addEventListener("pointermove", (e) => {
+            if (!start || e.pointerId !== pid) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (!moved && Math.hypot(dx, dy) < 8) return;
+            if (!moved) {
+              moved = true;
+              tile.classList.remove("selected");
+              tile.classList.add("dragging");
+            }
+            tile.style.transform = "translate(" + dx + "px, " + dy + "px) scale(1.08)";
+            zone.classList.toggle("hot", overZone(e.clientX, e.clientY));
+          });
+          const finish = (e, cancelled) => {
+            if (!start || e.pointerId !== pid) return;
+            const wasMoved = moved;
+            start = null; moved = false;
+            tile.classList.remove("dragging");
+            zone.classList.remove("hot");
+            if (wasMoved) {
+              if (!cancelled && overZone(e.clientX, e.clientY)) {
+                place(tile);
+              } else {
+                tile.style.transition = "transform .25s ease";
+                tile.style.transform = "";
+                setTimeout(() => { tile.style.transition = ""; }, 260);
+              }
+            } else if (!cancelled) {
+              select(tile); // tap-to-place fallback: tap a stone, then tap the target
+            }
+          };
+          tile.addEventListener("pointerup", (e) => finish(e, false));
+          tile.addEventListener("pointercancel", (e) => finish(e, true));
+          tile.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(tile); } });
+        });
+        const zoneTap = () => {
+          if (activeQuest.answeredCorrectly) return;
+          if (selected) {
+            const t = selected;
+            selected = null;
+            t.classList.remove("selected");
+            zone.classList.remove("waiting");
+            place(t);
+          } else {
+            playSound("tap");
+            showToast("Pick a number stone first! ✨");
+          }
+        };
+        zone.addEventListener("click", zoneTap);
+        zone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoneTap(); } });
+      }
+
+      // ---- B) Magic bubbles ----
+      function renderBubbleAreaHtml(q) {
+        const answered = activeQuest.answeredCorrectly;
+        let html = '<div class="bubble-area flex items-center justify-center gap-4 sm:gap-7 mt-2 py-3 flex-wrap">';
+        q.choices.forEach((choice, i) => {
+          const isWrong = activeQuest.wrongChosen.includes(choice);
+          const isCorrectNow = answered && choice === q.answer;
+          html +=
+            '<button type="button" data-choice="' + escapeHtml(choice) + '" ' + (answered || isWrong ? 'disabled' : '') + ' aria-label="Bubble ' + escapeHtml(choice) + '" class="magic-bubble choice-bubble' + (isCorrectNow ? ' bubble-correct' : '') + (isWrong ? ' bubble-off' : '') + '" style="animation-delay:-' + (i * 0.8).toFixed(1) + 's;animation-duration:' + (2.8 + i * 0.4).toFixed(1) + 's">' +
+              escapeHtml(choice) +
+            '</button>';
+        });
+        return html + '</div>';
+      }
+
+      // ---- C) Treasure chest after the 6 puzzles ----
+      function renderTreasureChest(container) {
+        const sum = activeQuest.summary;
+        const starsEarned = sum.starsEarned, treatsWon = sum.treatsWon || 1;
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-6 sm:p-8 text-center max-w-xl mx-auto animate-pop">' +
+            '<div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">Quest complete! 🎉</div>' +
+            '<h1 class="font-display font-bold text-3xl text-purple-950 mb-1">You did it, Amalia!</h1>' +
+            '<p id="chest-tip" class="text-purple-700 font-semibold text-lg">Tap the magic chest 3 times to open it!</p>' +
+            '<button id="btn-chest" type="button" aria-label="Magic treasure chest" class="chest-btn tap-btn mx-auto mt-10 mb-5">' +
+              '<span class="chest-glow"></span>' +
+              '<span class="chest-treasure">⭐🍓</span>' +
+              '<span class="chest-lid"><span class="chest-lock"></span></span>' +
+              '<span class="chest-base"></span>' +
+            '</button>' +
+            '<div class="flex justify-center gap-3"><span class="chest-dot"></span><span class="chest-dot"></span><span class="chest-dot"></span></div>' +
+            '<div id="chest-reward" class="hidden mt-5 font-display font-bold text-2xl text-purple-950 animate-pop">+' + starsEarned + ' ⭐ &nbsp; +' + treatsWon + ' 🍓</div>' +
+          '</div>';
+
+        const chest = document.getElementById("btn-chest");
+        const tip = document.getElementById("chest-tip");
+        const dots = container.querySelectorAll(".chest-dot");
+        let taps = 0;
+        chest.addEventListener("click", () => {
+          if (taps >= 3) return;
+          taps += 1;
+          chest.classList.remove("chest-shake");
+          void chest.offsetWidth;
+          chest.classList.add("chest-shake");
+          playSound("chest" + taps);
+          miniConfettiAt(chest, 14 + taps * 6);
+          if (dots[taps - 1]) dots[taps - 1].classList.add("on");
+          if (taps < 3) {
+            tip.textContent = taps === 1 ? "Tap 2 more times! ✨" : "One more tap! ✨";
+            return;
+          }
+          chest.classList.add("chest-open");
+          tip.textContent = "The magic chest is open!";
+          document.getElementById("chest-reward").classList.remove("hidden");
+          setTimeout(() => {
+            playSound("fanfare");
+            if (window.confetti) window.confetti({ particleCount: 110, spread: 85, origin: { y: 0.55 } });
+            speakEnglish("Yay Amalia! You won " + starsEarned + " star" + (starsEarned === 1 ? "" : "s") + " and " + (treatsWon === 1 ? "a pet treat" : "two pet treats") + "!");
+          }, 200);
+          setTimeout(() => {
+            if (currentView === "summary" && activeQuest && activeQuest.summary === sum) {
+              sum.chestOpened = true;
+              render();
+            }
+          }, 2300);
+        });
+      }
+
+      // ---- Today's Magic Adventure ----
+      function markDailyMission(worldId) {
+        const d = ensureDailyAdventure();
+        const s = d.stepsCompleted;
+        const idx = d.worldOrder.indexOf(worldId);
+        if (idx === 0 && !s[0]) s[0] = true;
+        else if (idx === 1 && !s[1]) s[1] = true;
+        else if (idx === 2 && !s[2]) s[2] = true; // the 3rd world of the day also counts for step 3
+        else if (s[0] && s[1] && !s[2]) s[2] = true; // or any 3rd mission after steps 1 and 2
+      }
+      function markDailyPet() {
+        const d = ensureDailyAdventure();
+        if (!d.stepsCompleted[2]) {
+          d.stepsCompleted[2] = true;
+          saveState();
+          pushToSupabase();
+          showToast("Today's Adventure: step 3 done! ✨");
+        }
+      }
+
+      function renderDailyAdventureHtml() {
+        const d = ensureDailyAdventure();
+        const done = d.stepsCompleted.filter(Boolean).length;
+        const w = d.worldOrder.map((id) => WORLDS.find((x) => x.id === id));
+        const playBtn = (world, i) => d.stepsCompleted[i]
+          ? '<div class="text-center text-sm font-bold text-emerald-700 py-2">Done! ✅</div>'
+          : '<button type="button" data-adv-play="' + world.id + '" class="adv-play tap-btn w-full bg-gradient-to-r ' + world.gradient + ' text-white font-display font-bold px-4 py-2.5 rounded-xl shadow min-h-[48px]">Play →</button>';
+        const step = (i, title, desc, right) =>
+          '<div class="rounded-2xl border-2 p-3 flex flex-col gap-2 ' + (d.stepsCompleted[i] ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-amber-200') + '">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-bold text-lg shrink-0 ' + (d.stepsCompleted[i] ? 'bg-emerald-500 text-white' : 'bg-amber-100 text-amber-700') + '">' + (d.stepsCompleted[i] ? '✓' : (i + 1)) + '</div>' +
+              '<div class="min-w-0"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Step ' + (i + 1) + '</div><div class="font-display font-bold text-purple-950 leading-tight">' + title + '</div></div>' +
+            '</div>' +
+            '<div class="text-sm text-purple-700 flex-1">' + desc + '</div>' +
+            right +
+          '</div>';
+        const step3Right = d.stepsCompleted[2]
+          ? '<div class="text-center text-sm font-bold text-emerald-700 py-2">Done! ✅</div>'
+          : '<div class="flex gap-2">' +
+              '<button type="button" data-adv-pets="1" class="adv-pets tap-btn flex-1 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-display font-bold px-3 py-2.5 rounded-xl shadow min-h-[48px]">Visit Pets 🐾</button>' +
+              '<button type="button" data-adv-play="' + w[2].id + '" aria-label="Or play ' + w[2].title + '" class="adv-play tap-btn font-display font-bold text-purple-800 bg-purple-100 px-3 py-2.5 rounded-xl min-h-[48px]">or ' + w[2].emoji + '</button>' +
+            '</div>';
+        let claim = "";
+        if (done === 3 && !d.bonusClaimed) {
+          claim = '<button id="btn-claim-daily" type="button" class="shimmer-btn tap-btn w-full mt-3 bg-gradient-to-r from-amber-400 via-fuchsia-400 to-amber-400 text-white font-display font-bold text-lg sm:text-xl px-6 py-4 rounded-2xl shadow-lg border-2 border-amber-200">🎁 Claim Daily Chest (+5 ⭐ & +2 🍓)</button>';
+        } else if (d.bonusClaimed) {
+          claim = '<div class="mt-3 text-center font-display font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-2.5">Daily chest claimed! See you tomorrow, Amalia 🌙</div>';
+        }
+        return '<section id="daily-adventure" class="magic-card rounded-3xl p-4 sm:p-5 mb-5 border-amber-200">' +
+            '<div class="flex items-center justify-between gap-3 mb-2">' +
+              '<h2 class="font-display font-bold text-xl text-purple-950">Today\'s Magic Adventure ✨</h2>' +
+              '<span class="text-sm font-display font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">' + done + ' / 3</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-1.5 mb-3">' + [0, 1, 2].map((i) => '<div class="h-2.5 rounded-full ' + (d.stepsCompleted[i] ? 'bg-gradient-to-r from-amber-400 to-fuchsia-500' : 'bg-purple-100') + '"></div>').join("") + '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+              step(0, w[0].emoji + " " + w[0].title, "Finish 1 quest in this world.", playBtn(w[0], 0)) +
+              step(1, w[1].emoji + " " + w[1].title, "Finish 1 quest in this world.", playBtn(w[1], 1)) +
+              step(2, "🐾 Pet Sanctuary", "Feed or pet a friend (or play 1 more quest).", step3Right) +
+            '</div>' +
+            claim +
+          '</section>';
+      }
+
+      function initDailyAdventure(container) {
+        container.querySelectorAll(".adv-play").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playSound("tap");
+            const id = btn.getAttribute("data-adv-play");
+            const prog = state.worlds[id];
+            startLevel(id, prog ? prog.unlockedLevel : 1);
+          });
+        });
+        container.querySelectorAll(".adv-pets").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playSound("tap");
+            currentView = "sanctuary";
+            render();
+          });
+        });
+        const claimBtn = document.getElementById("btn-claim-daily");
+        if (claimBtn) {
+          claimBtn.addEventListener("click", () => {
+            const d = ensureDailyAdventure();
+            if (d.bonusClaimed || d.stepsCompleted.filter(Boolean).length < 3) return;
+            d.bonusClaimed = true;
+            state.stars += 5;
+            state.totalStarsEarned += 5;
+            state.sanctuary.treats = (state.sanctuary.treats || 0) + 2;
+            saveState();
+            pushToSupabase();
+            playSound("fanfare");
+            if (window.confetti) window.confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
+            speakEnglish("Yay Amalia! Five stars and two pet treats!");
+            render();
+          });
+        }
+      }
+
+      // ---- Pet Sanctuary ----
+      function getOwnedPet(id) {
+        return state.sanctuary.pets.find((p) => p.id === id && p.unlocked);
+      }
+
+      function renderSanctuary(container) {
+        const sanc = state.sanctuary;
+        const owned = PETS.filter((p) => getOwnedPet(p.id));
+        const locked = PETS.filter((p) => !getOwnedPet(p.id));
+        const decorPos = {
+          rainbow_tree: "left-3 bottom-20 text-6xl",
+          fairy_fountain: "right-4 bottom-20 text-6xl",
+          flower_swing: "left-5 top-12 text-5xl",
+          star_gazebo: "right-6 top-12 text-5xl"
+        };
+        const decorHtml = DECOR.filter((d) => sanc.unlockedDecor.includes(d.id))
+          .map((d) => '<span class="absolute ' + decorPos[d.id] + ' drop-shadow-lg select-none pointer-events-none">' + d.emoji + '</span>').join("");
+        const meadowPets = owned.map((p, i) => {
+          const st = getOwnedPet(p.id);
+          return '<button type="button" data-pet-tap="' + p.id + '" aria-label="Pet ' + escapeHtml(st.name) + '" class="pet-btn tap-btn relative flex flex-col items-center min-w-[72px]">' +
+              '<span class="pet-emoji text-6xl sm:text-7xl leading-none animate-float drop-shadow-lg" style="animation-delay:-' + (i * 0.6).toFixed(1) + 's">' + p.emoji + '</span>' +
+              '<span class="mt-1 text-xs sm:text-sm font-bold bg-white/90 text-purple-900 px-2.5 py-0.5 rounded-full shadow-sm">' + escapeHtml(st.name) + '</span>' +
+            '</button>';
+        }).join("");
+
+        const petCards = owned.map((p) => {
+          const st = getOwnedPet(p.id);
+          const full = st.hearts >= MAX_PET_HEARTS;
+          const hearts = "❤️".repeat(st.hearts) + "🤍".repeat(MAX_PET_HEARTS - st.hearts);
+          return '<div class="bg-white rounded-2xl border-2 border-pink-200 p-3 flex items-center gap-3">' +
+              '<span class="text-5xl leading-none">' + p.emoji + '</span>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="font-display font-bold text-lg text-purple-950 truncate">' + escapeHtml(st.name) + '</div>' +
+                '<div class="text-base tracking-tight" aria-label="' + st.hearts + ' of 5 hearts">' + hearts + '</div>' +
+              '</div>' +
+              '<div class="flex flex-col gap-2 shrink-0">' +
+                '<button type="button" data-pet-feed="' + p.id + '" ' + (full ? 'disabled' : '') + ' class="tap-btn min-h-[48px] px-3 rounded-xl font-display font-bold text-sm ' + (full ? 'bg-emerald-50 text-emerald-700 border-2 border-emerald-200' : 'bg-gradient-to-r from-rose-400 to-pink-500 text-white shadow') + '">' + (full ? 'Full of love 💖' : 'Feed Treat 🍓') + '</button>' +
+                '<button type="button" data-pet-rename="' + p.id + '" class="tap-btn min-h-[42px] px-3 rounded-xl bg-purple-100 text-purple-800 font-bold text-sm">Rename ✏️</button>' +
+              '</div>' +
+            '</div>';
+        }).join("");
+
+        const shopCard = (item, kind) => {
+          const canBuy = state.stars >= item.cost;
+          return '<div class="bg-white/90 rounded-2xl border-2 ' + (canBuy ? 'border-amber-300' : 'border-purple-100') + ' p-3 flex flex-col items-center gap-1.5 text-center">' +
+              '<span class="text-4xl leading-none">' + item.emoji + '</span>' +
+              '<span class="font-display font-bold text-sm text-purple-950">' + escapeHtml(item.name) + '</span>' +
+              '<button type="button" data-' + kind + '="' + item.id + '" ' + (canBuy ? '' : 'disabled') + ' class="tap-btn w-full min-h-[44px] rounded-xl font-display font-bold text-sm ' + (canBuy ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-white shadow' : 'bg-purple-50 text-purple-400') + '">' +
+                (canBuy ? (kind === "adopt" ? 'Adopt ⭐ ' : 'Unlock ⭐ ') + item.cost : 'Need ⭐ ' + item.cost) +
+              '</button>' +
+            '</div>';
+        };
+        const lockedDecor = DECOR.filter((d) => !sanc.unlockedDecor.includes(d.id));
+
+        container.innerHTML =
+          '<div class="magic-card rounded-3xl p-4 sm:p-6 animate-pop">' +
+            '<div class="flex items-center justify-between gap-3 mb-3 flex-wrap">' +
+              '<button id="btn-sanct-back" type="button" class="tap-btn inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 bg-purple-100 px-3.5 py-2 rounded-full"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Kingdom</button>' +
+              '<h1 class="font-display font-bold text-2xl sm:text-3xl text-purple-950">🐾 Pet Sanctuary</h1>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="font-display font-bold text-amber-800 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-full">⭐ ' + state.stars + '</span>' +
+                '<span class="font-display font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-full">🍓 ' + sanc.treats + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="meadow relative rounded-3xl overflow-hidden border-4 border-white shadow-lg h-64 sm:h-80 mb-4" style="background-image:url(\'' + HERO_IMG + '\');background-size:cover;background-position:center">' +
+              '<div class="absolute inset-0 bg-gradient-to-b from-pink-100/60 via-fuchsia-50/35 to-emerald-200/70 pointer-events-none"></div>' +
+              decorHtml +
+              '<div class="absolute top-3 left-1/2 -translate-x-1/2 bg-white/85 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-purple-800 whitespace-nowrap">Tap a pet to say hi! 💖</div>' +
+              '<div class="absolute inset-x-0 bottom-3 flex justify-center items-end gap-3 sm:gap-6 flex-wrap px-4">' + meadowPets + '</div>' +
+            '</div>' +
+            '<h2 class="font-display font-bold text-xl text-purple-950 mb-2">My Pets</h2>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">' + petCards + '</div>' +
+            (sanc.treats < 1 ? '<p class="text-sm font-semibold text-rose-700 -mt-3 mb-4">🍓 Win Pet Treats by opening magic chests after each quest!</p>' : '') +
+            (locked.length ? '<h2 class="font-display font-bold text-xl text-purple-950 mb-2">Adopt a Friend</h2><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">' + locked.map((p) => shopCard(p, "adopt")).join("") + '</div>' : '') +
+            (lockedDecor.length ? '<h2 class="font-display font-bold text-xl text-purple-950 mb-2">Meadow Decorations</h2><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">' + lockedDecor.map((d) => shopCard(d, "decor")).join("") + '</div>' : '<p class="text-sm font-bold text-emerald-700">All meadow decorations unlocked! 🌈</p>') +
+          '</div>';
+
+        document.getElementById("btn-sanct-back").addEventListener("click", () => {
+          playSound("tap");
+          currentView = "home";
+          render();
+        });
+
+        container.querySelectorAll("[data-pet-tap]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = getOwnedPet(btn.getAttribute("data-pet-tap"));
+            if (!st) return;
+            btn.classList.remove("pet-jump");
+            void btn.offsetWidth;
+            btn.classList.add("pet-jump");
+            for (let k = 0; k < 3; k++) {
+              const h = document.createElement("span");
+              h.className = "float-heart";
+              h.textContent = ["💖", "💕", "✨"][k];
+              h.style.setProperty("--dx", (randInt(-34, 34)) + "px");
+              h.style.animationDelay = (k * 0.12) + "s";
+              btn.appendChild(h);
+              setTimeout(() => h.remove(), 1500);
+            }
+            playSound("pet");
+            speakEnglish(st.name + " loves you, Amalia!");
+            markDailyPet();
+          });
+        });
+
+        container.querySelectorAll("[data-pet-feed]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = getOwnedPet(btn.getAttribute("data-pet-feed"));
+            if (!st || st.hearts >= MAX_PET_HEARTS) return;
+            if ((state.sanctuary.treats || 0) < 1) {
+              playSound("retry");
+              showToast("No treats yet! Open a magic chest to win 🍓");
+              return;
+            }
+            state.sanctuary.treats -= 1;
+            st.hearts = Math.min(MAX_PET_HEARTS, st.hearts + 1);
+            st.lastFedDate = getTodayKey();
+            saveState();
+            pushToSupabase();
+            markDailyPet();
+            playSound("correct");
+            miniConfettiAt(btn, 30);
+            speakEnglish("Yum! " + st.name + " loves you, Amalia!");
+            render();
+          });
+        });
+
+        container.querySelectorAll("[data-pet-rename]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playSound("tap");
+            openRenameModal(btn.getAttribute("data-pet-rename"));
+          });
+        });
+
+        container.querySelectorAll("[data-adopt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cat = PETS.find((p) => p.id === btn.getAttribute("data-adopt"));
+            if (!cat || getOwnedPet(cat.id) || state.stars < cat.cost) return;
+            state.stars -= cat.cost; // spends stars only; totalStarsEarned stays as history
+            const existing = state.sanctuary.pets.find((p) => p.id === cat.id);
+            if (existing) existing.unlocked = true;
+            else state.sanctuary.pets.push({ id: cat.id, unlocked: true, name: cat.name, hearts: 3, lastFedDate: "" });
+            saveState();
+            pushToSupabase();
+            playSound("fanfare");
+            if (window.confetti) window.confetti({ particleCount: 80, spread: 75, origin: { y: 0.6 } });
+            speakEnglish("Welcome home, " + cat.name + "!");
+            render();
+          });
+        });
+
+        container.querySelectorAll("[data-decor]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = DECOR.find((d) => d.id === btn.getAttribute("data-decor"));
+            if (!item || state.sanctuary.unlockedDecor.includes(item.id) || state.stars < item.cost) return;
+            state.stars -= item.cost;
+            state.sanctuary.unlockedDecor.push(item.id);
+            saveState();
+            pushToSupabase();
+            playSound("correct");
+            if (window.confetti) window.confetti({ particleCount: 60, spread: 70, origin: { y: 0.4 } });
+            speakEnglish("Wow! A " + item.name + "!");
+            render();
+          });
+        });
+      }
+
+      function openRenameModal(petId) {
+        const st = getOwnedPet(petId);
+        const cat = PETS.find((p) => p.id === petId);
+        if (!st || !cat) return;
+        const overlay = document.getElementById("modal-overlay");
+        const content = document.getElementById("modal-content");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        content.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<h2 class="font-display font-bold text-2xl text-purple-950">' + cat.emoji + ' New name</h2>' +
+            '<button id="btn-close-modal" type="button" class="tap-btn w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">✕</button>' +
+          '</div>' +
+          '<p class="text-sm text-purple-700 mb-3">Type a new name for your pet:</p>' +
+          '<input id="rename-input" type="text" maxlength="14" autocomplete="off" value="' + escapeHtml(st.name) + '" class="w-full text-center font-display text-2xl border-2 border-purple-200 rounded-2xl py-3 mb-4 focus:outline-none focus:border-fuchsia-500" />' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<button id="btn-rename-cancel" type="button" class="tap-btn bg-purple-100 text-purple-900 font-display font-bold py-3 rounded-2xl text-lg">Cancel</button>' +
+            '<button id="btn-rename-save" type="button" class="tap-btn bg-gradient-to-r from-rose-400 to-pink-500 text-white font-display font-bold py-3 rounded-2xl text-lg">Save ✨</button>' +
+          '</div>';
+        const input = document.getElementById("rename-input");
+        const save = () => {
+          const v = input.value.replace(/[<>"&]/g, "").trim().slice(0, 14) || cat.name;
+          st.name = v;
+          saveState();
+          pushToSupabase();
+          closeModal();
+          playSound("pet");
+          speakEnglish("Hello, " + v + "!");
+          render();
+        };
+        document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+        document.getElementById("btn-rename-cancel").addEventListener("click", closeModal);
+        document.getElementById("btn-rename-save").addEventListener("click", save);
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+        setTimeout(() => { input.focus(); input.select(); }, 60);
+      }
+
+
       function isFullscreenNow() {
         return !!(document.fullscreenElement || document.webkitFullscreenElement);
       }
