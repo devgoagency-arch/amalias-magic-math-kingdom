@@ -1,232 +1,573 @@
-/* World 3: Fairy Logic Grove (logic) — 8 Real Interactive CPA Mechanics (v16) */
+/* World 3: Fairy Logic Grove — 20X Relations, Balances, Walls, Frog Line & Rules (Zero Pick-1-of-4) */
 (function (global) {
   "use strict";
 
   const H = global.AMALIA_HELPERS;
-  const W = global.AMALIA_WIDGETS;
+  const W3 = (global.AMALIA_WORLD_WIDGETS && global.AMALIA_WORLD_WIDGETS.w3) || {};
 
-  function genLevel(level) {
-    switch (level) {
-      case 1: return genL1Balance();
-      case 2: return genL2NumberWall();
-      case 3: return genL3FrogLine();
-      case 4: return genL4PartWholeTree();
-      case 5: return genL5RuleMachine();
-      case 6: return genL6SteppingStones();
-      case 7: return genL7SpotPattern();
-      case 8: return genL8FairyQueenBoss();
-      default: return genL1Balance();
+  // ---- LEVEL 1: FAIRY BALANCE SCALE (3-digit equality, subtraction equality, fix Sunny's heavy pan!) ----
+  function genL1(diff, idx) {
+    if (idx === 2) {
+      // Subtraction equality: 450 - 120 = 200 + ?
+      const a = H.pick([450, 560, 640]), b = H.pick([120, 140, 130]);
+      const leftVal = a - b;
+      const rightBase = 200;
+      const ans = leftVal - rightBase;
+      return {
+        sig: "w3-l1-sub-" + a + "-" + b,
+        badge: "Fairy Balance Scale ⚖️",
+        prompt: "Balance the scale: " + a + " − " + b + " = " + rightBase + " + ?",
+        spoken: "Balance the fairy scale! " + a + " minus " + b + " equals " + rightBase + " plus what?",
+        interactionType: "custom",
+        leftVal,
+        leftLabel: a + " − " + b,
+        rightBase,
+        startAdded: 0,
+        answer: String(ans),
+        hints: [
+          "First find the left pan: " + a + " − " + b + " = " + leftVal + ".",
+          "Right pan starts at " + rightBase + ". Add crystals until it equals " + leftVal + "!",
+          "Add " + ans + " to balance both pans at " + leftVal + "."
+        ],
+        mount: (stage, q, api) => W3.mountFairyBalance20X(stage, q, api)
+      };
     }
-  }
 
-  // L1: Real Tilting Balance Scale with Weights!
-  function genL1Balance() {
-    const leftTotal = H.pick([300, 400, 500, 600, 750]);
-    const rightBase = H.pick([150, 200, 250, 350]).valueOf();
-    const base = rightBase < leftTotal ? rightBase : 100;
-    const ans = leftTotal - base;
+    if (idx === 4) {
+      // Fix Sunny's tilted scale (too heavy on right!)
+      const a = 240, b = 135, leftVal = a + b, rightBase = 200, ans = leftVal - rightBase;
+      return {
+        sig: "w3-l1-fix-sunny",
+        badge: "Fairy Balance Scale ⚖️",
+        prompt: "Sunny put TOO MUCH on the right pan! Take crystals off to balance!",
+        spoken: "Sunny put too much on the right pan! Take crystals off to balance the scale!",
+        interactionType: "custom",
+        leftVal,
+        leftLabel: a + " + " + b,
+        rightBase,
+        startAdded: ans + 120,
+        answer: String(ans),
+        hints: [
+          "The right pan is heavier than " + leftVal + ". Tap −100 and −10!",
+          "Watch the beam level out as the right total approaches " + leftVal + ".",
+          "Take off 120 so the added weight is " + ans + "."
+        ],
+        mount: (stage, q, api) => W3.mountFairyBalance20X(stage, q, api)
+      };
+    }
+
+    const a = H.randInt(180, 320);
+    const b = H.randInt(110, 240);
+    const leftVal = a + b;
+    const rightBase = Math.floor(a / 100) * 100 + 100;
+    const ans = leftVal - rightBase;
+
     return {
-      sig: "w3l1-" + leftTotal + "-" + base,
+      sig: "w3-l1-" + a + "+" + b,
       badge: "Fairy Balance Scale ⚖️",
-      prompt: "Add weights until the scale is level!",
-      spoken: "Add weights to " + base + " until it balances " + leftTotal + "!",
+      prompt: "Balance the fairy scale: " + a + " + " + b + " = " + rightBase + " + ?",
+      spoken: "Add crystals to balance the fairy scale!",
       interactionType: "custom",
+      leftVal,
+      leftLabel: a + " + " + b,
+      rightBase,
+      startAdded: 0,
       answer: String(ans),
-      leftTotal: leftTotal,
-      rightBase: base,
-      weights: [200, 100, 50, 10],
-      unit: "",
+      storyOpener: idx === 0 ? {
+        artIcon: "crystal",
+        title: "Balance the Fairy Scale!",
+        line: "The equals sign means BOTH pans weigh the same! Add +100 chests, +10 bags, and +1 crystals until the beam turns green!",
+        spoken: "The equals sign means both pans weigh the same! Add crystals until the beam turns green!",
+        cta: "Balance Scale! ⚖️"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Pip's Balance Trick!",
+        text: "Compare " + a + " + " + b + " with " + rightBase + ": add Hundreds first, then Tens, then Ones!",
+        spoken: "Add hundreds first to get close, then tens, then ones!"
+      } : null,
       hints: [
-        "Both pans must equal " + leftTotal + ".",
-        leftTotal + " − " + base + " = " + ans + "!"
+        "Left pan equals " + leftVal + ". Right pan starts at " + rightBase + ".",
+        "Tap +100 chests first until you get close to " + leftVal + "!",
+        "You need " + ans + " more crystals so both pans equal " + leftVal + "."
       ],
-      mount: function (el, q, api) { W.mountWeightScale(el, q, api); }
+      mount: (stage, q, api) => W3.mountFairyBalance20X(stage, q, api)
     };
   }
 
-  // L2: Swiss Number Brick Wall + Big NumPad!
-  function genL2NumberWall() {
-    const botL = H.randInt(25, 130), botM = H.randInt(25, 130), botR = H.randInt(25, 130);
-    const midL = botL + botM, midR = botM + botR, top = midL + midR;
-    const missing = H.pick(["top", "midL", "midR", "botL", "botR"]);
-    const wall = { top, midL, midR, botL, botM, botR, missing };
-    const ans = wall[missing];
-    function brick(k, v) {
-      const m = k === missing;
-      return '<div class="w-24 sm:w-28 h-14 rounded-xl border-3 flex items-center justify-center font-display text-3xl font-bold ' + (m ? 'bg-amber-100 border-dashed border-amber-500 text-amber-800 tap-glow' : 'bg-white border-fuchsia-300 text-purple-950 shadow-sm') + '">' + (m ? '?' : v) + '</div>';
-    }
+  // ---- LEVEL 2: SWISS NUMBER BRICK WALL (Add Up + Subtract Down Reverse Walls!) ----
+  function genL2(diff, idx) {
+    const bL = H.randInt(45, 130);
+    const bM = H.randInt(35, 110);
+    const bR = H.randInt(40, 125);
+    const mL = bL + bM;
+    const mR = bM + bR;
+    const top = mL + mR;
+    const solution = [top, mL, mR, bL, bM, bR];
+
+    // Puzzles 0, 1, 2: Build UP (missing top & middle); Puzzles 3, 4, 5: Reverse wall (missing bottom brick!)
+    const isReverse = idx >= 3;
+    const initial = isReverse
+      ? [top, null, mR, bL, null, bR]
+      : [null, null, mR, bL, bM, bR];
+
     return {
-      sig: "w3l2-" + botL + "-" + botM + "-" + botR + "-" + missing,
+      sig: "w3-l2-" + solution.join("-"),
       badge: "Number Brick Wall 🧱",
-      prompt: "Each brick = sum of the two below! Type ?",
-      spoken: "Each brick equals the two bricks below added together. Type the missing brick!",
+      prompt: isReverse
+        ? "Work backwards to fill the missing bricks!"
+        : "Each brick is the SUM of the two below it!",
+      spoken: isReverse
+        ? "Work backwards to fill the missing bricks in the wall!"
+        : "Each brick equals the two bricks below it added together!",
       interactionType: "custom",
-      answer: String(ans),
-      visualHtml:
-        '<div class="flex flex-col items-center gap-1.5 my-2">' +
-          '<div class="flex gap-1.5">' + brick("top", top) + '</div>' +
-          '<div class="flex gap-1.5">' + brick("midL", midL) + brick("midR", midR) + '</div>' +
-          '<div class="flex gap-1.5">' + brick("botL", botL) + brick("botM", botM) + brick("botR", botR) + '</div>' +
-        '</div>',
+      initial,
+      solution,
+      answer: String(top),
+      storyOpener: idx === 0 ? {
+        artIcon: "owl",
+        title: "The Swiss Number Wall!",
+        line: "Every stone in this castle wall equals the SUM of the two stones holding it up! Tap any stone to see its two supports glow!",
+        spoken: "Every stone equals the sum of the two stones holding it up! Tap a stone to see its supports glow!",
+        cta: "Build the Wall! 🧱"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Going Up & Going Down!",
+        text: "Going UP the wall, you ADD (Left + Right). Going DOWN the wall, you SUBTRACT (Top − Known)!",
+        spoken: "Going up the wall you add. Going down the wall you subtract!"
+      } : null,
       hints: [
-        "Left brick + Right brick = Brick directly above!",
-        "The missing brick is " + ans + "!"
+        "Tap a glowing ? brick to see its two supporting bricks light up in blue!",
+        isReverse ? "Subtract: " + mR + " − " + bR + " gives the middle bottom brick!" : "Add " + bL + " + " + bM + " to get the middle-left brick!",
+        "The full wall top is " + top + " (middle: " + mL + " and " + mR + ")."
       ],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
+      mount: (stage, q, api) => W3.mountSwissBrickWall(stage, q, api)
     };
   }
 
-  function genL3FrogLine() {
-    const forward = Math.random() < 0.6;
-    const start = forward ? H.randInt(120, 380) : H.randInt(450, 790);
-    const delta = H.randInt(112, 265);
-    const target = forward ? start + delta : start - delta;
+  // ---- LEVEL 3: JUMPING FROG NUMBER LINE (Forward & Backward Empty Number Line!) ----
+  function genL3(diff, idx) {
+    const isBack = idx === 3 || idx === 5;
+    let start, target;
+    if (idx === 2) {
+      // Friendly jump across 400!
+      start = 398; target = 443;
+    } else if (isBack) {
+      start = H.randInt(420, 680);
+      target = start - H.randInt(112, 235);
+    } else {
+      start = H.randInt(145, 380);
+      target = start + H.randInt(112, 245);
+    }
+    const delta = target - start;
+
     return {
-      sig: "w3l3-" + start + "-" + target,
-      badge: "Jumping Frog 🐸",
-      prompt: "Hop the frog from " + start + " to " + target + "!",
-      spoken: "Hop the frog from " + start + " to " + target + "!",
+      sig: "w3-l3-" + start + "to" + target,
+      badge: "Jumping Frog Line 🐸",
+      prompt: isBack
+        ? "Hop BACKWARDS from " + start + " to " + target + "!"
+        : "Hop the frog from " + start + " to " + target + "!",
+      spoken: isBack
+        ? "Hop the frog backwards from " + start + " to " + target + "!"
+        : "Hop the frog from " + start + " to " + target + "!",
       interactionType: "custom",
+      start,
+      target,
       answer: String(target),
-      start: start, target: target, dir: forward ? 1 : -1,
-      minLine: Math.min(start, target) - 20, maxLine: Math.max(start, target) + 20,
-      hints: ["Use 100-jumps first, then 10s, then 1s!", "Distance = " + delta + "."],
-      mount: function (el, q, api) { W.mountNumberLineFrog(el, q, api); }
+      storyOpener: idx === 0 ? {
+        artIcon: "star",
+        title: "Frog's Empty Number Line!",
+        line: "You choose the jumps! Hop by +100, +10, and +1 lily pads to reach the golden crown — watch your footprints form!",
+        spoken: "You choose the jumps! Hop by hundreds, tens, and ones to reach the golden crown!",
+        cta: "Let's Hop! 🐸"
+      } : null,
+      strategyCompare: idx === 0 || idx === 2 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Pip's Friendly Jump!",
+        text: idx === 2
+          ? "Jump +2 from 398 to land on friendly 400, then +40 and +3 = +45!"
+          : "Big jumps of " + (isBack ? "−100" : "+100") + " first get you close super fast, then tens and ones!",
+        spoken: idx === 2 ? "Jump plus two to land on friendly four hundred first!" : "Big jumps of one hundred first get you close fast!"
+      } : null,
+      hints: [
+        isBack ? "Use −100 jumps first to get close to " + target + "!" : "Use +100 jumps first to get close to " + target + "!",
+        "Next use " + (isBack ? "−10" : "+10") + " and " + (isBack ? "−1" : "+1") + " hops.",
+        "Total jump from " + start + " to " + target + " is " + (delta > 0 ? "+" + delta : delta) + "."
+      ],
+      mount: (stage, q, api) => W3.mountFrogNumberLine20X(stage, q, api)
     };
   }
 
-  // L4: Part-Whole Tree + Big NumPad!
-  function genL4PartWholeTree() {
-    const p1 = H.randInt(85, 320), p2 = H.randInt(75, 290), whole = p1 + p2;
-    const missTop = Math.random() < 0.4;
-    const ans = missTop ? whole : p2;
+  // ---- LEVEL 4: PART-WHOLE FAIRY TREE (Number Bonds + Fact Family Twins!) ----
+  function genL4(diff, idx) {
+    const wholes = [360, 425, 500, 610, 480, 700];
+    const whole = wholes[(idx || 0) % wholes.length];
+    const partA = H.randInt(120, whole - 110);
+    const partB = whole - partA;
+    const askFactFamily = idx === 0 || idx === 2 || idx === 4;
+
     return {
-      sig: "w3l4-" + p1 + "-" + p2 + "-" + (missTop ? "t" : "p"),
+      sig: "w3-l4-" + whole + "-" + partA,
       badge: "Part-Whole Tree 🌳",
-      prompt: "Type the missing number in the tree!",
-      spoken: missTop ? p1 + " and " + p2 + " make what whole?" : "Whole is " + whole + ", one part is " + p1 + ". Type the other part!",
+      prompt: "Whole is " + whole + ". Left branch has " + partA + ". Fill the right branch!",
+      spoken: "The whole tree is " + whole + ". Left branch has " + partA + ". Fill the right branch!",
       interactionType: "custom",
-      answer: String(ans),
-      visualHtml:
-        '<div class="flex flex-col items-center gap-2 my-2 font-display font-bold">' +
-          '<div class="w-24 h-24 rounded-full border-4 flex items-center justify-center text-3xl ' + (missTop ? 'bg-amber-100 border-dashed border-amber-500 text-amber-800 tap-glow' : 'bg-emerald-100 border-emerald-500 text-emerald-950') + '">' + (missTop ? '?' : whole) + '</div>' +
-          '<div class="text-emerald-500 text-2xl">↙ &nbsp;&nbsp;&nbsp;&nbsp; ↘</div>' +
-          '<div class="flex gap-6">' +
-            '<div class="w-20 h-20 rounded-full bg-fuchsia-100 border-3 border-fuchsia-400 flex items-center justify-center text-3xl text-fuchsia-950">' + p1 + '</div>' +
-            '<div class="w-20 h-20 rounded-full border-3 flex items-center justify-center text-3xl ' + (!missTop ? 'bg-amber-100 border-dashed border-amber-500 text-amber-800 tap-glow' : 'bg-sky-100 border-sky-400 text-sky-950') + '">' + (!missTop ? '?' : p2) + '</div>' +
-          '</div>' +
-        '</div>',
+      whole,
+      partA,
+      askFactFamily,
+      answer: String(partB),
+      storyOpener: idx === 0 ? {
+        artIcon: "strawberry",
+        title: "The Fairy Number-Bond Tree!",
+        line: "The two branches ALWAYS add up to the canopy total! Add fruit baskets to the right branch to make the tree bloom!",
+        spoken: "The two branches always add up to the canopy total! Fill the right branch to make the tree bloom!",
+        cta: "Grow the Tree! 🌳"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "4 Facts in 1 Tree!",
+        text: "One tree gives 4 facts: " + partA + "+" + partB + "=" + whole + ", " + partB + "+" + partA + "=" + whole + ", " + whole + "−" + partA + "=" + partB + ", and " + whole + "−" + partB + "=" + partA + "!",
+        spoken: "One number bond tree gives you two addition facts and two subtraction facts!"
+      } : null,
       hints: [
-        missTop ? "Add both parts: " + p1 + " + " + p2 + "." : "Subtract: " + whole + " − " + p1 + ".",
-        "Answer = " + ans + "!"
+        "Add +100 chests to the right branch until the total is close to " + whole + ".",
+        "Use +10 bags and +1 strawberries to hit " + whole + " exactly!",
+        partA + " + " + partB + " = " + whole + "."
       ],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
+      mount: (stage, q, api) => W3.mountPartWholeTree(stage, q, api)
     };
   }
 
-  // L5: Magic Rule Machine + Big NumPad!
-  function genL5RuleMachine() {
-    const rule = H.pick([15, 25, 30, 50, -15, -20, -30, 7, -7]);
-    const in1 = H.randInt(110, 320), in2 = in1 + H.randInt(20, 60), in3 = in2 + H.randInt(20, 60);
-    const reverse = Math.random() < 0.4;
-    const out3 = in3 + rule;
-    const ans = reverse ? in3 : out3;
+  // ---- LEVEL 5: MAGIC RULE MACHINE (Test Lab + Forward Predict + REVERSE Mode!) ----
+  function genL5(diff, idx) {
+    const configs = [
+      { ruleLabel: "+7",   apply: (x) => x + 7,   inv: (y) => y - 7,   reverse: false, ex: [120, 240, 350], ask: 485 },
+      { ruleLabel: "+15",  apply: (x) => x + 15,  inv: (y) => y - 15,  reverse: false, ex: [100, 230, 410], ask: 560 },
+      { ruleLabel: "−7",   apply: (x) => x - 7,   inv: (y) => y + 7,   reverse: false, ex: [200, 350, 427], ask: 514 },
+      { ruleLabel: "+10",  apply: (x) => x + 10,  inv: (y) => y - 10,  reverse: true,  ex: [135, 260, 388], ask: 520 },
+      { ruleLabel: "+7",   apply: (x) => x + 7,   inv: (y) => y - 7,   reverse: true,  ex: [210, 340, 405], ask: 612 },
+      { ruleLabel: "−20",  apply: (x) => x - 20,  inv: (y) => y + 20,  reverse: true,  ex: [150, 280, 490], ask: 360 }
+    ];
+    const c = configs[(idx || 0) % configs.length];
+    const examples = c.ex.map((x) => ({ inVal: x, outVal: c.apply(x) }));
+    const target = c.reverse ? c.inv(c.ask) : c.apply(c.ask);
+
     return {
-      sig: "w3l5-" + rule + "-" + in3 + "-" + (reverse ? "r" : "f"),
+      sig: "w3-l5-" + idx + "-" + c.ruleLabel,
       badge: "Magic Rule Machine ⚙️",
-      prompt: reverse ? "Run the machine BACKWARD and type ?" : "Find the rule and type the OUT number!",
-      spoken: "Discover the machine rule and type the missing number!",
+      prompt: c.reverse
+        ? "REVERSE! " + c.ask + " came OUT. What went IN?"
+        : "Find the rule! If " + c.ask + " goes IN, what comes OUT?",
+      spoken: c.reverse
+        ? "Run the machine backwards! " + c.ask + " came out. What number went in?"
+        : "Discover the secret rule! If " + c.ask + " goes in, what comes out?",
       interactionType: "custom",
-      answer: String(ans),
-      visualHtml:
-        '<div class="max-w-sm mx-auto bg-white rounded-3xl border-2 border-fuchsia-300 overflow-hidden shadow-sm">' +
-          '<div class="grid grid-cols-2 bg-fuchsia-600 text-white font-display font-bold py-2 text-center text-xl"><span>IN ➡️</span><span>OUT ✨</span></div>' +
-          '<div class="grid grid-cols-2 py-2 text-center font-display text-2xl font-bold border-b border-fuchsia-100"><span>' + in1 + '</span><span>' + (in1 + rule) + '</span></div>' +
-          '<div class="grid grid-cols-2 py-2 text-center font-display text-2xl font-bold border-b border-fuchsia-100"><span>' + in2 + '</span><span>' + (in2 + rule) + '</span></div>' +
-          '<div class="grid grid-cols-2 py-2 text-center font-display text-2xl font-bold bg-amber-50"><span>' + (reverse ? '?' : in3) + '</span><span>' + (reverse ? out3 : '?') + '</span></div>' +
-        '</div>',
+      reverse: c.reverse,
+      ruleLabel: c.ruleLabel,
+      examples,
+      applyRule: c.apply,
+      askIn: c.reverse ? null : c.ask,
+      askOut: c.reverse ? c.ask : null,
+      target,
+      answer: String(target),
+      storyOpener: idx === 0 ? {
+        artIcon: "star",
+        title: "The Magic Rule Machine!",
+        line: "Numbers go IN and come OUT transformed by a secret rule! Test your own numbers, spot the rule, and later run it BACKWARDS!",
+        spoken: "Numbers go in and come out transformed by a secret rule! Test numbers to discover the rule!",
+        cta: "Start Gears! ⚙️"
+      } : null,
+      strategyCompare: idx === 0 || idx === 3 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Forward & Reverse!",
+        text: c.reverse
+          ? "To run a " + c.ruleLabel + " machine backwards, do the OPPOSITE operation!"
+          : "Testing 100 makes any hidden rule jump right out!",
+        spoken: c.reverse ? "To run a machine backwards, do the opposite operation!" : "Testing one hundred makes any hidden rule easy to spot!"
+      } : null,
       hints: [
-        "The secret rule is " + (rule > 0 ? "+" + rule : rule) + "!",
-        "The missing number is " + ans + "!"
+        "Tap ⚙️ Test 100 to watch what the machine does to 100!",
+        "The hidden rule is " + c.ruleLabel + ".",
+        c.reverse ? "Work backwards from " + c.ask + " to get " + target + "." : c.ask + " with rule " + c.ruleLabel + " gives " + target + "."
       ],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
+      mount: (stage, q, api) => W3.mountRuleMachine20X(stage, q, api)
     };
   }
 
-  // L6: Stepping Stones + Big NumPad!
-  function genL6SteppingStones() {
-    const base = H.pick([199, 299, 399, 499, 599, 699, 799, 899, H.randInt(140, 880)]);
-    const mode = H.pick(["before", "after", "between"]);
-    const ans = mode === "before" ? base - 1 : mode === "after" ? base + 1 : base;
-    const stones = mode === "before" ? ["?", String(base), String(base + 1)] : mode === "after" ? [String(base - 1), String(base), "?"] : [String(base - 1), "?", String(base + 1)];
+  // ---- LEVEL 6: STEPPING STONES (Crossing Hundreds, ±7 River Jumps & Fix Broken Stone!) ----
+  function genL6(diff, idx) {
+    if (idx === 4) {
+      // Fix the broken stone!
+      const step = 7;
+      const start = 214;
+      const solution = [0, 1, 2, 3, 4].map((i) => start + i * step);
+      const initial = solution.slice();
+      initial[2] = solution[2] + 3; // broken!
+      return {
+        sig: "w3-l6-fix-" + start,
+        badge: "Stepping Stones 🪨",
+        prompt: "One stone is BROKEN in this +7 river! Tap and fix it!",
+        spoken: "One stepping stone is broken in this plus seven river! Tap it and fix it!",
+        interactionType: "custom",
+        step,
+        initial,
+        solution,
+        fixIndex: 2,
+        answer: String(solution[2]),
+        hints: [
+          "Check each +7 jump from stone to stone: 214 + 7 = 221...",
+          "What is 221 + 7? Tap the third stone!",
+          "221 + 7 = " + solution[2] + "."
+        ],
+        mount: (stage, q, api) => W3.mountSteppingStones20X(stage, q, api)
+      };
+    }
+
+    const presets = [
+      { start: 498, step: 1,   blanks: [1, 3] }, // crosses 500!
+      { start: 340, step: 10,  blanks: [2, 4] },
+      { start: 210, step: 7,   blanks: [2, 4] }, // +7 pattern!
+      { start: 695, step: 1,   blanks: [1, 3] }, // crosses 700!
+      { start: 214, step: 7,   blanks: [2] },
+      { start: 540, step: -10, blanks: [1, 3] }  // backward -10!
+    ];
+    const p = presets[(idx || 0) % presets.length];
+    const solution = [0, 1, 2, 3, 4].map((i) => p.start + i * p.step);
+    const initial = solution.map((v, i) => (p.blanks.includes(i) ? null : v));
+
     return {
-      sig: "w3l6-" + base + "-" + mode,
+      sig: "w3-l6-" + p.start + "-" + p.step,
       badge: "Stepping Stones 🪨",
-      prompt: "Type the missing stone number!",
-      spoken: "Type the 3-digit number that belongs on the missing stone!",
+      prompt: "Fill the missing river stones (jump " + (p.step > 0 ? "+" + p.step : p.step) + ")!",
+      spoken: "Fill the missing stepping stones to help Clover cross the river!",
       interactionType: "custom",
-      answer: String(ans),
-      visualHtml:
-        '<div class="flex justify-center items-center gap-3 my-3 font-display font-bold text-3xl">' +
-          stones.map((s) => '<div class="w-24 h-20 rounded-full border-3 flex items-center justify-center ' + (s === '?' ? 'bg-amber-100 border-dashed border-amber-500 text-amber-800 tap-glow' : 'bg-white border-fuchsia-300 text-purple-950') + '">' + s + '</div>').join('<span class="text-fuchsia-400">→</span>') +
-        '</div>',
-      hints: ["Count forward or backward by 1!", "The missing stone is " + ans + "!"],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
-    };
-  }
-
-  // L7: Spot the Pattern + Big NumPad!
-  function genL7SpotPattern() {
-    const start = H.randInt(115, 425), add = H.pick([11, 12, 15, 19, 21]);
-    const r1 = start + add, r2 = start + 10 + add, r3 = start + 20 + add, r4 = start + 30 + add;
-    return {
-      sig: "w3l7-" + start + "-" + add,
-      badge: "Spot the Pattern 🔍",
-      prompt: "Use the pattern to type the 4th answer!",
-      spoken: "Look at how each row grows by 10, then type the fourth answer!",
-      interactionType: "custom",
-      answer: String(r4),
-      visualHtml:
-        '<div class="max-w-xs mx-auto bg-white rounded-3xl border-2 border-fuchsia-200 p-4 font-display text-2xl font-bold text-purple-950 space-y-1 text-center">' +
-          '<div>' + start + ' + ' + add + ' = <span class="text-emerald-600">' + r1 + '</span></div>' +
-          '<div>' + (start + 10) + ' + ' + add + ' = <span class="text-emerald-600">' + r2 + '</span></div>' +
-          '<div>' + (start + 20) + ' + ' + add + ' = <span class="text-emerald-600">' + r3 + '</span></div>' +
-          '<div class="text-amber-700 bg-amber-50 rounded-xl py-1">' + (start + 30) + ' + ' + add + ' = ?</div>' +
-        '</div>',
-      hints: ["Each answer grows by +10!", r3 + " + 10 = " + r4 + "!"],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
-    };
-  }
-
-  // L8: Boss — Fairy Queen (Produce ANY valid number between low & high that is EVEN/ODD!)
-  function genL8FairyQueenBoss() {
-    const low = H.randInt(200, 600), high = low + 40;
-    const wantEven = Math.random() < 0.5;
-    const sample = low + (wantEven ? (low % 2 === 0 ? 12 : 11) : (low % 2 === 0 ? 11 : 12));
-    return {
-      sig: "w3l8-" + low + "-" + (wantEven ? "e" : "o"),
-      badge: "👑 BOSS: Fairy Queen",
-      prompt: "Type ANY " + (wantEven ? "EVEN" : "ODD") + " number between " + low + " and " + high + "!",
-      spoken: "Unlock the Queen's gate! Type any " + (wantEven ? "even" : "odd") + " number between " + low + " and " + high + "!",
-      interactionType: "custom",
-      answer: String(sample),
-      validate: function (v) {
-        const n = Number(v);
-        return n > low && n < high && (wantEven ? n % 2 === 0 : n % 2 === 1);
-      },
-      visualHtml:
-        '<div class="bg-gradient-to-r from-fuchsia-50 to-purple-50 rounded-3xl p-4 border-2 border-fuchsia-300 text-center max-w-md mx-auto">' +
-          '<div class="text-4xl mb-1">🚪👑</div>' +
-          '<div class="font-display font-bold text-2xl text-purple-950">' + low + ' &lt; ? &lt; ' + high + ' &nbsp;•&nbsp; ' + (wantEven ? 'EVEN' : 'ODD') + '</div>' +
-        '</div>',
+      step: p.step,
+      initial,
+      solution,
+      answer: p.blanks.map((i) => solution[i]).join(","),
+      storyOpener: idx === 0 ? {
+        artIcon: "bunny",
+        title: "Cross the Fairy River!",
+        line: "Some stepping stones washed away! Watch the jump size between stones and rebuild the missing numbers!",
+        spoken: "Some stepping stones washed away! Rebuild the missing numbers so Clover can cross!",
+        cta: "Rebuild Stones! 🪨"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Crossing a Hundred!",
+        text: "Right after 499 comes 500 — the 9s roll over into a brand-new Hundred!",
+        spoken: "Right after four hundred ninety nine comes five hundred!"
+      } : null,
       hints: [
-        "Pick any number bigger than " + low + " and smaller than " + high + ".",
-        "Make sure its last digit is " + (wantEven ? "0, 2, 4, 6, or 8" : "1, 3, 5, 7, or 9") + " (like " + sample + ")!"
+        "Look at the jump badge: every stone changes by " + (p.step > 0 ? "+" + p.step : p.step) + "!",
+        "Tap a glowing ? stone and type the number on the keypad.",
+        "Missing stone(s): " + p.blanks.map((i) => solution[i]).join(" and ") + "."
       ],
-      mount: function (el, q, api) { W.mountNumPad(el, q, api); }
+      mount: (stage, q, api) => W3.mountSteppingStones20X(stage, q, api)
     };
   }
+
+  // ---- LEVEL 7: SPOT THE PATTERN (Swiss Lehrplan 21 Päckchen — Systematic Variation!) ----
+  function genL7(diff, idx) {
+    const bank = [
+      {
+        rows: ["230 + 100 = 330", "240 + 100 = 340", "250 + 100 = 350", "260 + 100 = ?"],
+        target: 360,
+        explainChoices: [
+          { text: "Left grew by +10, so Answer grew by +10!", correct: true },
+          { text: "Answer stayed the same!", correct: false }
+        ]
+      },
+      {
+        rows: ["300 + 200 = 500", "310 + 190 = 500", "320 + 180 = 500", "330 + ? = 500"],
+        target: 170,
+        explainChoices: [
+          { text: "Left +10 and Right −10, so Sum stays 500!", correct: true },
+          { text: "Both numbers grew by +10!", correct: false }
+        ]
+      },
+      {
+        rows: ["450 − 100 = 350", "450 − 110 = 340", "450 − 120 = 330", "450 − 130 = ?"],
+        target: 320,
+        explainChoices: [
+          { text: "Subtracting 10 MORE makes the answer 10 LESS!", correct: true },
+          { text: "Subtracting 10 MORE makes the answer 10 BIGGER!", correct: false }
+        ]
+      },
+      {
+        rows: ["500 − 200 = 300", "510 − 210 = 300", "520 − 220 = 300", "530 − ? = 300"],
+        target: 230,
+        explainChoices: [
+          { text: "Both grew by +10, so the difference stays 300!", correct: true },
+          { text: "The difference grew by +10!", correct: false }
+        ]
+      },
+      {
+        rows: ["107 + 20 = 127", "114 + 20 = 134", "121 + 20 = 141", "128 + 20 = ?"],
+        target: 148,
+        explainChoices: [
+          { text: "Left grew by +7 each row, so Answer grew by +7!", correct: true },
+          { text: "Left grew by +20 each row!", correct: false }
+        ]
+      },
+      {
+        rows: ["600 − 50 = 550", "600 − 60 = 540", "600 − 70 = 530", "600 − 80 = ?"],
+        target: 520,
+        explainChoices: [
+          { text: "Taking away 10 more lowers the answer by 10!", correct: true },
+          { text: "The answer stays 550!", correct: false }
+        ]
+      }
+    ];
+    const item = bank[(idx || 0) % bank.length];
+
+    return {
+      sig: "w3-l7-pack-" + idx,
+      badge: "Spot the Pattern 🔎",
+      prompt: "Watch what changes, then complete Row 4!",
+      spoken: "Look at how the rows change, then complete row four!",
+      interactionType: "custom",
+      rows: item.rows,
+      target: item.target,
+      explainChoices: item.explainChoices,
+      answer: String(item.target),
+      storyOpener: idx === 0 ? {
+        artIcon: "owl",
+        title: "Swiss Pattern Detective!",
+        line: "These 4 equations are a family! Don't just calculate — notice WHAT CHANGES and WHAT STAYS THE SAME from row to row!",
+        spoken: "These four equations are a family! Notice what changes and what stays the same from row to row!",
+        cta: "Spot Patterns! 🔎"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Mathematician's Superpower!",
+        text: "Spotting how one equation changes lets you solve the next row in 1 second without starting over!",
+        spoken: "Spotting how one row changes lets you solve the next row in one second!"
+      } : null,
+      hints: [
+        "Compare Row 1, Row 2, and Row 3 side by side!",
+        "Ask yourself: did the answer go UP, go DOWN, or stay the SAME?",
+        "Row 4's missing number is " + item.target + "."
+      ],
+      mount: (stage, q, api) => W3.mountVariationPattern(stage, q, api)
+    };
+  }
+
+  // ---- LEVEL 8: BOSS — FAIRY QUEEN'S RELATION MAZE (20-Tile Grid Intersection!) ----
+  function genL8(diff, idx) {
+    const digitSum = (n) => Math.floor(n / 100) + Math.floor((n % 100) / 10) + (n % 10);
+    const gates = [
+      {
+        start: 241,
+        rules: [
+          { text: "Greater than 250", test: (n) => n > 250 },
+          { text: "EVEN number", test: (n) => n % 2 === 0 },
+          { text: "Digits add to 11", test: (n) => digitSum(n) === 11 }
+        ]
+      },
+      {
+        start: 401,
+        rules: [
+          { text: "Less than 415", test: (n) => n < 415 },
+          { text: "ODD number", test: (n) => n % 2 === 1 },
+          { text: "Digits add to 8", test: (n) => digitSum(n) === 8 }
+        ]
+      },
+      {
+        start: 521,
+        // 2 keys! Even, > 530, ones digit <= 4 -> 532 and 534!
+        rules: [
+          { text: "Greater than 530", test: (n) => n > 530 },
+          { text: "EVEN number", test: (n) => n % 2 === 0 },
+          { text: "Ones digit ≤ 4", test: (n) => (n % 10) <= 4 && (n % 10) > 0 }
+        ]
+      },
+      {
+        start: 681,
+        rules: [
+          { text: "Greater than 688", test: (n) => n > 688 },
+          { text: "ODD number", test: (n) => n % 2 === 1 },
+          { text: "Tens digit is 9", test: (n) => Math.floor((n % 100) / 10) === 9 },
+          { text: "Less than 693", test: (n) => n < 693 }
+        ]
+      },
+      {
+        start: 741,
+        rules: [
+          { text: "Between 745 and 758", test: (n) => n > 745 && n < 758 },
+          { text: "Ends in 5", test: (n) => n % 10 === 5 },
+          { text: "Greater than 750", test: (n) => n > 750 }
+        ]
+      },
+      {
+        start: 861,
+        // 2 keys! Odd, > 870, ones <= 3 -> 871 and 873!
+        rules: [
+          { text: "Greater than 870", test: (n) => n > 870 },
+          { text: "ODD number", test: (n) => n % 2 === 1 },
+          { text: "Less than 875", test: (n) => n < 875 }
+        ]
+      }
+    ];
+    const g = gates[(idx || 0) % gates.length];
+    const gridNums = Array.from({ length: 20 }, (_, i) => g.start + i);
+    const rules = g.rules.slice(0, 3);
+    const targets = gridNums.filter((n) => rules.every((r) => r.test(n)));
+
+    return {
+      sig: "w3-l8-boss-" + idx + "-" + g.start,
+      badge: "Boss: Fairy Queen 👑",
+      prompt: targets.length > 1
+        ? "Cross out wrong tiles to leave ALL " + targets.length + " royal keys!"
+        : "Cross out wrong tiles to leave the royal key!",
+      spoken: targets.length > 1
+        ? "Cross out numbers that break a rule to leave all " + targets.length + " royal keys!"
+        : "Cross out numbers that break a rule to find the royal key!",
+      interactionType: "custom",
+      gridNums,
+      rules,
+      targets,
+      answer: targets.join(","),
+      storyOpener: idx === 0 ? {
+        artIcon: "unicorn",
+        title: "Boss: Fairy Queen's Maze!",
+        line: "Welcome to the Royal Labyrinth! Cross out every number that breaks one of the Queen's 3 rules until ONLY the secret key stays glowing!",
+        spoken: "Welcome to the Royal Labyrinth! Cross out numbers that break a rule until only the secret key stays glowing!",
+        cta: "Enter the Maze! 👑"
+      } : null,
+      strategyCompare: idx === 0 || idx === 5 ? {
+        artIcon: "owl",
+        title: "Elimination Power!",
+        text: "Start with the rule that crosses out the MOST tiles at once (like > 250 or EVEN) — then the last rule makes the key pop out!",
+        spoken: "Start with the rule that crosses out the most tiles at once!"
+      } : null,
+      hints: [
+        "Start with Rule 1 (" + rules[0].text + ") and tap every tile that breaks it!",
+        "Next check Rule 2 (" + rules[1].text + ") and Rule 3 (" + rules[2].text + ").",
+        "The magic key" + (targets.length > 1 ? "s are " : " is ") + targets.join(" and ") + "!"
+      ],
+      mount: (stage, q, api) => W3.mountFairyQueenMaze(stage, q, api)
+    };
+  }
+
+  function genLevel(level, diff, puzzleIndex) {
+    const idx = puzzleIndex || 0;
+    switch (level) {
+      case 1: return genL1(diff, idx);
+      case 2: return genL2(diff, idx);
+      case 3: return genL3(diff, idx);
+      case 4: return genL4(diff, idx);
+      case 5: return genL5(diff, idx);
+      case 6: return genL6(diff, idx);
+      case 7: return genL7(diff, idx);
+      case 8: return genL8(diff, idx);
+      default: return genL1(diff, idx);
+    }
+  }
+
+  const notebook = { 1: "open", 2: "open", 3: "closed", 4: "closed", 5: "open", 6: "open", 7: "open", 8: "closed" };
 
   global.AMALIA_WORLDS = global.AMALIA_WORLDS || {};
-  global.AMALIA_WORLDS.logic = { genLevel: genLevel, notebook: { 1: "open", 2: "open", 3: "open", 4: "open", 5: "open", 6: "closed", 7: "open", 8: "open" } };
+  global.AMALIA_WORLDS.logic = { id: "logic", genLevel, notebook };
 })(window);
