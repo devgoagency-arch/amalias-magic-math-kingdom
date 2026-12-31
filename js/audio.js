@@ -1,4 +1,4 @@
-/* Amalia's Magic Math Kingdom — Web Audio SFX & English Speech Synthesis */
+/* Amalia's Magic Math Kingdom — Web Audio SFX & Natural English Speech Synthesis */
 (function (global) {
   "use strict";
 
@@ -43,6 +43,30 @@
         tone(659.25, 0.14, "triangle", 0.16, 0.09);
         tone(783.99, 0.22, "sine", 0.18, 0.18);
         break;
+      case "crystal":
+        tone(880, 0.08, "sine", 0.15, 0);
+        tone(1174.66, 0.11, "triangle", 0.14, 0.06);
+        tone(1567.98, 0.18, "sine", 0.12, 0.12);
+        break;
+      case "bundle":
+        tone(440, 0.09, "triangle", 0.16, 0);
+        tone(554.37, 0.1, "triangle", 0.16, 0.08);
+        tone(659.25, 0.12, "triangle", 0.16, 0.16);
+        tone(880, 0.22, "sine", 0.18, 0.24);
+        break;
+      case "unbundle":
+        tone(783.99, 0.08, "triangle", 0.15, 0);
+        tone(622.25, 0.09, "triangle", 0.15, 0.07);
+        tone(493.88, 0.14, "sine", 0.14, 0.14);
+        break;
+      case "snap":
+        tone(620, 0.06, "triangle", 0.16, 0);
+        tone(930, 0.08, "sine", 0.13, 0.04);
+        break;
+      case "pour":
+        tone(340, 0.09, "sine", 0.1, 0);
+        tone(410, 0.09, "sine", 0.1, 0.07);
+        break;
       case "pop":
         tone(680, 0.07, "sine", 0.18, 0);
         tone(1040, 0.09, "triangle", 0.12, 0.04);
@@ -85,8 +109,8 @@
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
     const preferred = [
-      (v) => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Aria|Jenny|Zira|Natural)/i.test(v.name),
-      (v) => /en[-_]GB/i.test(v.lang) && /(Google UK English Female|Libby|Sonia|Martha)/i.test(v.name),
+      (v) => /en[-_]US/i.test(v.lang) && /(Natural|Neural|Samantha|Google US English|Aria|Jenny|Ava|Zira)/i.test(v.name),
+      (v) => /en[-_]GB/i.test(v.lang) && /(Natural|Neural|Google UK English Female|Libby|Sonia|Martha)/i.test(v.name),
       (v) => /en[-_]US/i.test(v.lang),
       (v) => /^en/i.test(v.lang)
     ];
@@ -103,18 +127,36 @@
     } catch (e) {}
   }
 
-  function speak(text, enabled) {
-    if (!enabled || !text || !("speechSynthesis" in window)) return;
+  function cleanForSpeech(text) {
+    return String(text || "")
+      .replace(/[✨🎉🌟🦉🦄🐰🦊🐉💡⭐🍓🐾👑🏆🎁✏️🔊🔇🗣️🤫⛶🔐🗺️⚖️🚂💎🍰🌸⏰🛒📏🧩🪙]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stopSpeak() {
+    if (!("speechSynthesis" in window)) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  function speak(text, enabled, opts) {
+    if (enabled === false || !text || !("speechSynthesis" in window)) return;
+    const clean = cleanForSpeech(text);
+    if (!clean) return;
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text));
+      if (!opts || !opts.queue) window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
       if (!cachedVoice) cachedVoice = pickEnglishVoice();
       if (cachedVoice) u.voice = cachedVoice;
       u.lang = (cachedVoice && cachedVoice.lang) || "en-US";
-      u.rate = 0.96;
-      u.pitch = 1.08;
+      u.rate = (opts && opts.rate) || 0.95;
+      u.pitch = (opts && opts.pitch) || 1.06;
       window.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  function speakQueued(text, enabled) {
+    speak(text, enabled, { queue: true });
   }
 
   function fireConfetti(big) {
@@ -129,5 +171,12 @@
     } catch (e) {}
   }
 
-  global.AMALIA_AUDIO = { playSfx, speak, fireConfetti };
+  global.AMALIA_AUDIO = {
+    playSfx,
+    speak,
+    speakQueued,
+    stopSpeak,
+    fireConfetti,
+    getBestVoice: pickEnglishVoice
+  };
 })(window);

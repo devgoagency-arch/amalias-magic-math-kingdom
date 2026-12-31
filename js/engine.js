@@ -15,6 +15,7 @@
   let renamePetId = null;
   let consecutiveRight = 0;
   let consecutiveWrong = 0;
+  let settingsMenuOpen = false;
 
   // ---- QUEST GENERATION WITH VARIETY & FALLBACK ----
   function fallbackQuestion(worldId, level) {
@@ -44,7 +45,7 @@
     for (let i = 0; i < total; i++) {
       let q = null;
       for (let tries = 0; tries < 18; tries++) {
-        const cand = mod ? mod.genLevel(level, state.adaptiveLevel || 0) : fallbackQuestion(worldId, level);
+        const cand = mod ? mod.genLevel(level, state.adaptiveLevel || 0, i) : fallbackQuestion(worldId, level);
         const sig = cand.sig || (cand.prompt + "|" + cand.answer);
         if (!seen.has(sig) && (tries > 10 || !S.isRecentPuzzleSig(state, sigKey, sig))) {
           q = cand;
@@ -54,7 +55,7 @@
         }
         q = cand;
       }
-      q.notebook = notebookDefault(worldId, level);
+      if (!q.notebook) q.notebook = notebookDefault(worldId, level);
       questions.push(q);
     }
     return questions;
@@ -85,7 +86,8 @@
       chestTaps: 0,
       earnedStars: 0,
       earnedTreats: 0,
-      newMedals: []
+      newMedals: [],
+      openerShownFor: {}
     };
     currentView = "quest";
     S.saveState(state);
@@ -108,31 +110,50 @@
     return Object.values(wp.bestStars).reduce((a, b) => a + (Number(b) || 0), 0);
   }
 
-  // ---- TOP HEADER BAR ----
+  // ---- TOP HEADER BAR (>=72px touch targets; Mute/Voice/Fullscreen/Parent in clean menu) ----
   function renderTopBar() {
     return (
-      '<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b-2 border-purple-100 shadow-sm">' +
+      '<header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b-2 border-purple-200 shadow-sm">' +
         '<div class="max-w-5xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">' +
-          '<button type="button" id="nav-home" class="flex items-center gap-2 text-left">' +
-            '<div class="relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-purple-400 shadow shrink-0">' +
+          '<button type="button" id="nav-home" class="min-h-[72px] flex items-center gap-3 text-left pr-2 rounded-2xl hover:bg-purple-50 transition-colors">' +
+            '<div class="relative w-14 h-14 rounded-2xl overflow-hidden border-3 border-purple-400 shadow shrink-0">' +
               '<img src="./assets/unicorn-avatar.jpg" alt="Amalia" class="w-full h-full object-cover" />' +
-              '<span class="absolute -bottom-1 -right-1 text-lg">' + getEquippedEmoji() + '</span>' +
+              '<span class="absolute -bottom-1 -right-1 text-xl">' + getEquippedEmoji() + '</span>' +
             '</div>' +
             '<div>' +
-              '<div class="font-display font-bold text-lg sm:text-xl text-purple-950 leading-tight">Amalia&apos;s Math Kingdom</div>' +
-              '<div class="text-xs font-bold text-purple-500">2nd Grade Magic Adventure ✨</div>' +
+              '<div class="font-display font-bold text-xl sm:text-2xl text-purple-950 leading-tight">Amalia&apos;s Math Kingdom</div>' +
+              '<div class="text-sm font-bold text-purple-600">2nd Grade Magic Adventure ✨</div>' +
             '</div>' +
           '</button>' +
-          '<div class="flex flex-wrap items-center gap-1.5 sm:gap-2">' +
-            '<div class="px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 font-display font-bold text-amber-900 text-sm sm:text-base">⭐ ' + state.stars + '</div>' +
-            '<div class="px-3 py-1.5 rounded-full bg-rose-100 border border-rose-300 font-display font-bold text-rose-900 text-sm sm:text-base">🍓 ' + (state.sanctuary ? state.sanctuary.treats : 0) + '</div>' +
-            '<button type="button" id="btn-sound" class="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 font-bold text-lg" title="Sound">' + (state.soundEnabled ? "🔊" : "🔇") + '</button>' +
-            '<button type="button" id="btn-voice" class="w-10 h-10 rounded-xl bg-sky-100 text-sky-800 font-bold text-lg" title="Auto Voice">' + (state.autoReadAloud ? "🗣️" : "🤫") + '</button>' +
-            '<button type="button" id="btn-fullscreen" class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-lg" title="Fullscreen">⛶</button>' +
-            '<button type="button" id="btn-parent" class="px-3 h-10 rounded-xl bg-slate-100 text-slate-700 font-display font-bold text-sm border border-slate-200">🔐 Parent</button>' +
+          '<div class="flex items-center gap-2">' +
+            '<div class="min-h-[56px] px-4 py-2 rounded-full bg-amber-100 border-2 border-amber-300 font-display font-bold text-amber-950 text-xl flex items-center gap-1">⭐ ' + state.stars + '</div>' +
+            '<div class="min-h-[56px] px-4 py-2 rounded-full bg-rose-100 border-2 border-rose-300 font-display font-bold text-rose-950 text-xl flex items-center gap-1">🍓 ' + (state.sanctuary ? state.sanctuary.treats : 0) + '</div>' +
+            '<button type="button" id="btn-menu" class="hdr-btn bg-purple-100 border-2 border-purple-300 text-purple-950" aria-label="Menu" title="Menu">⚙️</button>' +
           '</div>' +
         '</div>' +
-      '</header>'
+      '</header>' +
+      (settingsMenuOpen
+        ? '<div class="settings-backdrop" id="settings-backdrop">' +
+            '<div class="bg-white rounded-3xl border-3 border-purple-300 p-6 max-w-md w-full shadow-2xl space-y-3" role="dialog" aria-label="Settings">' +
+              '<div class="flex items-center justify-between mb-2">' +
+                '<h2 class="font-display font-bold text-2xl text-purple-950">⚙️ Kingdom Menu</h2>' +
+                '<button type="button" id="btn-menu-close" class="hdr-btn bg-slate-100 border-2 border-slate-300 text-slate-800">✕</button>' +
+              '</div>' +
+              '<button type="button" id="btn-sound" class="w-full min-h-[72px] px-5 rounded-2xl bg-purple-100 border-2 border-purple-300 text-purple-950 font-display font-bold text-xl flex items-center justify-between">' +
+                '<span>' + (state.soundEnabled ? "🔊 Sound Effects" : "🔇 Sound Effects") + '</span><span>' + (state.soundEnabled ? "ON" : "OFF") + '</span>' +
+              '</button>' +
+              '<button type="button" id="btn-voice" class="w-full min-h-[72px] px-5 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-950 font-display font-bold text-xl flex items-center justify-between">' +
+                '<span>' + (state.autoReadAloud ? "🗣️ Pip Voice" : "🤫 Pip Voice") + '</span><span>' + (state.autoReadAloud ? "ON" : "OFF") + '</span>' +
+              '</button>' +
+              '<button type="button" id="btn-fullscreen" class="w-full min-h-[72px] px-5 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-950 font-display font-bold text-xl flex items-center justify-between">' +
+                '<span>⛶ Fullscreen</span><span>Toggle</span>' +
+              '</button>' +
+              '<button type="button" id="btn-parent" class="w-full min-h-[72px] px-5 rounded-2xl bg-slate-100 border-2 border-slate-300 text-slate-800 font-display font-bold text-xl flex items-center justify-between">' +
+                '<span>🔐 Parent Zone</span><span>PIN</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        : '')
     );
   }
 
@@ -336,7 +357,8 @@
   }
 
   function usesClassicBoard(aq) {
-    return aq.worldId === "regrouping" && aq.level === 1;
+    const q = aq && aq.questions && aq.questions[aq.index];
+    return aq.worldId === "regrouping" && aq.level === 1 && q && q.interactionType === "magic_board";
   }
 
   function mountNotebook(main, aq, q) {
@@ -393,7 +415,7 @@
     setOpen(isOpen, false);
   }
 
-  // ---- QUEST VIEW ----
+  // ---- QUEST VIEW (20X Child-First UX: Story Opener, Pip Voice Everywhere, 3-Step Visual Hints, Strategy Compare) ----
   function renderQuest(main) {
     const aq = activeQuest;
     if (!aq) { currentView = "home"; render(); return; }
@@ -401,53 +423,94 @@
     const q = aq.questions[aq.index];
     const pct = Math.round(((aq.index + (aq.answeredCorrectly ? 1 : 0)) / aq.questions.length) * 100);
     const hints = Array.isArray(q.hints) && q.hints.length ? q.hints : [q.hint || "Take your time — you can do it!"];
+    const Art = global.AMALIA_ART;
+
+    // ---- STORY OPENER (HATSUMON) ----
+    if (q.storyOpener && !aq.openerShownFor[aq.index]) {
+      const op = q.storyOpener;
+      const charIcon = op.artIcon && Art ? Art.icon(op.artIcon, 88, "pip-bob") : '<span class="text-6xl">' + (op.emoji || "🦉") + '</span>';
+      main.innerHTML =
+        '<div class="space-y-4">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<button type="button" id="btn-quit-quest" class="rounded-2xl bg-white border-2 border-purple-200 font-display font-bold text-purple-900">← Levels</button>' +
+            '<span class="px-4 py-2 rounded-full bg-purple-100 text-purple-900 font-display font-bold text-xl">' + world.emoji + ' ' + H.escapeHtml(world.title) + ' • L' + aq.level + '</span>' +
+          '</div>' +
+          (Art ? Art.getWorldScene(world.id) : "") +
+          '<section class="rounded-3xl bg-white border-3 border-purple-300 p-6 sm:p-8 shadow-lg text-center space-y-5 max-w-3xl mx-auto">' +
+            '<div class="flex justify-center">' + charIcon + '</div>' +
+            '<h2 class="font-display font-bold text-3xl text-purple-950">' + H.escapeHtml(op.title || world.title) + '</h2>' +
+            '<p class="font-display font-bold text-2xl text-purple-800 leading-snug">' + H.escapeHtml(op.line) + '</p>' +
+            (op.visualHtml || "") +
+            '<div class="flex flex-wrap justify-center gap-3 pt-2">' +
+              '<button type="button" id="btn-opener-speak" class="hdr-btn bg-sky-100 border-2 border-sky-300 text-sky-950 px-5">🔊 Listen</button>' +
+              '<button type="button" id="btn-opener-go" class="btn-magic min-h-[72px] px-10 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-2xl tap-glow">' + H.escapeHtml(op.cta || "Let's Explore! ✨") + '</button>' +
+            '</div>' +
+          '</section>' +
+        '</div>';
+
+      if (state.autoReadAloud) A.speak(op.spoken || op.line, true);
+      main.querySelector("#btn-quit-quest").addEventListener("click", () => { A.stopSpeak(); currentView = "world"; render(); scrollToTopSafe(); });
+      main.querySelector("#btn-opener-speak").addEventListener("click", () => A.speak(op.spoken || op.line, true));
+      main.querySelector("#btn-opener-go").addEventListener("click", () => {
+        A.playSfx("sparkle", state.soundEnabled);
+        aq.openerShownFor[aq.index] = true;
+        render();
+      });
+      return;
+    }
 
     const bossBanner = aq.isBoss
-      ? '<div class="boss-banner p-3.5 flex items-center justify-between gap-3">' +
-          '<div class="flex items-center gap-3"><span class="text-4xl">' + world.bossEmoji + '</span><div><div class="text-xs font-extrabold uppercase text-amber-200">Friendly Boss Challenge</div><div class="font-display font-bold text-xl">' + world.bossName + '</div></div></div>' +
-          '<div class="font-display font-bold text-lg bg-white/20 px-3 py-1 rounded-xl">Round ' + (aq.index + 1) + '/' + aq.questions.length + '</div>' +
+      ? '<div class="boss-banner p-4 flex items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-3"><span class="text-5xl">' + world.bossEmoji + '</span><div><div class="text-base font-extrabold uppercase text-amber-200">Friendly Boss</div><div class="font-display font-bold text-2xl">' + world.bossName + '</div></div></div>' +
+          '<div class="font-display font-bold text-2xl bg-white/20 px-4 py-2 rounded-2xl">Round ' + (aq.index + 1) + '/' + aq.questions.length + '</div>' +
         '</div>'
       : '';
+
+    const pipAvatar = Art ? Art.icon("owl", 56, "pip-bob") : '<span class="text-3xl">🦉</span>';
+    const stageTheme = Art ? Art.worldThemeClass(world.id) : "";
 
     main.innerHTML =
       '<div class="space-y-4">' +
         '<div class="quest-toolbar flex items-center justify-between gap-2">' +
-          '<button type="button" id="btn-quit-quest" class="px-4 py-2 rounded-2xl bg-white border-2 border-purple-200 font-display font-bold text-purple-800">← Levels</button>' +
+          '<button type="button" id="btn-quit-quest" class="rounded-2xl bg-white border-2 border-purple-200 font-display font-bold text-purple-900">← Levels</button>' +
           '<div class="flex-1 mx-2">' +
-            '<div class="flex justify-between text-xs font-extrabold text-purple-700 mb-1"><span>' + world.emoji + ' ' + world.title + ' • L' + aq.level + '</span><span>Puzzle ' + (aq.index + 1) + ' of ' + aq.questions.length + '</span></div>' +
-            '<div class="h-3 rounded-full bg-purple-100 overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style="width:' + pct + '%"></div></div>' +
+            '<div class="flex justify-between text-base font-extrabold text-purple-800 mb-1"><span>' + world.emoji + ' ' + world.title + ' • L' + aq.level + '</span><span>' + (aq.index + 1) + ' / ' + aq.questions.length + '</span></div>' +
+            '<div class="h-4 rounded-full bg-purple-100 overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style="width:' + pct + '%"></div></div>' +
           '</div>' +
           '<button type="button" id="btn-notebook" class="nb-toggle"' + (usesClassicBoard(aq) ? '' : ' aria-controls="magic-notebook" aria-expanded="false"') + '>' +
-            '<span>✏️ ' + (usesClassicBoard(aq) ? 'Magic Board' : 'Magic Notebook') + '</span>' +
+            '<span>✏️ ' + (usesClassicBoard(aq) ? 'Board' : 'Notebook') + '</span>' +
             (usesClassicBoard(aq) ? '' : '<small class="nb-button-state">Open</small>') +
           '</button>' +
         '</div>' +
+        (Art ? Art.getWorldScene(world.id) : "") +
         bossBanner +
 
-        // Animated Guide + 1-line instruction + Speaker + 3-Step Hint
-        '<div class="guide-card p-4 space-y-2">' +
-          '<div class="flex items-start justify-between gap-3">' +
-            '<div class="flex items-start gap-3">' +
-              '<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center text-2xl shrink-0">🦉</div>' +
+        // Animated Pip Guide + 1-line Prompt (>=22px) + 72px Speaker + 72px Hint
+        '<div class="guide-card p-4 space-y-3">' +
+          '<div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">' +
+            '<div class="flex items-center gap-3">' +
+              '<div id="pip-badge" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shrink-0 shadow-md">' + pipAvatar + '</div>' +
               '<div>' +
-                '<span class="inline-block text-xs font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 mb-1">' + H.escapeHtml(q.badge || "Magic Quest") + '</span>' +
-                '<div class="font-display font-bold text-xl sm:text-2xl text-purple-950 leading-snug">' + H.escapeHtml(q.prompt) + '</div>' +
+                '<div class="font-display font-bold quest-prompt-text text-purple-950">' + H.escapeHtml(q.prompt) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="flex flex-col sm:flex-row gap-2 shrink-0">' +
-              '<button type="button" id="btn-speak-q" class="w-12 h-12 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-900 text-2xl flex items-center justify-center" title="Listen">🔊</button>' +
-              '<button type="button" id="btn-hint-q" class="px-3 h-12 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-900 font-display font-bold text-sm">💡 Hint</button>' +
+            '<div class="flex gap-2 shrink-0">' +
+              '<button type="button" id="btn-speak-q" class="rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-950 flex items-center justify-center" aria-label="Listen" title="Listen">🔊</button>' +
+              '<button type="button" id="btn-hint-q" class="px-4 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-950 font-display font-bold flex items-center justify-center" aria-label="Hint" title="Hint">💡</button>' +
             '</div>' +
           '</div>' +
-          '<div id="quest-feedback" class="hidden rounded-2xl p-3 font-bold text-sm"></div>' +
+          '<div id="quest-feedback" class="hidden rounded-2xl p-4 font-bold quest-feedback-text"></div>' +
         '</div>' +
 
         // Interactive Stage
-        '<div id="quest-stage" class="bg-white/95 rounded-3xl border-2 border-purple-200 p-4 sm:p-5 shadow-sm"></div>' +
+        '<div id="quest-stage" class="rounded-3xl border-3 p-4 sm:p-5 shadow-sm ' + stageTheme + '"></div>' +
 
-        // Next Button (shown once answered correctly)
+        // Strategy Compare (Neriage) container
+        '<div id="strategy-compare-wrap" class="hidden"></div>' +
+
+        // Next Button
         '<div id="quest-next-wrap" class="hidden text-center">' +
-          '<button type="button" id="btn-next-q" class="btn-magic px-10 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-2xl">' +
+          '<button type="button" id="btn-next-q" class="btn-magic min-h-[72px] px-10 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-2xl">' +
             (aq.index + 1 < aq.questions.length ? 'Next Puzzle →' : 'Open Treasure Chest! 🎁') +
           '</button>' +
         '</div>' +
@@ -456,19 +519,38 @@
     const fb = main.querySelector("#quest-feedback");
     const stage = main.querySelector("#quest-stage");
     const nextWrap = main.querySelector("#quest-next-wrap");
+    const compareWrap = main.querySelector("#strategy-compare-wrap");
 
     function showFeedback(text, kind) {
-      fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-300", "bg-amber-50", "text-amber-900", "border-amber-300");
+      fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-900", "border-emerald-400", "bg-amber-50", "text-amber-950", "border-amber-400");
       fb.classList.add("border-2");
-      if (kind === "good") fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-300");
-      else fb.classList.add("bg-amber-50", "text-amber-900", "border-amber-300");
+      if (kind === "good") fb.classList.add("bg-emerald-50", "text-emerald-900", "border-emerald-400");
+      else fb.classList.add("bg-amber-50", "text-amber-950", "border-amber-400");
       fb.textContent = text;
+    }
+
+    function renderStrategyCompare(sc) {
+      if (!sc) return;
+      const petIcon = sc.artIcon && Art ? Art.icon(sc.artIcon, 56) : '<span class="text-4xl">' + (sc.emoji || "🦉") + '</span>';
+      compareWrap.innerHTML =
+        '<div class="rounded-3xl bg-indigo-50 border-3 border-indigo-300 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-sm">' +
+          '<div class="shrink-0">' + petIcon + '</div>' +
+          '<div class="flex-1 text-center sm:text-left">' +
+            '<div class="font-display font-bold text-xl text-indigo-950">' + H.escapeHtml(sc.title || "How Pip solved it too!") + '</div>' +
+            '<div class="font-display font-bold text-2xl text-indigo-800 mt-1">' + H.escapeHtml(sc.text) + '</div>' +
+          '</div>' +
+          '<button type="button" id="btn-sc-speak" class="hdr-btn bg-white border-2 border-indigo-300 text-indigo-950 shrink-0">🔊</button>' +
+        '</div>';
+      compareWrap.classList.remove("hidden");
+      compareWrap.querySelector("#btn-sc-speak").addEventListener("click", () => A.speak(sc.spoken || sc.text, true));
     }
 
     const api = {
       playSfx: (name) => A.playSfx(name, state.soundEnabled),
       speak: (txt) => A.speak(txt, state.autoReadAloud),
-      pass: (customMsg) => {
+      speakAlways: (txt) => A.speak(txt, true),
+      showHandDemo: (fromEl, toEl, opts) => W.showHandDemo && W.showHandDemo(fromEl, toEl, opts),
+      pass: (customMsg, opts) => {
         if (aq.answeredCorrectly) return;
         aq.answeredCorrectly = true;
         if (!aq.hadWrongOnCurrent) {
@@ -477,13 +559,14 @@
           consecutiveWrong = 0;
           if (consecutiveRight >= 4) { state.adaptiveLevel = Math.min(1, (state.adaptiveLevel || 0) + 1); consecutiveRight = 0; }
         }
-        const msg = customMsg || H.pick(["Woohoo, Amalia! Spot on! ✨", "Brilliant math magic! 🌟", "You nailed it, Amalia! 🎉", "Super smart thinking! 🦉"]);
+        const msg = customMsg || H.pick(["Woohoo, Amalia! Spot on!", "Brilliant math magic!", "You nailed it, Amalia!", "Super smart thinking!"]);
         showFeedback("✨ " + msg, "good");
         A.playSfx("correct", state.soundEnabled);
         A.fireConfetti(false);
         A.speak(msg, state.autoReadAloud);
+        const sc = (opts && opts.strategyCompare) || q.strategyCompare;
+        if (sc) renderStrategyCompare(sc);
         nextWrap.classList.remove("hidden");
-        // Save per-puzzle progress
         const key = aq.worldId + "-" + aq.level;
         state.questProgress[key] = { worldId: aq.worldId, level: aq.level, index: aq.index + 1, correct: aq.correct };
         S.saveState(state);
@@ -496,12 +579,15 @@
         const stepIdx = Math.min(aq.hintStep, hints.length - 1);
         const hText = customHint || hints[stepIdx];
         aq.hintStep = Math.min(aq.hintStep + 1, hints.length - 1);
-        showFeedback("💡 Fairy Hint (Step " + (stepIdx + 1) + "/" + hints.length + "): " + hText, "hint");
+        showFeedback("💡 " + hText, "hint");
         A.playSfx("wrong", state.soundEnabled);
+        A.speak(hText, state.autoReadAloud);
+        if (typeof q.onHintStep === "function") {
+          try { q.onHintStep(stepIdx, stage, api); } catch (e) {}
+        }
       }
     };
 
-    // Mount the right interactive mode
     if (q.interactionType === "custom" && typeof q.mount === "function") {
       q.mount(stage, q, api);
     } else if (q.interactionType === "drag") {
@@ -509,27 +595,26 @@
     } else if (q.interactionType === "bubbles") {
       W.mountBubbles(stage, q, api);
     } else if (q.interactionType === "magic_board") {
-      const choicesHtml = q.choices.map((c) =>
-        '<button type="button" class="choice-btn choice-btn-xl bg-white border-3 border-purple-300 text-purple-950 px-3" data-choice="' + H.escapeHtml(c) + '">' + H.escapeHtml(c) + '</button>'
-      ).join("");
       stage.innerHTML =
-        '<div class="space-y-3">' +
+        '<div class="space-y-4">' +
           (q.visualHtml || "") +
-          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' + choicesHtml + '</div>' +
+          '<div id="mb-np-host"></div>' +
           (usesClassicBoard(aq) ? '<div id="mb-host"></div>' : '') +
         '</div>';
-      if (usesClassicBoard(aq)) W.mountMagicBoard(stage.querySelector("#mb-host"), { helperBlocksHtml: q.helperBlocksHtml });
-      stage.querySelectorAll(".choice-btn").forEach((b) => b.addEventListener("click", () => {
-        if (b.disabled || aq.answeredCorrectly) return;
-        if (String(b.dataset.choice) === String(q.answer)) {
-          b.classList.add("bg-emerald-500", "text-white", "border-emerald-600");
-          api.pass();
-        } else {
-          b.disabled = true;
-          b.classList.add("animate-soft-shake", "opacity-40");
-          api.softWrong();
+      if (Art) Art.wireCPAInteractions(stage, api);
+      W.mountInlineNumPad(stage.querySelector("#mb-np-host"), {
+        prefix: q.prefix || "",
+        suffix: q.suffix || "",
+        allowColon: !!q.allowColon,
+        onPlaySfx: (s) => api.playSfx(s),
+        onEmpty: () => api.softWrong("Type your answer on the keypad!"),
+        onSubmit: (v) => {
+          const cleanAns = String(q.answer).replace(/[^0-9:]/g, "");
+          if (v === String(q.answer) || v === cleanAns) api.pass("Awesome! " + v + " is right!");
+          else api.softWrong();
         }
-      }));
+      });
+      if (usesClassicBoard(aq)) W.mountMagicBoard(stage.querySelector("#mb-host"), { helperBlocksHtml: q.helperBlocksHtml });
     } else {
       const choicesHtml = q.choices.map((c) =>
         '<button type="button" class="choice-btn choice-btn-xl bg-white border-3 border-purple-300 text-purple-950 px-4" data-choice="' + H.escapeHtml(c) + '">' + H.escapeHtml(c) + '</button>'
@@ -550,29 +635,37 @@
 
     mountNotebook(main, aq, q);
 
-    main.querySelector("#btn-quit-quest").addEventListener("click", () => { currentView = "world"; render(); scrollToTopSafe(); });
+    main.querySelector("#btn-quit-quest").addEventListener("click", () => { A.stopSpeak(); currentView = "world"; render(); scrollToTopSafe(); });
     main.querySelector("#btn-speak-q").addEventListener("click", () => A.speak(q.spoken || q.prompt, true));
     main.querySelector("#btn-hint-q").addEventListener("click", () => {
       const stepIdx = Math.min(aq.hintStep, hints.length - 1);
-      showFeedback("💡 Fairy Hint (Step " + (stepIdx + 1) + "/" + hints.length + "): " + hints[stepIdx], "hint");
+      const hText = hints[stepIdx];
+      showFeedback("💡 " + hText, "hint");
       aq.hintStep = Math.min(aq.hintStep + 1, hints.length - 1);
       A.playSfx("hop", state.soundEnabled);
-    });
-    main.querySelector("#btn-next-q").addEventListener("click", () => {
-      if (aq.index + 1 < aq.questions.length) {
-        aq.index++;
-        aq.notebookDrawing = null;
-        aq.answeredCorrectly = false;
-        aq.hadWrongOnCurrent = false;
-        aq.hintStep = 0;
-        render();
-        scrollToTopSafe();
-      } else {
-        finishQuestToChest();
+      A.speak(hText, true);
+      if (typeof q.onHintStep === "function") {
+        try { q.onHintStep(stepIdx, stage, api); } catch (e) {}
       }
     });
 
-    if (state.autoReadAloud) A.speak(q.spoken || q.prompt, true);
+    main.querySelector("#btn-next-q").addEventListener("click", () => {
+      A.stopSpeak();
+      aq.index++;
+      aq.answeredCorrectly = false;
+      aq.hadWrongOnCurrent = false;
+      aq.hintStep = 0;
+      if (aq.index >= aq.questions.length) {
+        finishQuestToChest();
+      } else {
+        render();
+        scrollToTopSafe();
+      }
+    });
+
+    if (state.autoReadAloud) {
+      A.speak(q.spoken || q.prompt, true);
+    }
   }
 
   function finishQuestToChest() {
@@ -964,19 +1057,33 @@
     const app = document.getElementById("app");
     if (!app) return;
     if (notebookController) { notebookController.destroy(); notebookController = null; }
+    document.querySelectorAll(".amalia-hand-demo").forEach((el) => el.remove());
     app.innerHTML = renderTopBar() + '<main id="main-content" class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-12"></main>';
     const main = document.getElementById("main-content");
 
-    app.querySelector("#nav-home").addEventListener("click", () => { currentView = "home"; parentUnlocked = false; render(); scrollToTopSafe(); });
-    app.querySelector("#btn-sound").addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; S.saveState(state); render(); });
-    app.querySelector("#btn-voice").addEventListener("click", () => { state.autoReadAloud = !state.autoReadAloud; S.saveState(state); render(); });
-    app.querySelector("#btn-fullscreen").addEventListener("click", () => {
-      try {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-        else document.exitFullscreen();
-      } catch (e) {}
-    });
-    app.querySelector("#btn-parent").addEventListener("click", () => { currentView = "parent"; render(); scrollToTopSafe(); });
+    app.querySelector("#nav-home").addEventListener("click", () => { A.stopSpeak(); settingsMenuOpen = false; currentView = "home"; parentUnlocked = false; render(); scrollToTopSafe(); });
+    app.querySelector("#btn-menu").addEventListener("click", () => { settingsMenuOpen = !settingsMenuOpen; render(); });
+    if (settingsMenuOpen) {
+      const bd = app.querySelector("#settings-backdrop");
+      if (bd) bd.addEventListener("click", (e) => { if (e.target === bd) { settingsMenuOpen = false; render(); } });
+      const btnClose = app.querySelector("#btn-menu-close");
+      if (btnClose) btnClose.addEventListener("click", () => { settingsMenuOpen = false; render(); });
+      const btnSound = app.querySelector("#btn-sound");
+      if (btnSound) btnSound.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; S.saveState(state); render(); });
+      const btnVoice = app.querySelector("#btn-voice");
+      if (btnVoice) btnVoice.addEventListener("click", () => { state.autoReadAloud = !state.autoReadAloud; S.saveState(state); render(); });
+      const btnFs = app.querySelector("#btn-fullscreen");
+      if (btnFs) btnFs.addEventListener("click", () => {
+        settingsMenuOpen = false;
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        } catch (e) {}
+        render();
+      });
+      const btnParent = app.querySelector("#btn-parent");
+      if (btnParent) btnParent.addEventListener("click", () => { settingsMenuOpen = false; currentView = "parent"; render(); scrollToTopSafe(); });
+    }
 
     switch (currentView) {
       case "home": renderHome(main); break;
@@ -1021,5 +1128,6 @@
     setView(v) { currentView = v; render(); }
   };
 
+  if (global.AMALIA_ART) global.AMALIA_ART.ensureSprites();
   render();
 })(window);

@@ -375,7 +375,6 @@
         (q.visualHtml || "") +
         '<div class="flex flex-col items-center gap-2">' +
           '<div id="drop-zone" class="drop-target px-8 py-4 flex items-center justify-center font-display text-2xl font-bold text-purple-500">Drop or Tap Here ✨</div>' +
-          '<p class="text-xs font-bold text-purple-500">Drag a magic tile or tap a tile then tap the glowing box!</p>' +
         '</div>' +
         '<div class="flex flex-wrap items-center justify-center gap-3">' + choicesHtml + '</div>' +
       '</div>';
@@ -1302,7 +1301,6 @@
       container.innerHTML =
         '<div class="space-y-3 text-center">' +
           '<div class="font-display text-xl font-bold text-purple-900">Left to share: <span class="text-fuchsia-600 text-2xl">' + remaining + '</span> ' + (q.itemEmoji || "🍓") + '</div>' +
-          '<p class="text-xs font-bold text-purple-500">Tap any plate to place 1 treat (or tap Deal 1 to All!)</p>' +
           '<div class="flex flex-wrap justify-center gap-3">' + platesHtml + '</div>' +
           '<div class="flex flex-wrap justify-center gap-2">' +
             '<button type="button" id="eq-deal-all" class="btn-magic px-5 py-2 bg-amber-400 text-amber-950 text-base">Deal 1 to Each ✨</button>' +
