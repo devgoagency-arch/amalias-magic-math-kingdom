@@ -496,25 +496,29 @@ svg.world-scene { display: block; height: 104px; }
 /* Sticky primary action: stays at the bottom of the visible play area */
 /* Fixed (viewport) so the Check is visible even before scrolling down to it.
    Centered over the play column; shifted left when the landscape notebook takes the right 40%. */
-#quest-stage .sticky-check {
+#quest-stage .check-slot { display: none; margin: 0 auto; }
+#quest-stage .sticky-check.check-floating {
   position: fixed;
   bottom: 12px;
-  left: 0;
-  right: 0;
-  margin-left: auto;
-  margin-right: auto;
+  left: max(16px, calc((100vw - 64rem) / 2 + 20px));
+  right: auto;
+  margin-left: 0;
+  margin-right: 0;
   z-index: 22;
-  width: min(384px, calc(100vw - 32px));
+  width: auto;
+  min-width: 220px;
+  max-width: min(384px, calc(100vw - 32px));
 }
-#quest-stage:has(.sticky-check) { padding-bottom: 92px; }
-#quest-stage .sticky-check::before { content: none; }
+#quest-stage:has(.check-floating) { padding-bottom: 92px; }
+#quest-stage .sticky-check.check-floating::before { content: none; }
 @media (orientation: portrait) {
-  #main-content.notebook-open #quest-stage .sticky-check { bottom: calc(40vh + 12px); }
+  #main-content.notebook-open #quest-stage .sticky-check.check-floating { bottom: calc(40vh + 12px); }
 }
 @media (orientation: landscape) {
-  #main-content.notebook-open #quest-stage .sticky-check {
+  #main-content.notebook-open #quest-stage .sticky-check.check-floating {
     right: 40%;
-    width: min(384px, calc(60vw - 32px));
+    width: auto;
+    max-width: min(384px, calc(60vw - 32px));
   }
 }
 
@@ -553,5 +557,55 @@ svg.world-scene { display: block; height: 104px; }
 }
 
 @keyframes pcGlow { 0%,100% { filter: drop-shadow(0 0 0 rgba(217,70,239,0)); } 50% { filter: drop-shadow(0 0 12px rgba(217,70,239,.85)); } }
-#quest-stage .sticky-check { background-color: #10b981; }
-#quest-stage button.sticky-check { box-shadow: 0 5px 0 rgba(6, 95, 70, 0.35), 0 0 0 6px rgba(255,255,255,0.92); }
+#quest-stage .sticky-check.check-floating { background-color: #10b981; }
+#quest-stage button.sticky-check.check-floating { box-shadow: 0 5px 0 rgba(6, 95, 70, 0.35), 0 0 0 6px rgba(255,255,255,0.92); }
+
+
+/* v17b: Check docked under its own scrollable stage when its place is below the fold */
+#quest-stage.stage-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+#quest-stage .check-slot { display: none; }
+.check-dock {
+  display: flex;
+  justify-content: center;
+  padding: 8px 4px 4px;
+}
+.check-dock .sticky-check {
+  width: auto;
+  min-width: 240px;
+  max-width: 100%;
+}
+
+
+/* v17c: toolbar Check mirror, shown only while the real Check is below the visible play area */
+.check-proxy {
+  min-height: 64px;
+  padding: 6px 18px;
+  border-radius: 18px;
+  background: linear-gradient(to right, #10b981, #14b8a6);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(6, 95, 70, 0.35);
+  flex-shrink: 1;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.check-proxy[hidden] { display: none; }
+
+/* Kid touch targets and text size in shared UI */
+#magic-notebook .mb-color, .magic-notebook .mb-color { width: 64px; height: 64px; }
+#mb-eraser, #mb-undo, #mb-clear { min-height: 64px; font-size: 20px; }
+#btn-notebook-close { min-width: 64px; min-height: 64px; font-size: 24px; }
+/* World controls that were just under 64px (classes owned by world files, sized here) */
+.cal-day, #cal-p7, #cal-p1, #cal-reset { min-height: 64px !important; }
+#quest-stage button.min-h-\[56px\] { min-height: 64px !important; }
+.nb-toggle { min-height: 64px; font-size: 20px; }
+.nb-toggle small, .nb-toggle .nb-button-state { font-size: 16px; }
+.quest-toolbar .text-base { font-size: 20px; }

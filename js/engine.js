@@ -1056,22 +1056,106 @@
   // ---- MAIN RENDER ----
   // ---- Sticky primary action (Check) so it stays visible while scrolling the stage ----
   let checkObserver = null;
+  let checkScrollBound = false;
+  let checkRaf = 0;
+  let checkSettle1 = 0;
+  let checkSettle2 = 0;
   function markCheckButtons(stage) {
     const btns = Array.from(stage.querySelectorAll("button"));
-    btns.forEach((b) => b.classList.remove("sticky-check"));
+    const oldDock = stage.nextElementSibling && stage.nextElementSibling.classList.contains("check-dock") ? stage.nextElementSibling : null;
+    if (oldDock) btns.push(...oldDock.querySelectorAll("button"));
+    btns.forEach((b) => b.classList.remove("sticky-check", "check-floating"));
     const isCheck = (b) => {
+      if (b.disabled || b.getAttribute("aria-disabled") === "true") return false;
       if (b.id === "np-submit") return true;
-      const t = (b.textContent || "").trim();
+      const t = (b.textContent || "").replace(/\s+/g, " ").trim();
+      if (!/[a-z]/i.test(t)) return false; // a lone check mark is a piece badge, not the Check button
+      if (b.getBoundingClientRect().height > 110) return false;
       return /\bcheck\b/i.test(t) || (/✓/.test(t) && !/next/i.test(t));
     };
     const nextWrapEl = document.getElementById("quest-next-wrap");
     const solved = !!(nextWrapEl && !nextWrapEl.classList.contains("hidden"));
     const hits = solved ? [] : btns.filter(isCheck);
-    // Prefer the last matching button (usually the main action under the mechanic).
     if (hits.length) hits[hits.length - 1].classList.add("sticky-check");
+    updateCheckFloat();
+    // Layout can settle after mount (fonts, images, world animations): recheck soon after.
+    clearTimeout(checkSettle1); clearTimeout(checkSettle2);
+    checkSettle1 = setTimeout(scheduleCheckFloat, 350);
+    checkSettle2 = setTimeout(scheduleCheckFloat, 1100);
+  }
+  function visibleBottom() {
+    let bottom = window.innerHeight;
+    const main = document.getElementById("main-content");
+    if (main && main.classList.contains("notebook-open") && window.innerHeight >= window.innerWidth) {
+      const nb = document.querySelector("#magic-notebook, .magic-notebook, #notebook-panel");
+      if (nb) { const r = nb.getBoundingClientRect(); if (r.height > 0 && r.top > 0 && r.top < bottom) bottom = r.top; }
+      else bottom -= window.innerHeight * 0.4;
+    }
+    return bottom;
+  }
+  // The Check stays in normal flow (never covers the mechanic). When its place is
+  // below the visible play area, a matching Check appears in the top toolbar,
+  // which is always on screen, and pressing it presses the real Check.
+  function ensureProxy(stage) {
+    let proxy = document.getElementById("check-proxy");
+    if (proxy) return proxy;
+    const nb = document.getElementById("btn-notebook");
+    if (!nb || !nb.parentNode) return null;
+    proxy = document.createElement("button");
+    proxy.type = "button";
+    proxy.id = "check-proxy";
+    proxy.className = "btn-magic check-proxy";
+    proxy.hidden = true;
+    proxy.addEventListener("click", () => {
+      const real = document.querySelector(".sticky-check");
+      if (real && !real.disabled) real.click();
+      scheduleCheckFloat();
+    });
+    nb.parentNode.insertBefore(proxy, nb);
+    return proxy;
+  }
+  function updateCheckFloat() {
+    const stage = document.getElementById("quest-stage");
+    if (!stage) return;
+    // Clean up any leftover slot from earlier versions of this helper.
+    stage.querySelectorAll(".check-slot").forEach((sl) => sl.remove());
+    const btn = stage.querySelector(".sticky-check");
+    const proxy = ensureProxy(stage);
+    if (!proxy) return;
+    if (!btn || btn.disabled) { proxy.hidden = true; return; }
+    const br = btn.getBoundingClientRect();
+    const limit = visibleBottom() - 4;
+    const offscreen = br.height > 0 && (br.bottom > limit + 1 || br.top < 0);
+    if (offscreen) {
+      const label = (btn.textContent || "").replace(/\s+/g, " ").trim() || "Check ✓";
+      if (proxy.textContent !== label) proxy.textContent = label;
+      proxy.hidden = false;
+    } else {
+      proxy.hidden = true;
+    }
+  }
+  function scheduleCheckFloat() {
+    if (checkRaf) return;
+    checkRaf = requestAnimationFrame(() => { checkRaf = 0; updateCheckFloat(); });
   }
   function pinCheckButtons(stage) {
     if (checkObserver) { checkObserver.disconnect(); checkObserver = null; }
+    if (!checkScrollBound) {
+      checkScrollBound = true;
+      const mainEl = document.getElementById("main-content");
+      if (mainEl && typeof MutationObserver !== "undefined") {
+        new MutationObserver(scheduleCheckFloat).observe(mainEl, { attributes: true, attributeFilter: ["class"] });
+      }
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(scheduleCheckFloat);
+        ro.observe(document.body);
+      }
+      window.addEventListener("load", scheduleCheckFloat);
+      setTimeout(scheduleCheckFloat, 400);
+      setTimeout(scheduleCheckFloat, 1200);
+      window.addEventListener("scroll", scheduleCheckFloat, { passive: true, capture: true });
+      window.addEventListener("resize", scheduleCheckFloat);
+    }
     if (!stage) return;
     markCheckButtons(stage);
     if (typeof MutationObserver === "undefined") return;
