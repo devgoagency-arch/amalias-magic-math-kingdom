@@ -1,9 +1,16 @@
-const CACHE_NAME = "amalia-math-v11";
+const CACHE_NAME = "amalia-math-v12";
 const ASSETS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/supabase-config.js",
+  "/css/kingdom.css",
+  "/js/state.js",
+  "/js/audio.js",
+  "/js/widgets.js",
+  "/js/engine.js",
+  "/js/worlds/w1_regrouping.js",
+  "/js/worlds/w2_number_builder.js",
   "/assets/unicorn-avatar.jpg",
   "/assets/kingdom-hero.jpg"
 ];
@@ -34,8 +41,6 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   if (isPageRequest(request)) {
-    // Page: always try the network first (bypassing the HTTP cache) so a new version shows up right away;
-    // fall back to the cached copy only when offline.
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then((res) => {
@@ -50,7 +55,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Everything else: network first, cache fallback for offline.
   event.respondWith(
     fetch(request)
       .then((res) => {
