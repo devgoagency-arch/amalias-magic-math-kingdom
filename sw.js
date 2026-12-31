@@ -1,4 +1,4 @@
-const CACHE_NAME = "amalia-math-v12";
+const CACHE_NAME = "amalia-math-v13";
 const ASSETS = [
   "/",
   "/index.html",
@@ -11,6 +11,10 @@ const ASSETS = [
   "/js/engine.js",
   "/js/worlds/w1_regrouping.js",
   "/js/worlds/w2_number_builder.js",
+  "/js/worlds/w3_logic.js",
+  "/js/worlds/w4_groups.js",
+  "/js/worlds/w5_clock_stories.js",
+  "/js/worlds/w6_colombian_market.js",
   "/assets/unicorn-avatar.jpg",
   "/assets/kingdom-hero.jpg"
 ];
