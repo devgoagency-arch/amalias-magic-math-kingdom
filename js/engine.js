@@ -54,6 +54,7 @@
         }
         q = cand;
       }
+      q.notebook = notebookDefault(worldId, level);
       questions.push(q);
     }
     return questions;
@@ -323,6 +324,75 @@
     }));
   }
 
+  S.WORLDS.forEach((w) => {
+    w.levels.forEach((lv) => { lv.notebook = notebookDefault(w.id, lv.level); });
+  });
+
+  // ---- MAGIC NOTEBOOK ----
+  let notebookController = null;
+  function notebookDefault(worldId, level) {
+    const mod = global.AMALIA_WORLDS && global.AMALIA_WORLDS[worldId];
+    return (mod && mod.notebook && mod.notebook[level]) || "closed";
+  }
+
+  function usesClassicBoard(aq) {
+    return aq.worldId === "regrouping" && aq.level === 1;
+  }
+
+  function mountNotebook(main, aq, q) {
+    const button = main.querySelector("#btn-notebook");
+    if (!button) return;
+    if (usesClassicBoard(aq)) {
+      button.addEventListener("click", () => {
+        const board = main.querySelector("#mb-host");
+        if (board) board.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      return;
+    }
+
+    if (!aq.notebookDrawing || aq.notebookDrawing.index !== aq.index) {
+      aq.notebookDrawing = { index: aq.index, strokes: [], history: [] };
+    }
+    let isOpen = aq.notebookPref ? aq.notebookPref === "open" : q.notebook === "open";
+    const panel = document.createElement("aside");
+    panel.id = "magic-notebook";
+    panel.className = "magic-notebook";
+    panel.setAttribute("aria-label", "Magic Notebook");
+    document.getElementById("app").appendChild(panel);
+
+    function close() { setOpen(false, true); }
+    const board = W.mountMagicBoard(panel, { notebook: true, drawing: aq.notebookDrawing, helperBlocksHtml: q.helperBlocksHtml, onClose: close });
+
+    function position() {
+      const header = document.querySelector("#app > header");
+      const h = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+      main.style.setProperty("--app-header-height", h + "px");
+      panel.style.setProperty("--app-header-height", h + "px");
+    }
+
+    function setOpen(open, byUser) {
+      isOpen = open;
+      if (byUser) aq.notebookPref = open ? "open" : "closed";
+      panel.hidden = !isOpen;
+      main.classList.toggle("notebook-open", isOpen);
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.classList.toggle("is-open", isOpen);
+      button.querySelector(".nb-button-state").textContent = isOpen ? "Close" : "Open";
+      position();
+      if (isOpen && board) board.resize();
+    }
+
+    button.addEventListener("click", () => setOpen(!isOpen, true));
+    window.addEventListener("resize", position);
+    notebookController = {
+      destroy() {
+        window.removeEventListener("resize", position);
+        if (board && board.destroy) board.destroy();
+      }
+    };
+    setOpen(isOpen, false);
+  }
+
   // ---- QUEST VIEW ----
   function renderQuest(main) {
     const aq = activeQuest;
@@ -341,12 +411,16 @@
 
     main.innerHTML =
       '<div class="space-y-4">' +
-        '<div class="flex items-center justify-between gap-2">' +
+        '<div class="quest-toolbar flex items-center justify-between gap-2">' +
           '<button type="button" id="btn-quit-quest" class="px-4 py-2 rounded-2xl bg-white border-2 border-purple-200 font-display font-bold text-purple-800">← Levels</button>' +
           '<div class="flex-1 mx-2">' +
             '<div class="flex justify-between text-xs font-extrabold text-purple-700 mb-1"><span>' + world.emoji + ' ' + world.title + ' • L' + aq.level + '</span><span>Puzzle ' + (aq.index + 1) + ' of ' + aq.questions.length + '</span></div>' +
             '<div class="h-3 rounded-full bg-purple-100 overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style="width:' + pct + '%"></div></div>' +
           '</div>' +
+          '<button type="button" id="btn-notebook" class="nb-toggle"' + (usesClassicBoard(aq) ? '' : ' aria-controls="magic-notebook" aria-expanded="false"') + '>' +
+            '<span>✏️ ' + (usesClassicBoard(aq) ? 'Magic Board' : 'Magic Notebook') + '</span>' +
+            (usesClassicBoard(aq) ? '' : '<small class="nb-button-state">Open</small>') +
+          '</button>' +
         '</div>' +
         bossBanner +
 
@@ -442,9 +516,9 @@
         '<div class="space-y-3">' +
           (q.visualHtml || "") +
           '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' + choicesHtml + '</div>' +
-          '<div id="mb-host"></div>' +
+          (usesClassicBoard(aq) ? '<div id="mb-host"></div>' : '') +
         '</div>';
-      W.mountMagicBoard(stage.querySelector("#mb-host"), { helperBlocksHtml: q.helperBlocksHtml });
+      if (usesClassicBoard(aq)) W.mountMagicBoard(stage.querySelector("#mb-host"), { helperBlocksHtml: q.helperBlocksHtml });
       stage.querySelectorAll(".choice-btn").forEach((b) => b.addEventListener("click", () => {
         if (b.disabled || aq.answeredCorrectly) return;
         if (String(b.dataset.choice) === String(q.answer)) {
@@ -474,6 +548,8 @@
       }));
     }
 
+    mountNotebook(main, aq, q);
+
     main.querySelector("#btn-quit-quest").addEventListener("click", () => { currentView = "world"; render(); scrollToTopSafe(); });
     main.querySelector("#btn-speak-q").addEventListener("click", () => A.speak(q.spoken || q.prompt, true));
     main.querySelector("#btn-hint-q").addEventListener("click", () => {
@@ -485,6 +561,7 @@
     main.querySelector("#btn-next-q").addEventListener("click", () => {
       if (aq.index + 1 < aq.questions.length) {
         aq.index++;
+        aq.notebookDrawing = null;
         aq.answeredCorrectly = false;
         aq.hadWrongOnCurrent = false;
         aq.hintStep = 0;
@@ -886,6 +963,7 @@
   function render() {
     const app = document.getElementById("app");
     if (!app) return;
+    if (notebookController) { notebookController.destroy(); notebookController = null; }
     app.innerHTML = renderTopBar() + '<main id="main-content" class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-12"></main>';
     const main = document.getElementById("main-content");
 

@@ -120,6 +120,162 @@
 
   // ---- WIDGET 1: STYLUS MAGIC BOARD ----
   function mountMagicBoard(container, opts) {
+    if (opts && opts.notebook) return mountNotebookBoard(container, opts);
+    return mountClassicMagicBoard(container, opts);
+  }
+
+  function mountNotebookBoard(container, o) {
+    const model = o.drawing;
+    container.innerHTML =
+      '<div class="nb-inner">' +
+        '<div class="nb-tools">' +
+          '<span class="nb-title">✏️ Magic Notebook</span>' +
+          '<div class="nb-palette">' +
+            '<button type="button" class="mb-color selected" style="background:#6b21a8" data-color="#6b21a8" aria-label="Purple"></button>' +
+            '<button type="button" class="mb-color" style="background:#0284c7" data-color="#0284c7" aria-label="Blue"></button>' +
+            '<button type="button" class="mb-color" style="background:#f43f5e" data-color="#f43f5e" aria-label="Pink"></button>' +
+          '</div>' +
+          '<div class="nb-actions">' +
+            '<button type="button" id="mb-eraser" class="nb-tool nb-eraser" aria-pressed="false">Eraser</button>' +
+            '<button type="button" id="mb-undo" class="nb-tool">↶ Undo</button>' +
+            '<button type="button" id="mb-clear" class="nb-tool">Clear</button>' +
+            '<button type="button" id="btn-notebook-close" class="nb-tool nb-close" aria-label="Close Magic Notebook">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="nb-paper">' +
+          '<canvas id="magic-canvas" aria-label="Magic Notebook writing area"></canvas>' +
+        '</div>' +
+      '</div>';
+
+    const canvas = container.querySelector("#magic-canvas");
+    const ctx = canvas.getContext("2d");
+    const paper = container.querySelector(".nb-paper");
+    let activeId = null;
+    let current = null;
+    let color = model.color || "#6b21a8";
+    let erasing = false;
+    let width = 0, height = 0;
+
+    function syncTools() {
+      container.querySelectorAll(".mb-color").forEach((b) => b.classList.toggle("selected", !erasing && b.dataset.color === color));
+      const er = container.querySelector("#mb-eraser");
+      er.classList.toggle("selected", erasing);
+      er.setAttribute("aria-pressed", String(erasing));
+      container.querySelector("#mb-undo").disabled = model.history.length === 0;
+    }
+
+    function drawSegment(stroke, i) {
+      const p = stroke.points[i];
+      const prev = stroke.points[Math.max(0, i - 1)];
+      ctx.globalCompositeOperation = stroke.erase ? "destination-out" : "source-over";
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineWidth = stroke.erase ? 22 : 4.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (i === 0) {
+        ctx.beginPath();
+        ctx.arc(p.x * width, p.y * height, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(prev.x * width, prev.y * height);
+        ctx.lineTo(p.x * width, p.y * height);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function redraw() {
+      ctx.clearRect(0, 0, width, height);
+      model.strokes.forEach((s) => { for (let i = 0; i < s.points.length; i++) drawSegment(s, i); });
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+      if (canvas.width === cw && canvas.height === ch && width === rect.width && height === rect.height) return;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = cw;
+      canvas.height = ch;
+      // Use the actual ratio because rounding can change the backing size.
+      ctx.setTransform(cw / width, 0, 0, ch / height, 0, 0);
+      redraw();
+    }
+
+    let observer = null;
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(() => {
+        if (!canvas.isConnected) { if (observer) observer.disconnect(); return; }
+        resize();
+      });
+      observer.observe(paper);
+    }
+    resize();
+    requestAnimationFrame(resize);
+
+    function remember() {
+      model.history.push(model.strokes.map((s) => ({ color: s.color, erase: s.erase, points: s.points.slice() })));
+      if (model.history.length > 60) model.history.shift();
+    }
+
+    function pt(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      resize();
+      if (activeId !== null) return;
+      activeId = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      remember();
+      current = { color: color, erase: erasing, points: [pt(e)] };
+      model.strokes.push(current);
+      drawSegment(current, 0);
+      syncTools();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (activeId !== e.pointerId || !current) return;
+      e.preventDefault();
+      current.points.push(pt(e));
+      drawSegment(current, current.points.length - 1);
+    });
+    const end = (e) => {
+      if (activeId !== e.pointerId) return;
+      activeId = null;
+      current = null;
+    };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("lostpointercapture", end);
+
+    container.querySelectorAll(".mb-color").forEach((b) => {
+      b.addEventListener("click", () => { erasing = false; color = b.dataset.color; model.color = color; syncTools(); });
+    });
+    container.querySelector("#mb-eraser").addEventListener("click", () => { erasing = !erasing; syncTools(); });
+    container.querySelector("#mb-undo").addEventListener("click", () => {
+      if (!model.history.length) return;
+      model.strokes = model.history.pop();
+      activeId = null; current = null;
+      redraw(); syncTools();
+    });
+    container.querySelector("#mb-clear").addEventListener("click", () => {
+      if (model.strokes.length) remember();
+      model.strokes = [];
+      activeId = null; current = null;
+      redraw(); syncTools();
+    });
+    container.querySelector("#btn-notebook-close").addEventListener("click", () => { if (o.onClose) o.onClose(); });
+    syncTools();
+    return { resize: resize, destroy: () => { if (observer) observer.disconnect(); } };
+  }
+
+  function mountClassicMagicBoard(container, opts) {
     const o = opts || {};
     const helperHtml = o.helperBlocksHtml
       ? '<button type="button" id="mb-toggle-blocks" class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-sm border border-sky-300">🧱 Blocks Helper</button>'

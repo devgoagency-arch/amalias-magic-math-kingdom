@@ -215,5 +215,5 @@
   }
 
   global.AMALIA_WORLDS = global.AMALIA_WORLDS || {};
-  global.AMALIA_WORLDS.shape_garden = { genLevel };
+  global.AMALIA_WORLDS.shape_garden = { genLevel: genLevel, notebook: { 1: "closed", 2: "closed", 3: "closed", 4: "closed", 5: "closed", 6: "closed", 7: "closed", 8: "closed" } };
 })(window);

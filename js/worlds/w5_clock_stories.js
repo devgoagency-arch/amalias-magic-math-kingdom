@@ -280,5 +280,5 @@
   }
 
   global.AMALIA_WORLDS = global.AMALIA_WORLDS || {};
-  global.AMALIA_WORLDS.clock_stories = { genLevel };
+  global.AMALIA_WORLDS.clock_stories = { genLevel: genLevel, notebook: { 1: "closed", 2: "closed", 3: "closed", 4: "open", 5: "closed", 6: "open", 7: "open", 8: "open" } };
 })(window);
