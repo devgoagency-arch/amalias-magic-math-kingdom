@@ -461,3 +461,97 @@ input, textarea {
   justify-content: center;
   padding: 1rem;
 }
+
+/* ===== v17 base polish ===== */
+
+/* World scenery banners + subtle animations */
+svg.world-scene { display: block; height: 104px; }
+@keyframes wsDrift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+@keyframes wsBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes wsTwinkle { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes wsWave { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes wsFly { 0%,100% { transform: translate(0,0); } 50% { transform: translate(10px,-6px); } }
+@keyframes wsSwing { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes wsTilt { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes wsClock { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes wsSteam { 0% { transform: translateY(4px); opacity: .2; } 50% { opacity: .9; } 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes wsTrain { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-12px); } }
+@keyframes wsShoot { 0%, 70% { transform: translate(0,0); opacity: 0; } 78% { opacity: 1; } 100% { transform: translate(60px,-14px); opacity: 0; } }
+.world-scene .ws-drift { animation: wsDrift 9s ease-in-out infinite; }
+.world-scene .ws-bob { animation: wsBob 3.2s ease-in-out infinite; transform-box: fill-box; }
+.world-scene .ws-twinkle { animation: wsTwinkle 2.4s ease-in-out infinite; transform-box: fill-box; }
+.world-scene .ws-wave { animation: wsWave 2.6s ease-in-out infinite; transform-box: fill-box; }
+.world-scene .ws-fly { animation: wsFly 4.5s ease-in-out infinite; }
+.world-scene .ws-swing { animation: wsSwing 3.6s ease-in-out infinite; }
+.world-scene .ws-tilt { animation: wsTilt 4s ease-in-out infinite; }
+.world-scene .ws-clockhand { animation: wsClock 60s linear infinite; }
+.world-scene .ws-steam { animation: wsSteam 3s ease-out infinite; }
+.world-scene .ws-train { animation: wsTrain 6s ease-in-out infinite; }
+.world-scene .ws-shoot { animation: wsShoot 7s ease-in infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .world-scene * { animation: none !important; }
+}
+.world-theme-gem_shop { border-color: #fbbf24; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+
+/* Sticky primary action: stays at the bottom of the visible play area */
+/* Fixed (viewport) so the Check is visible even before scrolling down to it.
+   Centered over the play column; shifted left when the landscape notebook takes the right 40%. */
+#quest-stage .sticky-check {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 22;
+  width: min(384px, calc(100vw - 32px));
+}
+#quest-stage:has(.sticky-check) { padding-bottom: 92px; }
+#quest-stage .sticky-check::before { content: none; }
+@media (orientation: portrait) {
+  #main-content.notebook-open #quest-stage .sticky-check { bottom: calc(40vh + 12px); }
+}
+@media (orientation: landscape) {
+  #main-content.notebook-open #quest-stage .sticky-check {
+    right: 40%;
+    width: min(384px, calc(60vw - 32px));
+  }
+}
+
+/* W1 L5 number line marker glides */
+.sp-marker { transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.sp-crystal:active { transform: scale(.92); }
+@keyframes spGoal { 0%,100% { filter: drop-shadow(0 0 0 rgba(16,185,129,0)); } 50% { filter: drop-shadow(0 0 8px rgba(16,185,129,.9)); } }
+.sp-goal-lit { animation: spGoal 1.4s ease-in-out infinite; }
+
+/* W1 L6 portals */
+@keyframes pcSwirl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.pc-swirl { animation: pcSwirl 9s linear infinite; }
+.pc-swirl-rev { animation-direction: reverse; animation-duration: 5s; }
+@keyframes pcPulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(217,70,239,0)); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 12px rgba(217,70,239,.8)); } }
+.pc-active { animation: pcGlow 1.6s ease-in-out infinite; }
+@keyframes pcFly { 0% { transform: translateX(60px) scale(.3); opacity: 0; } 60% { opacity: 1; } 100% { transform: translateX(0) scale(1); opacity: 1; } }
+.pc-fly { animation: pcFly .9s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pcArrive { 0% { transform: scale(.85); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.pc-arrive { animation: pcArrive .6s ease-out; }
+
+/* Landscape: compact the top of the quest so the mechanic and Check fit */
+@media (orientation: landscape) {
+  #main-content:has(#quest-stage) { padding-top: .5rem; }
+  #main-content:has(#quest-stage) > div.space-y-4 > * + * { margin-top: .5rem; }
+  #main-content:has(#quest-stage) svg.world-scene { height: 92px; margin-bottom: .5rem; }
+  #main-content:has(#quest-stage) .guide-card { padding: .5rem .9rem; }
+  #main-content:has(#quest-stage) .guide-card > .space-y-3 > * + *,
+  #main-content:has(#quest-stage) .guide-card.space-y-3 > * + * { margin-top: .4rem; }
+  #main-content:has(#quest-stage) .quest-toolbar { padding-top: 4px; padding-bottom: 4px; }
+  .boss-banner { padding: .5rem .9rem; }
+
+  /* W1 L4 compact */
+  .w1-l4.space-y-4 > * + * { margin-top: .55rem; }
+  .w1-l4 .p-4 { padding: .55rem .8rem; }
+  .w1-l4 .gap-2.5 { gap: .4rem; }
+}
+
+@keyframes pcGlow { 0%,100% { filter: drop-shadow(0 0 0 rgba(217,70,239,0)); } 50% { filter: drop-shadow(0 0 12px rgba(217,70,239,.85)); } }
+#quest-stage .sticky-check { background-color: #10b981; }
+#quest-stage button.sticky-check { box-shadow: 0 5px 0 rgba(6, 95, 70, 0.35), 0 0 0 6px rgba(255,255,255,0.92); }

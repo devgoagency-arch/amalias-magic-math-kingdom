@@ -1398,39 +1398,75 @@
     let level = 0;
     let timer = null;
 
-    function draw() {
+    // Build the DOM ONCE. Pouring only updates the liquid + label, so the held button
+    // is never destroyed before pointerup (which used to leave the interval running).
+    container.innerHTML =
+      '<div class="flex flex-col items-center gap-4">' +
+        '<div class="relative w-40 h-56 rounded-b-3xl border-4 border-sky-600 bg-sky-50 overflow-hidden shadow-inner">' +
+          '<div class="hp-liquid absolute bottom-0 left-0 right-0 bg-gradient-to-t from-fuchsia-500 to-pink-400 transition-all duration-150" style="height:0%"></div>' +
+          '<div class="hp-label absolute inset-0 flex items-center justify-center font-display font-bold text-3xl text-purple-950 drop-shadow">0 mL</div>' +
+        '</div>' +
+        '<div class="flex flex-wrap justify-center gap-3">' +
+          '<button type="button" id="hp-pour" class="min-h-[72px] px-8 rounded-2xl bg-sky-500 text-white font-display font-bold text-2xl shadow-md select-none" style="touch-action:none">🫗 Hold to Pour</button>' +
+          '<button type="button" id="hp-empty" class="min-h-[72px] px-6 rounded-2xl bg-slate-100 border-2 border-slate-300 font-display font-bold text-xl text-slate-800">↺ Empty</button>' +
+          '<button type="button" id="hp-check" class="btn-magic min-h-[72px] px-10 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-2xl">Check ✓</button>' +
+        '</div>' +
+      '</div>';
+
+    const liquid = container.querySelector(".hp-liquid");
+    const label = container.querySelector(".hp-label");
+    const pourBtn = container.querySelector("#hp-pour");
+
+    function paint() {
       const pct = Math.min(100, Math.round((level / maxMl) * 100));
-      container.innerHTML =
-        '<div class="flex flex-col items-center gap-4">' +
-          '<div class="relative w-40 h-56 rounded-b-3xl border-4 border-sky-600 bg-sky-50 overflow-hidden shadow-inner">' +
-            '<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-fuchsia-500 to-pink-400 transition-all duration-150" style="height:' + pct + '%"></div>' +
-            '<div class="absolute inset-0 flex items-center justify-center font-display font-bold text-3xl text-purple-950 drop-shadow">' + level + ' mL</div>' +
-          '</div>' +
-          '<div class="flex flex-wrap justify-center gap-3">' +
-            '<button type="button" id="hp-pour" class="min-h-[72px] px-8 rounded-2xl bg-sky-500 text-white font-display font-bold text-2xl shadow-md select-none" style="touch-action:none">🫗 Hold to Pour</button>' +
-            '<button type="button" id="hp-empty" class="min-h-[72px] px-6 rounded-2xl bg-slate-100 border-2 border-slate-300 font-display font-bold text-xl text-slate-800">↺ Empty</button>' +
-            '<button type="button" id="hp-check" class="btn-magic min-h-[72px] px-10 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-2xl">Check ✓</button>' +
-          '</div>' +
-        '</div>';
-
-      const pourBtn = container.querySelector("#hp-pour");
-      function addStep() {
-        if (level < maxMl) { level = Math.min(maxMl, level + stepMl); api && api.playSfx("pour"); draw(); }
-      }
-      function stop() { if (timer) { clearInterval(timer); timer = null; } }
-      pourBtn.addEventListener("pointerdown", () => { addStep(); stop(); timer = setInterval(addStep, 260); });
-      pourBtn.addEventListener("pointerup", stop);
-      pourBtn.addEventListener("pointerleave", stop);
-      pourBtn.addEventListener("pointercancel", stop);
-
-      container.querySelector("#hp-empty").addEventListener("click", () => { stop(); level = 0; draw(); });
-      container.querySelector("#hp-check").addEventListener("click", () => {
-        stop();
-        if (level === targetMl) api && api.pass("Perfect pour! " + targetMl + " mL!");
-        else api && api.softWrong("You poured " + level + " mL. Try reaching " + targetMl + " mL!");
-      });
+      liquid.style.height = pct + "%";
+      label.textContent = level + " mL";
     }
-    draw();
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      pourBtn.classList.remove("brightness-90");
+    }
+    function addStep() {
+      if (!pourBtn.isConnected) { cleanup(); return; }
+      if (level < maxMl) {
+        level = Math.min(maxMl, level + stepMl);
+        api && api.playSfx("pour");
+        paint();
+      }
+      if (level >= maxMl) stop();
+    }
+    function onVisibility() { if (document.hidden) stop(); }
+    function cleanup() {
+      stop();
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+      document.removeEventListener("visibilitychange", onVisibility);
+    }
+
+    pourBtn.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button > 0) return;
+      try { pourBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      stop();
+      pourBtn.classList.add("brightness-90");
+      addStep();
+      if (level < maxMl && !timer) timer = setInterval(addStep, 260);
+    });
+    ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"].forEach((ev) => pourBtn.addEventListener(ev, stop));
+    // Safety nets: finger lifted anywhere, gesture cancelled, window lost focus, tab hidden.
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+    document.addEventListener("visibilitychange", onVisibility);
+    pourBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    container.querySelector("#hp-empty").addEventListener("click", () => { stop(); level = 0; paint(); });
+    container.querySelector("#hp-check").addEventListener("click", () => {
+      stop();
+      if (level === targetMl) api && api.pass("Perfect pour! " + targetMl + " mL!");
+      else api && api.softWrong("You poured " + level + " mL. Try reaching " + targetMl + " mL!");
+    });
+    paint();
   }
 
   // ---- 9. ANIMATED TILTING BALANCE SCALE ----

@@ -202,18 +202,18 @@
     main.innerHTML =
       '<div class="space-y-5">' +
         // Animated Owl Guide + Quick Action Buttons
-        '<section class="guide-card p-4 flex flex-col sm:flex-row items-center justify-between gap-4">' +
+        '<section class="guide-card home-guide p-4 flex flex-col lg:flex-row items-center justify-between gap-4">' +
           '<div class="flex items-center gap-3">' +
             '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center text-4xl shadow-md animate-float shrink-0">🦉</div>' +
             '<div>' +
-              '<div class="font-display font-bold text-lg text-purple-950">Hi Amalia! Ready for a new math adventure?</div>' +
-              '<div class="text-sm font-bold text-purple-600">Pick any island on the Kingdom Map — every level is a brand new game!</div>' +
+              '<div class="font-display font-bold text-xl text-purple-950">Hi Amalia! Ready for a new math adventure?</div>' +
+              '<div class="text-lg font-bold text-purple-700">Pick any island on the Kingdom Map — every level is a brand new game!</div>' +
             '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap justify-center gap-2">' +
-            '<button type="button" id="btn-home-sanctuary" class="btn-magic px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-base">🐾 Pet Sanctuary</button>' +
-            '<button type="button" id="btn-home-wardrobe" class="btn-magic px-4 py-2.5 bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-base">👑 Wardrobe</button>' +
-            '<button type="button" id="btn-home-medals" class="btn-magic px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-base">🏆 Medals (' + (state.medals || []).length + ')</button>' +
+          '<div class="home-actions flex flex-wrap justify-center gap-2 shrink-0">' +
+            '<button type="button" id="btn-home-sanctuary" class="btn-magic min-h-[72px] px-5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xl">🐾 Pet Sanctuary</button>' +
+            '<button type="button" id="btn-home-wardrobe" class="btn-magic min-h-[72px] px-5 bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xl">👑 Wardrobe</button>' +
+            '<button type="button" id="btn-home-medals" class="btn-magic min-h-[72px] px-5 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xl">🏆 Medals (' + (state.medals || []).length + ')</button>' +
           '</div>' +
         '</section>' +
 
@@ -221,21 +221,21 @@
         '<section class="bg-white rounded-3xl border-2 border-purple-200 p-4 shadow-sm space-y-3">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<h2 class="font-display font-bold text-xl text-purple-950">Today&apos;s Magic Adventure ✨</h2>' +
-            '<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-800">' + doneCount + ' / 3 Steps</span>' +
+            '<span class="text-base font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-800">' + doneCount + ' / 3 Steps</span>' +
           '</div>' +
           '<div class="w-full h-3 rounded-full bg-purple-100 overflow-hidden"><div class="h-full bg-gradient-to-r from-fuchsia-500 to-amber-400 transition-all" style="width:' + Math.round((doneCount / 3) * 100) + '%"></div></div>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+          '<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">' +
             '<div class="p-3 rounded-2xl border-2 ' + (da.stepsCompleted[0] ? 'bg-emerald-50 border-emerald-300' : 'bg-purple-50/70 border-purple-200') + ' flex items-center justify-between gap-2">' +
-              '<div><div class="text-xs font-extrabold text-purple-500">Step 1</div><div class="font-display font-bold text-purple-950">' + w1.emoji + ' ' + w1.title + '</div></div>' +
-              (da.stepsCompleted[0] ? '<span class="text-2xl">✅</span>' : '<button type="button" class="da-play px-3 py-2 rounded-xl bg-purple-600 text-white font-display font-bold text-sm" data-wid="' + w1.id + '">Play →</button>') +
+              '<div><div class="text-base font-extrabold text-purple-600">Step 1</div><div class="font-display font-bold text-purple-950">' + w1.emoji + ' ' + w1.title + '</div></div>' +
+              (da.stepsCompleted[0] ? '<span class="text-2xl">✅</span>' : '<button type="button" class="da-play px-3 py-2 rounded-xl bg-purple-600 text-white font-display font-bold text-lg min-h-[56px]" data-wid="' + w1.id + '">Play →</button>') +
             '</div>' +
             '<div class="p-3 rounded-2xl border-2 ' + (da.stepsCompleted[1] ? 'bg-emerald-50 border-emerald-300' : 'bg-purple-50/70 border-purple-200') + ' flex items-center justify-between gap-2">' +
-              '<div><div class="text-xs font-extrabold text-purple-500">Step 2</div><div class="font-display font-bold text-purple-950">' + w2.emoji + ' ' + w2.title + '</div></div>' +
-              (da.stepsCompleted[1] ? '<span class="text-2xl">✅</span>' : '<button type="button" class="da-play px-3 py-2 rounded-xl bg-purple-600 text-white font-display font-bold text-sm" data-wid="' + w2.id + '">Play →</button>') +
+              '<div><div class="text-base font-extrabold text-purple-600">Step 2</div><div class="font-display font-bold text-purple-950">' + w2.emoji + ' ' + w2.title + '</div></div>' +
+              (da.stepsCompleted[1] ? '<span class="text-2xl">✅</span>' : '<button type="button" class="da-play px-3 py-2 rounded-xl bg-purple-600 text-white font-display font-bold text-lg min-h-[56px]" data-wid="' + w2.id + '">Play →</button>') +
             '</div>' +
             '<div class="p-3 rounded-2xl border-2 ' + (da.stepsCompleted[2] ? 'bg-emerald-50 border-emerald-300' : 'bg-purple-50/70 border-purple-200') + ' flex items-center justify-between gap-2">' +
-              '<div><div class="text-xs font-extrabold text-purple-500">Step 3</div><div class="font-display font-bold text-purple-950">🐾 Feed or Pet a Friend</div></div>' +
-              (da.stepsCompleted[2] ? '<span class="text-2xl">✅</span>' : '<button type="button" id="da-sanctuary" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-display font-bold text-sm">Visit →</button>') +
+              '<div><div class="text-base font-extrabold text-purple-600">Step 3</div><div class="font-display font-bold text-purple-950">🐾 Feed or Pet a Friend</div></div>' +
+              (da.stepsCompleted[2] ? '<span class="text-2xl">✅</span>' : '<button type="button" id="da-sanctuary" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-display font-bold text-lg min-h-[56px]">Visit →</button>') +
             '</div>' +
           '</div>' +
           (all3Done && !da.bonusClaimed
@@ -250,7 +250,7 @@
             '<div class="flex flex-wrap items-center justify-between gap-2 mb-5">' +
               '<div>' +
                 '<h1 class="font-display font-bold text-2xl sm:text-3xl text-white drop-shadow">🗺️ The Magic Math Kingdom</h1>' +
-                '<p class="text-sm font-bold text-purple-100">10 Magical Worlds • 80 Unique Mini-Games • 10 Friendly Bosses</p>' +
+                '<p class="text-lg font-bold text-purple-100">10 Magical Worlds • 80 Unique Mini-Games • 10 Friendly Bosses</p>' +
               '</div>' +
               '<div class="px-4 py-2 rounded-2xl bg-white/15 backdrop-blur text-white font-display font-bold text-sm">Total Stars: ⭐ ' + state.totalStarsEarned + '</div>' +
             '</div>' +
@@ -634,6 +634,7 @@
     }
 
     mountNotebook(main, aq, q);
+    pinCheckButtons(stage);
 
     main.querySelector("#btn-quit-quest").addEventListener("click", () => { A.stopSpeak(); currentView = "world"; render(); scrollToTopSafe(); });
     main.querySelector("#btn-speak-q").addEventListener("click", () => A.speak(q.spoken || q.prompt, true));
@@ -1053,10 +1054,41 @@
   }
 
   // ---- MAIN RENDER ----
+  // ---- Sticky primary action (Check) so it stays visible while scrolling the stage ----
+  let checkObserver = null;
+  function markCheckButtons(stage) {
+    const btns = Array.from(stage.querySelectorAll("button"));
+    btns.forEach((b) => b.classList.remove("sticky-check"));
+    const isCheck = (b) => {
+      if (b.id === "np-submit") return true;
+      const t = (b.textContent || "").trim();
+      return /\bcheck\b/i.test(t) || (/✓/.test(t) && !/next/i.test(t));
+    };
+    const nextWrapEl = document.getElementById("quest-next-wrap");
+    const solved = !!(nextWrapEl && !nextWrapEl.classList.contains("hidden"));
+    const hits = solved ? [] : btns.filter(isCheck);
+    // Prefer the last matching button (usually the main action under the mechanic).
+    if (hits.length) hits[hits.length - 1].classList.add("sticky-check");
+  }
+  function pinCheckButtons(stage) {
+    if (checkObserver) { checkObserver.disconnect(); checkObserver = null; }
+    if (!stage) return;
+    markCheckButtons(stage);
+    if (typeof MutationObserver === "undefined") return;
+    let queued = false;
+    checkObserver = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; if (stage.isConnected) markCheckButtons(stage); });
+    });
+    checkObserver.observe(stage, { childList: true, subtree: true });
+  }
+
   function render() {
     const app = document.getElementById("app");
     if (!app) return;
     if (notebookController) { notebookController.destroy(); notebookController = null; }
+    if (checkObserver) { checkObserver.disconnect(); checkObserver = null; }
     document.querySelectorAll(".amalia-hand-demo").forEach((el) => el.remove());
     app.innerHTML = renderTopBar() + '<main id="main-content" class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-12"></main>';
     const main = document.getElementById("main-content");

@@ -153,6 +153,7 @@
   function mountCloverDetective(container, q, api) {
     let foundCol = false;
     let unpacked = false;
+    let demoDone = false;
 
     const aH = Math.floor(q.a / 100), aT = Math.floor((q.a % 100) / 10), aU = q.a % 10;
     const bH = Math.floor(q.b / 100), bT = Math.floor((q.b % 100) / 10), bU = q.b % 10;
@@ -233,6 +234,11 @@
           }
         });
       }
+      if (!demoDone && !foundCol) {
+        demoDone = true;
+        const cols = container.querySelectorAll(".ed-col");
+        if (cols.length && api.showHandDemo) setTimeout(() => api.showHandDemo(cols[Math.min(1, cols.length - 1)], cols[Math.min(1, cols.length - 1)], { demoKey: "w1_l2_detective" }), 600);
+      }
     }
     draw();
   }
@@ -281,7 +287,7 @@
       if (phase === 1) {
         const leftToMove = q.partA - moved;
         container.innerHTML =
-          '<div class="space-y-4">' +
+          '<div class="space-y-4 w1-l4">' +
             // Top Boxes: Blue Box vs Pink Box
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
               '<div class="rounded-3xl bg-sky-50 border-3 border-sky-400 p-4 flex items-center justify-between shadow-sm">' +
@@ -376,10 +382,93 @@
     draw();
   }
 
-  // ---- L5: TWO SMART PATHS (Make a Friendly Hundred + Neriage Strategy Compare) ----
+  // ---- L5: TWO SMART PATHS (Make a Friendly Hundred on an interactive SVG number line) ----
   function mountSmartPaths(container, q, api) {
     let moved = 0;
+    let demoDone = false;
     const need = q.needToRound; // e.g., 2 to turn 498 -> 500
+    const hundred = q.a + need;
+    const ans = q.a + q.b;
+    const maxMoved = Math.min(9, q.b);
+
+    // Number line window: a little before q.a, past the friendly hundred by the leftover of b.
+    // Zoom in around the friendly hundred so the small hops are easy to see.
+    const lo = q.a - 4;
+    const hi = hundred + 6;
+    const X0 = 50, X1 = 750;
+    const xOf = (v) => X0 + ((v - lo) / (hi - lo)) * (X1 - X0);
+
+    function numberLineSvg() {
+      const left = q.a + moved;
+      const right = q.b - moved;
+      const isFriendly = moved === need;
+      const y = 118;
+      let ticks = "";
+      for (let v = lo; v <= hi; v++) {
+        const x = xOf(v).toFixed(1);
+        const big = v % 5 === 0 || v === q.a || v === hundred;
+        ticks += '<line x1="' + x + '" y1="' + (y - (big ? 12 : 7)) + '" x2="' + x + '" y2="' + (y + (big ? 12 : 7)) + '" stroke="#6b21a8" stroke-width="' + (big ? 3 : 1.6) + '"/>';
+        if (v === q.a || v === hundred || v % 10 === 0) {
+          ticks += '<text x="' + x + '" y="' + (y + 40) + '" text-anchor="middle" font-size="' + (v === hundred ? 28 : 22) + '" font-weight="800" fill="' + (v === hundred ? "#047857" : "#581c87") + '" font-family="Fredoka,sans-serif">' + v + '</text>';
+        }
+      }
+      const hx = xOf(hundred).toFixed(1);
+      const ax = xOf(q.a).toFixed(1);
+      const mx = xOf(left);
+      // small +1 hops already made
+      let hops = "";
+      for (let k = 0; k < moved; k++) {
+        const xa = xOf(q.a + k), xb = xOf(q.a + k + 1);
+        const xm = (xa + xb) / 2;
+        hops += '<path d="M' + xa.toFixed(1) + ',' + y + ' Q' + xm.toFixed(1) + ',' + (y - 46) + ' ' + xb.toFixed(1) + ',' + y + '" fill="none" stroke="#db2777" stroke-width="4" stroke-linecap="round"/>' +
+          '<text x="' + xm.toFixed(1) + '" y="' + (y - 50) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#be185d" font-family="Fredoka,sans-serif">+1</text>';
+      }
+      // planned big jump of the leftover (shown once the hundred is made)
+      let bigJump = "";
+      if (isFriendly && right > 0) {
+        const ex = X1 - 14;
+        bigJump = '<path class="sp-bigjump" d="M' + hx + ',' + y + ' Q' + ((hundred && (xOf(hundred) + ex) / 2).toFixed(1)) + ',' + (y - 92) + ' ' + ex.toFixed(1) + ',' + y + '" fill="none" stroke="#0284c7" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>' +
+          '<text x="' + ((xOf(hundred) + ex) / 2).toFixed(1) + '" y="' + (y - 84) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1" font-family="Fredoka,sans-serif">+' + right + '</text>';
+      }
+      return (
+        '<svg class="sp-line w-full" viewBox="0 0 800 176" role="img" aria-label="Number line to ' + hundred + '" style="max-height:230px">' +
+          '<defs><linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#faf5ff"/><stop offset="100%" stop-color="#f3e8ff"/></linearGradient></defs>' +
+          '<rect x="0" y="0" width="800" height="190" rx="24" fill="url(#sp-sky)"/>' +
+          // friendly hundred tower marker
+          '<rect x="' + (xOf(hundred) - 16).toFixed(1) + '" y="' + (y - 4) + '" width="32" height="4" fill="#10b981" opacity="0"/>' +
+          '<g class="' + (isFriendly ? 'sp-goal-lit' : '') + '">' +
+            '<line x1="' + hx + '" y1="22" x2="' + hx + '" y2="' + y + '" stroke="#10b981" stroke-width="3" stroke-dasharray="6 5"/>' +
+            '<rect x="' + (xOf(hundred) - 44).toFixed(1) + '" y="4" width="88" height="34" rx="12" fill="' + (isFriendly ? "#10b981" : "#d1fae5") + '" stroke="#047857" stroke-width="2.5"/>' +
+            '<text x="' + hx + '" y="29" text-anchor="middle" font-size="24" font-weight="800" fill="' + (isFriendly ? "#fff" : "#065f46") + '" font-family="Fredoka,sans-serif">🏰 ' + hundred + '</text>' +
+          '</g>' +
+          '<line x1="' + X0 + '" y1="' + y + '" x2="' + X1 + '" y2="' + y + '" stroke="#6b21a8" stroke-width="5" stroke-linecap="round"/>' +
+          '<polygon points="' + (X1 + 4) + ',' + y + ' ' + (X1 - 10) + ',' + (y - 9) + ' ' + (X1 - 10) + ',' + (y + 9) + '" fill="#6b21a8"/>' +
+          ticks + bigJump + hops +
+          // start marker
+          '<circle cx="' + ax + '" cy="' + y + '" r="7" fill="#c084fc" stroke="#581c87" stroke-width="2"/>' +
+          // hopping crystal marker (Pip rides it)
+          '<g class="sp-marker" style="transform:translateX(' + mx.toFixed(1) + 'px)">' +
+            '<circle cx="0" cy="' + y + '" r="13" fill="#f0abfc" stroke="#a21caf" stroke-width="3"/>' +
+            '<use href="#art-crystal" x="-14" y="' + (y - 70) + '" width="28" height="28"/>' +
+            '<rect x="-34" y="' + (y - 104) + '" width="68" height="32" rx="12" fill="#7e22ce"/>' +
+            '<text x="0" y="' + (y - 81) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Fredoka,sans-serif">' + left + '</text>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+
+    function crystalPile(n, cls) {
+      // CPA: bags of 10 + loose crystals, so 67 = 6 bags and 7 loose (never a confusing "+57")
+      const bags = Math.floor(n / 10), loose = n % 10;
+      let s = "";
+      for (let i = 0; i < bags; i++) {
+        s += '<button type="button" class="sp-crystal sp-bag inline-flex flex-col items-center justify-center rounded-2xl bg-violet-100 border-3 border-violet-400 shadow-sm" style="width:72px;height:72px" aria-label="Bag of 10 crystals">' + Art.icon("bag", 40) + '<span class="font-display font-bold text-base text-violet-900 leading-none">10</span></button>';
+      }
+      for (let i = 0; i < loose; i++) {
+        s += '<button type="button" class="sp-crystal inline-flex items-center justify-center rounded-2xl bg-white border-3 border-sky-300 shadow-sm" style="width:72px;height:72px" aria-label="Crystal">' + Art.icon("crystal-blue", 44) + '</button>';
+      }
+      return s;
+    }
 
     function draw() {
       const left = q.a + moved;
@@ -387,37 +476,42 @@
       const isFriendly = moved === need;
 
       container.innerHTML =
-        '<div class="space-y-5">' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-            '<div class="rounded-3xl p-4 border-3 text-center transition-all ' + (isFriendly ? 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-200' : 'bg-purple-50 border-purple-300') + '">' +
-              '<div class="font-display font-bold text-xl text-purple-800 flex items-center justify-center gap-2">' + Art.icon("chest", 34) + 'First Pile</div>' +
-              '<div class="font-display font-bold text-5xl text-purple-950 my-2">' + left + '</div>' +
-              (isFriendly ? '<div class="font-display font-bold text-xl text-emerald-700">✨ Friendly Hundred!</div>' : '<div class="font-display font-bold text-lg text-purple-600">Almost ' + (q.a + need) + '!</div>') +
+        '<div class="space-y-4 sp-wrap">' +
+          '<div class="rounded-3xl border-3 border-purple-200 overflow-hidden">' + numberLineSvg() + '</div>' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<div class="rounded-3xl p-3 border-3 text-center transition-all ' + (isFriendly ? 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-200' : 'bg-purple-50 border-purple-300') + '">' +
+              '<div class="font-display font-bold text-xl text-purple-800 flex items-center justify-center gap-2">' + Art.icon("crystal", 32) + 'First Pile</div>' +
+              '<div class="font-display font-bold text-5xl text-purple-950">' + left + '</div>' +
+              (isFriendly ? '<div class="font-display font-bold text-xl text-emerald-700">✨ Friendly Hundred!</div>' : '<div class="font-display font-bold text-xl text-purple-700">Needs ' + (need - moved > 0 ? need - moved : 0) + ' to make ' + hundred + '</div>') +
             '</div>' +
-            '<div class="rounded-3xl p-4 border-3 bg-sky-50 border-sky-300 text-center">' +
-              '<div class="font-display font-bold text-xl text-sky-900 flex items-center justify-center gap-2">' + Art.icon("crystal-blue", 34) + 'Second Pile</div>' +
-              '<div class="font-display font-bold text-5xl text-sky-950 my-2">' + right + '</div>' +
-              '<div class="font-display font-bold text-lg text-sky-700">Gave ' + moved + ' crystal' + (moved === 1 ? '' : 's') + '</div>' +
+            '<div id="sp-second" class="rounded-3xl p-3 border-3 bg-sky-50 border-sky-300 text-center">' +
+              '<div class="font-display font-bold text-xl text-sky-900 flex items-center justify-center gap-2">' + Art.icon("crystal-blue", 32) + 'Second Pile</div>' +
+              '<div class="font-display font-bold text-5xl text-sky-950">' + right + '</div>' +
+              '<div class="flex flex-wrap justify-center gap-1.5 mt-1">' + crystalPile(right, "") + '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap justify-center gap-3">' +
+          '<div class="flex flex-wrap justify-center items-center gap-3">' +
             '<button type="button" id="sp-move" class="btn-magic min-h-[72px] px-7 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-2xl">⬅ Move 1 Crystal</button>' +
             '<button type="button" id="sp-undo" class="min-h-[72px] px-6 rounded-2xl bg-slate-100 border-2 border-slate-300 font-display font-bold text-xl text-slate-800">↺ Undo</button>' +
           '</div>' +
-          '<div class="text-center font-display font-bold text-3xl text-purple-950 bg-white border-2 border-purple-200 rounded-2xl py-3">' +
+          '<div class="text-center font-display font-bold text-3xl text-purple-950 bg-white border-2 border-purple-200 rounded-2xl py-2">' +
             left + ' + ' + right + ' = ?' +
           '</div>' +
           '<div id="sp-np"></div>' +
         '</div>';
 
-      container.querySelector("#sp-move").addEventListener("click", () => {
-        if (moved < Math.min(9, q.b)) {
+      function moveOne() {
+        if (moved < maxMoved) {
           moved++;
-          api.playSfx(moved === need ? "bundle" : "crystal");
-          if (moved === need) api.speak("Woohoo! You made " + (q.a + need) + "! Now adding is super easy!");
+          api.playSfx(moved === need ? "bundle" : "hop");
+          if (moved === need) api.speak("Woohoo! You reached " + hundred + "! Now jump " + (q.b - need) + " more!");
           draw();
+        } else {
+          api.softWrong("That pile has no more crystals to give!");
         }
-      });
+      }
+      container.querySelector("#sp-move").addEventListener("click", moveOne);
+      container.querySelectorAll(".sp-crystal").forEach((c) => c.addEventListener("click", moveOne));
       container.querySelector("#sp-undo").addEventListener("click", () => { if (moved > 0) { moved--; api.playSfx("pop"); draw(); } });
 
       W.mountInlineNumPad(container.querySelector("#sp-np"), {
@@ -425,53 +519,110 @@
         onPlaySfx: (s) => api.playSfx(s),
         onEmpty: () => api.softWrong("Type the sum on the keypad!"),
         onSubmit: (v) => {
-          if (Number(v) === q.a + q.b) {
-            api.pass("You made a friendly hundred! " + (q.a + need) + " + " + (q.b - need) + " = " + (q.a + q.b) + "!");
+          if (Number(v) === ans) {
+            api.pass("You made a friendly hundred! " + hundred + " + " + (q.b - need) + " = " + ans + "!");
           } else {
-            api.softWrong("Move " + need + " crystals to make " + (q.a + need) + ", then add " + (q.b - need) + "!");
+            api.softWrong("Move " + need + " crystals to make " + hundred + ", then add " + (q.b - need) + "!");
           }
         }
       });
+
+      if (!demoDone) {
+        demoDone = true;
+        const c = container.querySelector(".sp-crystal");
+        const mk = container.querySelector(".sp-marker");
+        if (c && api.showHandDemo) setTimeout(() => api.showHandDemo(c, mk || c, { demoKey: "w1_l5_numberline" }), 600);
+      }
     }
     draw();
   }
 
-  // ---- L6: PORTAL CHAIN (Swiss Inverse Function Machines) ----
+  // ---- L6: PORTAL CHAIN (Swiss Inverse Function Machines) — crystal chests travel through animated portals ----
   function mountPortalChain(container, q, api) {
     // start -> op1 -> mid -> op2 -> end. Amalia flips op2 first to find mid, then flips op1 to find start!
     let step = 1; // 1 = flip & solve op2 -> mid, 2 = flip & solve op1 -> start
     let flipped2 = false;
     let flipped1 = false;
+    let demoDone = false;
 
     function invOp(op) {
       return (op.sign === "+" ? "− " : "+ ") + op.val;
     }
 
+    // Mini CPA pile: chests of 100, bags of 10, loose crystals (max drawn per kind keeps it compact)
+    function pile(n, scale) {
+      if (n === null || n === undefined) {
+        return '<div class="pc-unknown flex items-center justify-center" style="min-height:64px">' + Art.icon("chest", 44, "opacity-40") + '</div>';
+      }
+      const h = Math.floor(n / 100), t = Math.floor((n % 100) / 10), u = n % 10;
+      const sz = scale || 30;
+      let s = '<div class="flex flex-wrap items-end justify-center gap-0.5" style="min-height:64px">';
+      for (let i = 0; i < Math.min(h, 6); i++) s += Art.icon("chest", sz + 6);
+      for (let i = 0; i < Math.min(t, 9); i++) s += Art.icon("bag", sz);
+      for (let i = 0; i < Math.min(u, 9); i++) s += Art.icon("crystal", sz - 6);
+      s += '</div>';
+      return s;
+    }
+
+    function portalSvg(which, flipped, active, op) {
+      const label = flipped ? invOp(op) : op.sign + " " + op.val;
+      return (
+        '<button type="button" id="pc-p' + which + '" class="pc-portal relative flex flex-col items-center justify-center ' + (active && !flipped ? 'pc-active' : '') + '" aria-label="Portal ' + which + '" style="width:124px;min-height:124px;background:transparent;border:0">' +
+          '<svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">' +
+            '<defs><radialGradient id="pc-g' + which + '" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fdf4ff"/><stop offset="45%" stop-color="' + (flipped ? '#f0abfc' : '#c084fc') + '"/><stop offset="100%" stop-color="' + (flipped ? '#be185d' : '#6b21a8') + '"/></radialGradient></defs>' +
+            '<circle cx="60" cy="60" r="54" fill="url(#pc-g' + which + ')" stroke="#fde68a" stroke-width="5"/>' +
+            '<g class="pc-swirl ' + (flipped ? 'pc-swirl-rev' : '') + '" style="transform-origin:60px 60px">' +
+              '<path d="M60,16 A44,44 0 0,1 104,60" fill="none" stroke="#fdf4ff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>' +
+              '<path d="M60,104 A44,44 0 0,1 16,60" fill="none" stroke="#fdf4ff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>' +
+              '<path d="M60,30 A30,30 0 0,1 90,60" fill="none" stroke="#fbcfe8" stroke-width="4" stroke-linecap="round" opacity="0.8"/>' +
+              '<path d="M60,90 A30,30 0 0,1 30,60" fill="none" stroke="#fbcfe8" stroke-width="4" stroke-linecap="round" opacity="0.8"/>' +
+            '</g>' +
+            '<circle cx="60" cy="60" r="25" fill="#ffffff" opacity="0.92"/>' +
+          '</svg>' +
+          '<span class="absolute font-display font-bold text-2xl ' + (flipped ? 'text-pink-700' : 'text-purple-950') + '" style="top:50%;left:50%;transform:translate(-50%,-50%)">' + label + '</span>' +
+          '<span class="font-display font-bold text-xl text-purple-900 -mt-1">Portal ' + which + (flipped ? ' ↺' : '') + '</span>' +
+        '</button>'
+      );
+    }
+
+    function station(title, value, tone, extraCls) {
+      const tones = {
+        purple: "bg-purple-50 border-purple-300",
+        amber: "bg-amber-50 border-amber-400",
+        emerald: "bg-emerald-50 border-emerald-400",
+        sky: "bg-sky-50 border-sky-400"
+      };
+      return (
+        '<div class="pc-station flex flex-col items-center rounded-3xl border-3 p-2 ' + tones[tone] + ' ' + (extraCls || '') + '" style="min-width:128px;flex:1 1 128px;max-width:190px">' +
+          '<div class="font-display font-bold text-xl text-purple-800">' + title + '</div>' +
+          pile(value) +
+          '<div class="font-display font-bold text-3xl text-purple-950">' + (value === null ? '?' : value) + '</div>' +
+        '</div>'
+      );
+    }
+
     function draw() {
+      const startKnown = false;
+      const midKnown = step === 2;
+      // travelling chests: animate out of the portal that was just solved
+      const travel = (step === 2 && flipped2) || (step === 2 && flipped1);
       container.innerHTML =
-        '<div class="space-y-5">' +
-          '<div class="flex flex-wrap items-center justify-center gap-3">' +
-            '<div class="min-w-[96px] min-h-[84px] px-4 rounded-3xl border-3 flex flex-col items-center justify-center ' + (step === 2 ? 'bg-amber-100 border-amber-500 tap-glow' : 'bg-purple-50 border-purple-300') + '">' +
-              '<span class="text-base font-extrabold text-purple-700 flex items-center gap-1">' + Art.icon("crystal-pink", 24) + 'Start</span>' +
-              '<span class="font-display font-bold text-3xl text-purple-950">?</span>' +
-            '</div>' +
-            '<button type="button" id="pc-p1" class="min-w-[116px] min-h-[84px] px-4 rounded-3xl border-3 font-display font-bold text-2xl transition-all ' +
-              (flipped1 ? 'bg-fuchsia-600 text-white border-fuchsia-800' : step === 2 ? 'bg-violet-100 border-violet-500 text-violet-950 tap-glow' : 'bg-slate-100 border-slate-300 text-slate-600') + '">' +
-              (flipped1 ? '🌀 ' + invOp(q.op1) : '🌀 ' + q.op1.sign + ' ' + q.op1.val) +
-            '</button>' +
-            '<div class="min-w-[96px] min-h-[84px] px-4 rounded-3xl border-3 flex flex-col items-center justify-center ' + (step === 1 ? 'bg-amber-100 border-amber-500' : 'bg-emerald-50 border-emerald-500') + '">' +
-              '<span class="text-base font-extrabold text-purple-700">Middle</span>' +
-              '<span class="font-display font-bold text-3xl text-purple-950">' + (step === 1 ? '?' : q.mid) + '</span>' +
-            '</div>' +
-            '<button type="button" id="pc-p2" class="min-w-[116px] min-h-[84px] px-4 rounded-3xl border-3 font-display font-bold text-2xl transition-all ' +
-              (flipped2 ? 'bg-fuchsia-600 text-white border-fuchsia-800' : step === 1 ? 'bg-violet-100 border-violet-500 text-violet-950 tap-glow' : 'bg-emerald-100 border-emerald-400 text-emerald-900') + '">' +
-              (flipped2 ? '🌀 ' + invOp(q.op2) : '🌀 ' + q.op2.sign + ' ' + q.op2.val) +
-            '</button>' +
-            '<div class="min-w-[96px] min-h-[84px] px-4 rounded-3xl border-3 bg-sky-50 border-sky-400 flex flex-col items-center justify-center">' +
-              '<span class="text-base font-extrabold text-sky-700 flex items-center gap-1">' + Art.icon("crystal", 24) + 'End</span>' +
-              '<span class="font-display font-bold text-3xl text-sky-950">' + q.end + '</span>' +
-            '</div>' +
+        '<div class="space-y-4 pc-wrap">' +
+          '<div class="pc-track flex flex-wrap items-center justify-center gap-2 rounded-3xl p-3 border-3 border-purple-200" style="background:radial-gradient(circle at 50% 40%, #faf5ff 0%, #ede9fe 100%)">' +
+            station("Start", null, step === 2 && flipped1 ? "amber" : "purple") +
+            portalSvg(1, flipped1, step === 2, q.op1) +
+            station("Middle", midKnown ? q.mid : null, midKnown ? "emerald" : "amber", midKnown ? "pc-arrive" : "") +
+            portalSvg(2, flipped2, step === 1, q.op2) +
+            station("End", q.end, "sky") +
           '</div>' +
+          (flipped2 || flipped1
+            ? '<div class="pc-emerge flex items-center justify-center gap-3 rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-300 p-2">' +
+                '<span class="pc-fly inline-flex">' + Art.icon("chest", 40) + Art.icon("bag", 34) + Art.icon("crystal", 30) + '</span>' +
+                '<span class="font-display font-bold text-xl text-fuchsia-900">' +
+                  (step === 1 ? 'Crystals come back out of Portal 2!' : (flipped1 ? 'Crystals come back out of Portal 1!' : 'Middle found! Now go back through Portal 1.')) +
+                '</span>' +
+              '</div>'
+            : '') +
           '<div class="text-center font-display font-bold text-2xl text-purple-900">' +
             (step === 1
               ? (!flipped2 ? "Tap Portal 2 to flip its spell backwards!" : "Undo Portal 2: " + q.end + " " + invOp(q.op2) + " = ?")
@@ -518,6 +669,12 @@
             }
           }
         });
+      }
+
+      if (!demoDone) {
+        demoDone = true;
+        const p2 = container.querySelector("#pc-p2");
+        if (p2 && api.showHandDemo) setTimeout(() => api.showHandDemo(p2, p2, { demoKey: "w1_l6_portal" }), 600);
       }
     }
     draw();
@@ -658,6 +815,12 @@
           api.softWrong("Your bridge is " + totalNow + " — that is " + (totalNow - target) + " too much! Tap a stone to remove it.");
         }
       });
+    }
+    if (!container.dataset.demoDone) {
+      container.dataset.demoDone = "1";
+      const st = container.querySelector(".gb-stone");
+      const bridge = container.querySelector(".h-10");
+      if (st && api.showHandDemo) setTimeout(() => api.showHandDemo(st, bridge || st, { demoKey: "w1_l8_bridge" }), 600);
     }
     draw();
   }
